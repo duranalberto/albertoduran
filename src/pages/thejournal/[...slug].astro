@@ -72,6 +72,10 @@ const headings = renderResult.headings.filter(
 const SIDEBAR_LEFT_WIDTH = "18rem";
 const SIDEBAR_RIGHT_WIDTH = "16rem";
 
+const vaultModalToggleId = "vault-modal-toggle";
+const otpModalToggleId = "otp-modal-toggle";
+const vaultModalDialogId = `${vaultModalToggleId}-dialog`;
+const otpModalDialogId = `${otpModalToggleId}-dialog`;
 const vaultModalTitleId = "vault-modal-title";
 const otpModalTitleId = "otp-modal-title";
 const siteManifest: SiteManifest = {
@@ -87,16 +91,16 @@ const layoutProps = {
 ---
 
 <BaseLayout {...layoutProps}>
-  <div class="journal-root xl:pb-14">
+  <div class="journal-root 2xl:pb-14">
     <div class="journal-content flex-1">
       <FlexShell
-        class="journal-shell xl:flex xl:items-start xl:gap-12 py-4 px-4 lg:pb-8"
+        class="journal-shell 2xl:flex 2xl:items-start 2xl:gap-12 py-4 px-4 lg:pb-8"
         py={0}
       >
         {
           vaultContext && (
             <aside
-              class="journal-sidebar sidebar-left hidden xl:block shrink-0"
+              class="journal-sidebar sidebar-left hidden 2xl:block shrink-0"
             >
               <div class="journal-sidebar-panel">
                 <VaultExplorer
@@ -129,7 +133,7 @@ const layoutProps = {
           </div>
 
           <nav
-            class="dock-wrapper xl:hidden z-30"
+            class="dock-wrapper 2xl:hidden z-30"
             aria-label="Article navigation dock"
           >
             <div class="dock-inner">
@@ -137,12 +141,12 @@ const layoutProps = {
                 {
                   vaultContext && (
                     <label
-                      for="vault-modal-toggle"
+                      for={vaultModalToggleId}
                       role="button"
                       tabindex="0"
                       class="btn btn-ghost join-item dock-btn"
                       aria-label="Open Vault Explorer"
-                      aria-controls="vault-modal-toggle"
+                      aria-controls={vaultModalDialogId}
                       aria-haspopup="dialog"
                     >
                       <SVGIcon
@@ -156,12 +160,12 @@ const layoutProps = {
                 }
 
                 <label
-                  for="otp-modal-toggle"
+                  for={otpModalToggleId}
                   role="button"
                   tabindex="0"
                   class="btn btn-ghost join-item dock-btn"
                   aria-label="Open Table of Contents"
-                  aria-controls="otp-modal-toggle"
+                  aria-controls={otpModalDialogId}
                   aria-haspopup="dialog"
                 >
                   <SVGIcon
@@ -178,7 +182,7 @@ const layoutProps = {
 
         {/* SIDEBAR RIGHT */}
         <aside
-          class="journal-sidebar sidebar-right hidden xl:block shrink-0"
+          class="journal-sidebar sidebar-right hidden 2xl:block shrink-0"
         >
           <div class="journal-sidebar-panel">
             <OnThisPage
@@ -195,7 +199,7 @@ const layoutProps = {
     {
       vaultContext && (
         <OverlayPanel
-          toggleId="vault-modal-toggle"
+          toggleId={vaultModalToggleId}
           title="Vault Explorer"
           titleId={vaultModalTitleId}
           closeLabel="Close Vault Explorer"
@@ -206,12 +210,12 @@ const layoutProps = {
     }
 
     <OverlayPanel
-      toggleId="otp-modal-toggle"
+      toggleId={otpModalToggleId}
       title="On This Page"
       titleId={otpModalTitleId}
       closeLabel="Close Table of Contents"
     >
-      <OnThisPageContent headings={headings} />
+      <OnThisPageContent headings={headings} preserveOverlayScroll />
     </OverlayPanel>
   </Fragment>
 </BaseLayout>

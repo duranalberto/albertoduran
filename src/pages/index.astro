@@ -1,5 +1,6 @@
 ---
 import { type EntryContext } from "@appTypes/content_context";
+import image from "@assets/thejournal/stock/10.jpg";
 import AtlasNote from "@components/index/AtlasNote.astro";
 import AtlasStats from "@components/index/AtlasStats.astro";
 import IndexHero from "@components/index/IndexHero.astro";
@@ -33,7 +34,7 @@ const untitledOverlayTestToggleId = "untitled-overlay-test-modal";
 const isTestMode = process.env.ALBERTODURAN_TEST_MODE === "true";
 ---
 
-<BaseLayout siteManifest={sitesManifest["/"]}>
+<BaseLayout siteManifest={sitesManifest["/"]} image={image}>
   <IndexHero slot="hero" />
 
   <div class="flex flex-col gap-20">

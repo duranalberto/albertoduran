@@ -37,6 +37,7 @@ import {
 } from "./types.ts";
 
 const deflateAsync = promisify(zlibDeflate);
+const WORKER_RENDER_TIMEOUT_MS = 60_000;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Theme generation — memoized per palette reference.
@@ -127,6 +128,7 @@ class CloudflareWorkerRenderer implements MermaidRenderer {
         "X-API-Key": apiKey || "",
       },
       body: requestBody,
+      signal: AbortSignal.timeout(WORKER_RENDER_TIMEOUT_MS),
     });
 
     if (!response.ok) throw new Error(`Worker status ${response.status}`);
@@ -398,17 +400,15 @@ export async function fetchDiagrams(
     return buildFixtureResult(diagrams, themes);
   }
 
-  let lastError: Error | null = null;
-
   for (const provider of PROVIDERS) {
     if (!provider.isEnabled()) continue;
 
     try {
       return await provider.render(diagrams, themes);
     } catch (err) {
-      lastError = err as Error;
+      const error = err as Error;
       console.warn(
-        `[mermaid:renderers] ${provider.name} failed: ${lastError.message}`,
+        `[mermaid:renderers] ${provider.name} failed: ${error.message}`,
       );
     }
   }

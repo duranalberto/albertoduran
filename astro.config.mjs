@@ -1,4 +1,5 @@
 import mdx from "@astrojs/mdx";
+import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import {
@@ -6,7 +7,8 @@ import {
   echartsIntegration,
   mermaidIntegration,
 } from "./src/integrations/index.ts";
-import { rehypeMdxHeadingAnchors } from "./src/integrations/mdx-heading-anchors.ts";
+import { createHeadingAnchorPlugin } from "./src/integrations/satteri-heading-anchors.ts";
+import { createCodeBlockPlugin } from "./src/integrations/satteri-code-blocks.ts";
 import {
   DARK_PALETTE,
   LIGHT_PALETTE,
@@ -23,7 +25,6 @@ export default defineConfig({
 
   integrations: [
     mermaidIntegration({
-      rehypePlugins: [rehypeMdxHeadingAnchors],
       themes: new Map([
         ["light", LIGHT_PALETTE],
         ["dark", DARK_PALETTE],
@@ -65,7 +66,9 @@ export default defineConfig({
       options: {
         variants: [
           {
-            src: ["./src/assets/fonts/FiraCodeNerdFontMono-Regular.woff2"],
+            src: [
+              "./src/assets/fonts/FiraCodeNerdFontMono-Regular-subset.woff2",
+            ],
             weight: "400",
             style: "normal",
           },
@@ -84,6 +87,14 @@ export default defineConfig({
   },
 
   markdown: {
+    processor: satteri({
+      features: {
+        directive: true,
+        math: true,
+        headingAttributes: true,
+      },
+      hastPlugins: [createCodeBlockPlugin(), createHeadingAnchorPlugin()],
+    }),
     shikiConfig: {
       themes: {
         light: "one-light",
@@ -103,25 +114,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     build: {
-      minify: "terser",
-      rollupOptions: {
-        output: {
-          manualChunks(id) {
-            if (id.includes("/node_modules/zrender/")) {
-              return "zrender";
-            }
-            if (id.includes("/node_modules/echarts/lib/component/")) {
-              return "echarts-components";
-            }
-          },
-        },
-      },
-      terserOptions: {
-        compress: {
-          drop_console: true,
-          drop_debugger: true,
-        },
-      },
+      minify: "oxc",
       cssMinify: true,
     },
   },

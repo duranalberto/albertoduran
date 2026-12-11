@@ -44,12 +44,18 @@ test-results/
 # Other files
 .cache/mermaid
 
-# Local agent/developer context
+# Local agent/developer context (keep tracked README.md, ignore local scratch)
 .agents/context/*
 !.agents/context/README.md
 
-# Agents
-.claude/
+# Machine-local AI agent state (keep shared .claude/skills symlink trackable)
+.claude/settings.local.json
+.claude/settings.local.json.bak*
+.claude/worktrees/
+.claude/launch.json
+CLAUDE.local.md
+AGENTS.override.md
+opencode.local.json
 
 # Visual regression baselines are platform-specific and large (~70 MB);
 # they are recorded locally with `npm run test:visual:update`.

@@ -1,5 +1,7 @@
 # AI Usage Protocol: albertoduran
 
+> **Canonical Rules:** Root [`AGENTS.md`](../../AGENTS.md) is now the canonical always-on agent guide; this document is kept as a secondary reference and prompting guide.
+
 This document defines how AI assistants should work in the albertoduran repository.
 
 ## 1. Onboarding Checklist

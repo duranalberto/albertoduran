@@ -16,6 +16,7 @@
 
 | Document | Read When |
 | :--- | :--- |
+| [../DESIGN.md](../DESIGN.md) | Checking the visual identity: colours, type, shapes, and do's and don'ts |
 | [components/UI_STYLE_GUIDE.md](components/UI_STYLE_GUIDE.md) | Building or restyling components, themes, layout tokens, or DaisyUI markup |
 | [components/MARKDOWN_MDX_CODE_FENCES.md](components/MARKDOWN_MDX_CODE_FENCES.md) | Authoring `mermaid`, `echart`, or `daisyui` code fences or changing Bloomwright extraction |
 | [components/MERMAID_RENDERING.md](components/MERMAID_RENDERING.md) | Updating `src/mermaid/`, theme-specific SVG caches, or diagram shell interactions |

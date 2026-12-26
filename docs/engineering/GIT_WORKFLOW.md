@@ -260,7 +260,7 @@ Direct merges into `master` from any other branch are rejected.
 - `.astro` → Layouts & static components
 - `.jsx` / `.tsx` → Interactive islands only
 
-Avoid unnecessary client-side JavaScript.
+Prefer solutions that need no JavaScript. JavaScript is allowed when it improves the page and a working no-JavaScript version exists. Where none is possible, show a `<noscript>` notice that says what is missing and links to the closest alternative.
 
 ### Styling
 

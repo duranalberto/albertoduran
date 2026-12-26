@@ -62,7 +62,7 @@ Avoid adding new npm dependencies by default. If a feature appears to need one, 
 
 ### Static-First Guardrail
 
-This is a static Astro site. Avoid introducing runtime-only behavior, SSR assumptions, or broad client-side JavaScript unless the feature explicitly requires it and the tradeoff is documented.
+This is a static Astro site. Avoid SSR assumptions. Prefer solutions that need no JavaScript. JavaScript is allowed when it improves the page and a working no-JavaScript version exists. Where none is possible, show a `<noscript>` notice that says what is missing and links to the closest alternative.
 
 ### Git Safety
 

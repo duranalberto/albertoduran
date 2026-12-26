@@ -1,0 +1,29 @@
+---
+/**
+ * Shown only when JavaScript is off, for the rare feature that has no
+ * JavaScript-free version. Say what is missing and link the closest
+ * alternative.
+ */
+interface Props {
+  message: string;
+  href?: string;
+  linkLabel?: string;
+}
+
+const { message, href, linkLabel = "Open it directly" } = Astro.props;
+---
+
+<noscript>
+  <div class="alert mt-3 border border-base-300 bg-base-200 text-base-content">
+    <p>
+      {message}
+      {
+        href && (
+          <a href={href} class="link font-semibold text-brand-text">
+            {linkLabel}
+          </a>
+        )
+      }
+    </p>
+  </div>
+</noscript>

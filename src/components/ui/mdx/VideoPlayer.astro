@@ -6,6 +6,7 @@
  * ships on pages that render this component; it loads hls.js from the CDN on
  * demand (see src/runtime/video/hls-loader.ts).
  */
+import NoScriptNotice from "@components/ui/primitive/NoScriptNotice.astro";
 import { stableHash } from "@utils/hash";
 
 export interface Props {
@@ -49,30 +50,36 @@ const qualityId = `video-quality-${stableHash(src)}`;
     ></video>
   </div>
 
+  <NoScriptNotice
+    message="This player needs JavaScript. You can open the stream directly."
+    href={src}
+    linkLabel="Open the stream"
+  />
+
   <div class="mt-3 flex items-start justify-between gap-3">
     <div data-video-metadata hidden class="min-w-0 flex flex-col gap-1">
       <p data-video-metadata-title hidden class="font-semibold text-base-content"></p>
       <p
         data-video-metadata-description
         hidden
-        class="text-sm text-base-content/70"
+        class="text-sm text-muted"
       ></p>
       <div
         data-video-metadata-tags
         hidden
-        class="flex flex-wrap gap-x-3 text-sm text-base-content/50"
+        class="flex flex-wrap gap-x-3 text-sm text-subtle"
       ></div>
     </div>
 
-    <div data-video-quality-control class="flex shrink-0 items-center gap-2 text-sm">
-      <label for={qualityId} class="font-semibold text-base-content/70">
+    <div data-video-quality-control class="js-only shrink-0 items-center gap-2 text-sm">
+      <label for={qualityId} class="font-semibold text-muted">
         Quality
       </label>
       <select
         id={qualityId}
         data-video-player-quality
         disabled
-        class="select select-sm w-40 rounded-btn border border-base-300 bg-base-100 px-2 text-sm disabled:text-base-content/50"
+        class="select select-sm w-40 rounded-field border border-base-300 bg-base-100 px-2 text-sm disabled:text-subtle"
       >
         <option value="-1">Auto</option>
       </select>

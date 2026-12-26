@@ -9,26 +9,30 @@
   --font-display:
     var(--font-montserrat), var(--font-inter), ui-sans-serif, system-ui,
     sans-serif;
-  --font-reading:
-    var(--font-montserrat), var(--font-inter), ui-sans-serif, system-ui,
-    sans-serif;
+  --font-reading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     var(--font-fira-code), ui-monospace, "SFMono-Regular", Menlo, Monaco,
     Consolas, "Liberation Mono", "Courier New", monospace;
 
-  --radius-selector: 1rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 1;
-  --noise: 0;
+  /* Three article columns fit from here: 15rem + 45rem + 15rem and gaps. */
+  --breakpoint-rails: 86rem;
 
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-state: 200ms;
+
+  --z-rail: 10;
+  --z-dock: 30;
+  --z-header: 50;
 
   --shadow-color-base: 0 0 0;
   --shadow-sm-opacity: 0.04;
   --shadow-md-opacity: 0.08;
-  --shadow-lg-opacity: 0.25;
+}
+
+/* Text roles. Values live in the daisyUI theme blocks so they follow the
+   active theme. brand-text is the red for text; primary is the red for fills. */
+@theme inline {
+  --color-brand-text: var(--brand-text);
+  --color-muted: var(--text-muted-color);
+  --color-subtle: var(--text-subtle-color);
 }

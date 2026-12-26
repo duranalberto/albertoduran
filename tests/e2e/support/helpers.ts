@@ -86,10 +86,14 @@ export async function expectSharedFooterSpacing(page: Page, route: string) {
 
   await expect(main).toHaveClass(/site-main/);
 
-  const spacingTarget =
-    route === "/projects/"
-      ? page.locator("[data-project-showcase] article").last()
-      : main;
+  // These pages end in a full-width band that meets the footer, so the band
+  // holds the gap instead of <main>.
+  const closingBands: Record<string, string> = {
+    "/": "main section",
+    "/projects/": "[data-project-showcase] article",
+  };
+  const band = closingBands[route];
+  const spacingTarget = band ? page.locator(band).last() : main;
   const paddingBottom = await spacingTarget.evaluate((element) =>
     Number.parseFloat(getComputedStyle(element).paddingBottom),
   );

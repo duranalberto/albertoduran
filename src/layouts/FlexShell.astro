@@ -4,6 +4,8 @@ export interface Props {
   class?: string;
   as?: "div" | "section" | "article" | "nav" | "main" | "header";
   maxWidth?: string;
+  /** Accessible name, needed when `as` is a landmark such as `section`. */
+  label?: string;
 }
 
 // Horizontal gutters only; callers own vertical padding through `class`.
@@ -13,9 +15,10 @@ const {
   class: className,
   as: Tag = "div",
   maxWidth = "max-w-screen-2xl",
+  label,
 } = Astro.props;
 ---
 
-<Tag id={id} class:list={["mx-auto w-full px-4 md:px-8", maxWidth, className]}>
+<Tag id={id} aria-label={label} class:list={["mx-auto w-full px-4 md:px-8", maxWidth, className]}>
   <slot />
 </Tag>

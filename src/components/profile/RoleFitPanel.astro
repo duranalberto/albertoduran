@@ -85,7 +85,7 @@ const stages: Stage[] = [
       <>
         {index > 0 && (
           <span
-            class="hidden self-center text-2xl text-primary lg:block"
+            class="hidden self-center text-2xl text-brand-text lg:block"
             aria-hidden="true"
           >
             →
@@ -98,7 +98,7 @@ const stages: Stage[] = [
           ]}
           aria-labelledby={stage.id}
         >
-          <p class="text-xs font-bold uppercase tracking-widest text-base-content/60">
+          <p class="text-xs font-bold uppercase tracking-widest text-subtle">
             {stage.label}
           </p>
           <h3
@@ -107,7 +107,7 @@ const stages: Stage[] = [
           >
             {stage.title}
           </h3>
-          <p class="leading-7 text-base-content/75">
+          <p class="leading-7 text-muted">
             {stage.body.map((segment) =>
               typeof segment === "string" ? segment : <mark>{segment[0]}</mark>,
             )}

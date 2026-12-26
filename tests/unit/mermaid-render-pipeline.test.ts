@@ -1,3 +1,4 @@
+import { inflateSync } from "node:zlib";
 import { createMermaidRenderPipeline } from "../../src/mermaid/render-pipeline";
 import {
   DARK_PALETTE,
@@ -94,6 +95,19 @@ describe("createMermaidRenderPipeline", () => {
     expect(String(inkCalls()[0]![0])).toMatch(
       /^https:\/\/mermaid\.ink\/svg\/pako:/,
     );
+  });
+
+  it("asks for text that is readable on the page, not on the brand red", async () => {
+    fetchMock.mockImplementation(async () => inkOk());
+
+    await run({});
+
+    const payload = String(inkCalls()[0]![0]).split("pako:")[1]!;
+    const { mermaid } = JSON.parse(
+      inflateSync(Buffer.from(payload, "base64url")).toString(),
+    );
+    const { primaryTextColor, nodeTextColor } = mermaid.themeVariables;
+    expect(primaryTextColor).toBe(nodeTextColor);
   });
 
   it.each([

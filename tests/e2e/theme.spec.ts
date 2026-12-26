@@ -56,3 +56,24 @@ test.describe("stored theme preference", () => {
     );
   });
 });
+
+test("theme tokens resolve in both themes", async ({ page }) => {
+  await page.goto("/");
+
+  for (const theme of ["light", "dark"]) {
+    const tokens = await page.evaluate((name) => {
+      const root = document.documentElement;
+      root.setAttribute("data-theme", name);
+      const style = getComputedStyle(root);
+      return [
+        "--radius-selector",
+        "--brand-text",
+        "--text-muted-color",
+        "--text-subtle-color",
+      ].map((token) => style.getPropertyValue(token).trim());
+    }, theme);
+
+    expect(tokens[0]).toBe("1rem");
+    expect(tokens.slice(1)).not.toContain("");
+  }
+});

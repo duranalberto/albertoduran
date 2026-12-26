@@ -52,7 +52,14 @@ function getCachedTheme(
 ): Record<string, string | boolean> {
   let cached = themeCache.get(palette);
   if (!cached) {
-    cached = generateMermaidTheme(palette);
+    const theme = generateMermaidTheme(palette);
+    // Mermaid colours every label outside a styled node with primaryTextColor.
+    // The package sets it for text on the brand red (white), which disappears
+    // on the light page.
+    cached = {
+      ...theme,
+      primaryTextColor: theme["nodeTextColor"] ?? theme["primaryTextColor"]!,
+    };
     themeCache.set(palette, cached);
   }
   return cached;

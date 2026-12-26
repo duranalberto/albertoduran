@@ -171,7 +171,7 @@ describe("interpolated Tailwind utilities", () => {
  * ceiling when you remove one. (bloomwright-ui's own partials are excluded.)
  */
 describe("!important in app stylesheets", () => {
-  const CEILING = 26;
+  const CEILING = 23;
 
   it(`stays at or below ${CEILING}`, () => {
     const count = glob.sync("src/styles/**/*.css", { cwd: root }).reduce(

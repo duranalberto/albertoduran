@@ -41,8 +41,8 @@ const menuIcon = ui.menu;
                     class:list={[
                       "block py-3 font-display text-base touch-manipulation nav-link-hover",
                       isActive
-                        ? "font-bold text-primary bg-primary/10"
-                        : "text-base-content/80",
+                        ? "font-bold text-brand-text bg-primary/10"
+                        : "text-muted",
                     ]}
                     data-astro-prefetch
                   >
@@ -78,7 +78,7 @@ const menuIcon = ui.menu;
                     aria-current={isActive ? "page" : undefined}
                     class:list={[
                       "relative block w-full px-1 py-3 font-display text-sm tracking-wide md:text-base rounded-sm focus-visible:ring-2 focus-visible:ring-primary outline-none touch-manipulation nav-link-hover",
-                      isActive ? "text-base-content" : "text-base-content/70",
+                      isActive ? "text-base-content" : "text-muted",
                     ]}
                     data-astro-prefetch
                   >
@@ -103,3 +103,13 @@ const menuIcon = ui.menu;
     </div>
   </div>
 </header>
+
+<script>
+  // The menu is open while focus is inside it, so Escape gives focus up.
+  document.addEventListener("keydown", (event) => {
+    const focused = document.activeElement;
+    if (event.key === "Escape" && focused?.closest("header .dropdown")) {
+      (focused as HTMLElement).blur();
+    }
+  });
+</script>

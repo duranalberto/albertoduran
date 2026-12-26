@@ -10,9 +10,17 @@ describe("PageHero", () => {
     });
 
     expect(html).toMatch(
-      /<div class="hero-eyebrow" aria-hidden="true"[^>]*>\s*<span class="hero-eyebrow-line"[^>]*><\/span>\s*<p class="hero-eyebrow-label"[^>]*>Projects<\/p>/,
+      /<div class="hero-eyebrow"[^>]*>\s*<span class="hero-eyebrow-line" aria-hidden="true"[^>]*><\/span>\s*<p class="hero-eyebrow-label"[^>]*>Projects<\/p>/,
     );
     expect(html.indexOf("hero-eyebrow")).toBeLessThan(html.indexOf("<h1>"));
+  });
+
+  it("renders no eyebrow when it is omitted", async () => {
+    const html = await render(PageHero, {
+      slots: { default: "<h1>Title</h1>" },
+    });
+
+    expect(html).not.toContain("hero-eyebrow");
   });
 
   it("places the default, aside and footer slots in their containers", async () => {

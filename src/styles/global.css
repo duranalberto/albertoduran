@@ -9,11 +9,11 @@
      2. DaisyUI components
      3. Theme tokens (Tailwind @theme, DaisyUI themes)
      4. Base (normalization, transitions)
-     5. Utilities (js states, gpu, touch, misc)
+     5. Utilities (js states, touch, misc)
      6. bloomwright-ui component styles (package stylesheet)
      7. Shared (profile timeline, hero)
      8. Layout (page, parallax)
-     9. App UI components (ribbon, project media, code font)
+     9. App UI components (strip background, project media, code font)
     10. Page: index
     11. Page: thejournal
    ========================================================= */
@@ -29,11 +29,11 @@
 
 /* ─── 2. DAISYUI COMPONENTS ────────────────────────────── */
 @plugin "daisyui" {
-  themes: light, dark;
+  themes: light --default, dark --prefersdark;
   include:
     "button", "card", "navbar", "swap", "badge", "menu", "dropdown", "timeline",
     "mockup", "steps", "chat", "list", "footer", "modal", "join", "alert",
-    "link", "table", "input";
+    "link", "table", "input", "select", "stat", "status";
 }
 
 /* ─── 3. THEME TOKENS ──────────────────────────────────── */
@@ -43,6 +43,7 @@
 /* ─── 4. BASE ───────────────────────────────────────────── */
 @import "./base/_normalize.css";
 @import "./base/_transitions.css";
+@import "./base/_no-js.css";
 
 /* ─── 5. UTILITIES ─────────────────────────────────────── */
 @import "./utilities/_js-states.css";

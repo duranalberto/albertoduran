@@ -134,3 +134,47 @@ test("responsive pages avoid horizontal overflow at breakpoint edges", async ({
     }
   }
 });
+
+test("links and overlays make sense to keyboard and voice users", async ({
+  page,
+}) => {
+  await page.goto("/projects/serverless-vod/");
+
+  // A voice user says the words on screen, so the accessible name has them.
+  const mismatched = await page
+    .locator("a[aria-label], button[aria-label]")
+    .evaluateAll((elements) => {
+      const words = (text: string | null) =>
+        (text ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+      return elements
+        .filter((element) => element.checkVisibility())
+        .map((element) => {
+          const copy = element.cloneNode(true) as HTMLElement;
+          copy
+            .querySelectorAll("[aria-hidden='true'], svg")
+            .forEach((hidden) => hidden.remove());
+          return [words(copy.textContent), words(element.ariaLabel)] as const;
+        })
+        .filter(([visible, name]) => !name.includes(visible));
+    });
+  expect(mismatched).toEqual([]);
+
+  // The checkbox behind an overlay is not an empty Tab stop.
+  await page.goto("/thejournal/ai_ops_agent/");
+  await expect(page.locator("#otp-modal-toggle")).toHaveCSS(
+    "visibility",
+    "hidden",
+  );
+});
+
+test("Escape closes the phone menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const link = page.locator("header .dropdown-content a").first();
+  await page.getByRole("button", { name: "Open Navigation Menu" }).click();
+  await expect(link).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(link).toBeHidden();
+});

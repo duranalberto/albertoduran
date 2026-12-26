@@ -37,21 +37,21 @@ const socialLinks: SocialLink[] = [
   >
     <aside>
       <AlbertoDuran />
-      <p class="mt-2 max-w-xs text-sm leading-relaxed text-base-content/70">
-        I don't know what to write here, so... <br />Thanks for visiting! <br
-        />Have a nice day 😁
+      <p class="mt-2 max-w-xs text-sm leading-relaxed text-muted">
+        Software engineer working across backend and frontend, on the way to
+        software architecture.
       </p>
     </aside>
 
-    <nav>
-      <h6 class="footer-title text-primary opacity-100">Built With</h6>
+    <nav aria-labelledby="footer-built-with">
+      <h2 id="footer-built-with" class="footer-title text-brand-text opacity-100">Built With</h2>
       {
         builtWith.map((tech) => (
           <a
             href={tech.href}
             target="_blank"
             rel="noopener noreferrer"
-            class="link link-hover text-sm text-base-content/70 transition-colors duration-200 hover:text-primary"
+            class="link link-hover inline-flex min-h-11 items-center text-sm text-muted transition-colors duration-200 hover:text-brand-text md:min-h-6"
           >
             {tech.label}
           </a>
@@ -61,22 +61,22 @@ const socialLinks: SocialLink[] = [
         href="https://workers.cloudflare.com/"
         target="_blank"
         rel="noopener noreferrer"
-        class="mt-2 text-xs italic text-base-content/40 transition-opacity hover:opacity-100"
+        class="inline-flex min-h-11 items-center text-xs italic text-subtle hover:text-brand-text md:mt-2 md:min-h-6"
       >
         Deployed by Cloudflare Workers
       </a>
     </nav>
 
-    <nav>
-      <h6 class="footer-title text-primary opacity-100">Social Presence</h6>
+    <nav aria-labelledby="footer-social">
+      <h2 id="footer-social" class="footer-title text-brand-text opacity-100">Social Presence</h2>
       {
         socialLinks.map((link) => (
           <a
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            class="link link-hover group flex items-center gap-2 text-sm text-base-content/70 transition-colors duration-200 hover:text-primary"
-            aria-label={link.label}
+            class="link link-hover group flex min-h-11 items-center gap-2 text-sm text-muted transition-colors duration-200 hover:text-brand-text md:min-h-6"
+            aria-label={`${link.label}, ${link.display}`}
           >
             <SVGIcon icon={link.icon} width={18} height={18} />
             <span class="pl-2">{link.display}</span>
@@ -92,9 +92,9 @@ const socialLinks: SocialLink[] = [
     <div
       class="flex flex-col items-center justify-between gap-4 text-xs md:flex-row"
     >
-      <p class="text-base-content/60">{packageVersion}</p>
+      <p class="text-subtle">{packageVersion}</p>
 
-      <div class="text-base-content/40 italic">
+      <div class="text-subtle italic">
         Designed with ❤️ and a questionable amount of sleep deprivation
       </div>
     </div>

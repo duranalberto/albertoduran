@@ -28,14 +28,6 @@
   .group:hover .group-hover\:opacity-100:not(:active) {
     opacity: inherit !important;
   }
-
-  .group:hover .group-hover\:text-primary:not(:active) {
-    color: inherit;
-  }
-
-  .hover\:gap-2:hover:not(:active) {
-    gap: 0.25rem;
-  }
 }
 
 a,

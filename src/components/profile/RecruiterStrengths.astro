@@ -28,10 +28,10 @@ const constants = strengths.filter((strength) => strength.everyStep);
 
         return (
           <li class="relative flex flex-col gap-3 pl-16 lg:pl-0 lg:pr-6 lg:pt-20">
-            <span class="absolute left-0 top-0 z-[1] grid size-12 place-items-center rounded-full border-2 border-primary bg-base-100 text-primary">
+            <span class="absolute left-0 top-0 z-[1] grid size-12 place-items-center rounded-full border-2 border-primary bg-base-100 text-brand-text">
               <SVGIcon icon={icon} label="" class="size-6" />
             </span>
-            <span class="font-mono text-xs font-medium text-primary" aria-hidden="true">
+            <span class="font-mono text-xs font-medium text-brand-text" aria-hidden="true">
               {String(index + 1).padStart(2, "0")}
             </span>
             <h3 class="font-display text-lg font-semibold leading-tight text-base-content">
@@ -42,7 +42,7 @@ const constants = strengths.filter((strength) => strength.everyStep);
                 {strength.takeaway}
               </p>
             )}
-            <p class="text-sm leading-6 text-base-content/70">
+            <p class="text-sm leading-6 text-muted">
               {strength.context}
             </p>
           </li>
@@ -58,11 +58,11 @@ const constants = strengths.filter((strength) => strength.everyStep);
       return (
         <div class="grid gap-3 rounded-box bg-base-200 p-6 md:grid-cols-[auto_1fr] md:items-center md:gap-8">
           <div class="flex items-center gap-4">
-            <span class="grid size-12 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+            <span class="grid size-12 shrink-0 place-items-center rounded-full bg-primary/15 text-brand-text">
               <SVGIcon icon={icon} label="" class="size-6" />
             </span>
             <div>
-              <p class="text-xs font-bold uppercase tracking-widest text-base-content/60">
+              <p class="text-xs font-bold uppercase tracking-widest text-subtle">
                 At every step
               </p>
               <h3 class="font-display text-lg font-semibold leading-tight text-base-content">
@@ -70,7 +70,7 @@ const constants = strengths.filter((strength) => strength.everyStep);
               </h3>
             </div>
           </div>
-          <p class="leading-7 text-base-content/75">{strength.context}</p>
+          <p class="leading-7 text-muted">{strength.context}</p>
         </div>
       );
     })

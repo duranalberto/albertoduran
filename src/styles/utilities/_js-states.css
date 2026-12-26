@@ -10,3 +10,9 @@
 html:not(.no-js) .js-only {
   display: var(--js-only-display, flex) !important;
 }
+
+/* An overlay's hidden checkbox is an empty Tab stop. Its button takes the
+   keyboard once scripts run; without them the checkbox still works. */
+html:not(.no-js) .ui-overlay-panel-toggle {
+  visibility: hidden;
+}

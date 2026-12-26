@@ -101,7 +101,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  color: var(--color-primary);
+  color: var(--text-subtle-color);
 }
 
 @media (min-width: theme(--breakpoint-md)) {

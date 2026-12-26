@@ -55,7 +55,7 @@ describe("JournalCard", () => {
     });
 
     // The container adds dev-only attributes, so match tags loosely.
-    const vaultBadge = /<span class="text-primary"[^>]*>Vault<\/span>/;
+    const vaultBadge = /<span class="text-brand-text"[^>]*>Vault<\/span>/;
     const vaultName = />In <span class="italic"[^>]*>MLScraper vault<\/span>/;
 
     expect(root).toMatch(vaultBadge);

@@ -143,7 +143,7 @@ export default defineConfig({
     }),
     shikiConfig: {
       themes: {
-        light: "one-light",
+        light: "github-light-high-contrast",
         dark: "one-dark-pro",
       },
       defaultColor: "light",
@@ -151,6 +151,13 @@ export default defineConfig({
         {
           line(node, line) {
             node.properties["data-line"] = line;
+          },
+          // The theme's comment grey is 4.42:1 on our code surface.
+          span(node) {
+            const { style } = node.properties;
+            if (typeof style === "string") {
+              node.properties.style = style.replace(/#66707b/gi, "#59636e");
+            }
           },
         },
       ],

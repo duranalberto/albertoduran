@@ -9,7 +9,8 @@
 import type { HTMLAttributes } from "astro/types";
 
 interface Props extends HTMLAttributes<"section"> {
-  eyebrow: string;
+  /** Omit for a hero whose title stands alone. */
+  eyebrow?: string;
   /** Column span of the primary column, e.g. "xl:col-span-7". */
   primaryClass?: string;
   /** Extra classes for the grid, e.g. "items-center". */
@@ -29,10 +30,14 @@ const {
   <div class="hero-shell">
     <div class:list={["hero-grid", gridClass]}>
       <div class:list={["hero-primary", primaryClass]}>
-        <div class="hero-eyebrow" aria-hidden="true">
-          <span class="hero-eyebrow-line"></span>
-          <p class="hero-eyebrow-label">{eyebrow}</p>
-        </div>
+        {
+          eyebrow && (
+            <div class="hero-eyebrow">
+              <span class="hero-eyebrow-line" aria-hidden="true" />
+              <p class="hero-eyebrow-label">{eyebrow}</p>
+            </div>
+          )
+        }
         <slot />
       </div>
       <slot name="aside" />

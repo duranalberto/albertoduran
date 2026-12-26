@@ -56,7 +56,7 @@ const readTimeText = formatReadTime(entry.readTime);
     <div class="card-body">
       <div class="flex flex-col gap-4">
         <header
-          class="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest"
+          class="flex items-center justify-between text-xs font-bold uppercase tracking-widest"
         >
           <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
             <time
@@ -68,7 +68,7 @@ const readTimeText = formatReadTime(entry.readTime);
 
             {
               readTimeText && (
-                <span class="whitespace-nowrap font-medium lowercase tracking-normal text-base-content/50">
+                <span class="whitespace-nowrap font-medium lowercase tracking-normal text-subtle">
                   {readTimeText}
                 </span>
               )
@@ -81,7 +81,7 @@ const readTimeText = formatReadTime(entry.readTime);
                     class="hidden h-1 w-1 rounded-full bg-base-content/20 sm:block"
                     aria-hidden="true"
                   />
-                  <span class="font-medium normal-case tracking-normal text-base-content/60">
+                  <span class="font-medium normal-case tracking-normal text-subtle">
                     In <span class="italic">{vaultTitle}</span>
                   </span>
                 </>
@@ -92,22 +92,22 @@ const readTimeText = formatReadTime(entry.readTime);
               kind === "vaultRoot" && (
                 <div class="flex items-center gap-1.5">
                   <span
-                    class="h-1.5 w-1.5 animate-pulse rounded-full bg-primary"
+                    class="h-1.5 w-1.5 rounded-full bg-primary"
                     aria-hidden="true"
                   />
-                  <span class="text-primary">Vault</span>
+                  <span class="text-brand-text">Vault</span>
                 </div>
               )
             }
           </div>
         </header>
         <h2
-          class="card-title transition-colors duration-200 group-hover:text-primary"
+          class="card-title transition-colors duration-200 group-hover:text-brand-text"
         >
           {entry.title}
         </h2>
 
-        <p class="line-clamp-3 min-h-[4.875rem] text-base leading-relaxed text-base-content/80">
+        <p class="line-clamp-3 min-h-[4.875rem] text-base leading-relaxed text-muted">
           {entry.description}
         </p>
       </div>
@@ -126,7 +126,7 @@ const readTimeText = formatReadTime(entry.readTime);
           }
         </div>
         <span
-          class="-translate-x-2 font-bold text-primary opacity-0 transition-[transform,opacity] duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+          class="-translate-x-2 font-bold text-brand-text opacity-0 transition-[transform,opacity] duration-200 group-hover:translate-x-0 group-hover:opacity-100"
           aria-hidden="true"
         >
           &rarr;

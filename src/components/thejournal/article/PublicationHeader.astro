@@ -3,6 +3,8 @@ import type { EntryContext, VaultContext } from "@appTypes/content_context";
 import OutlineActionButton from "@components/ui/primitive/OutlineActionButton.astro";
 import SVGIcon from "bloomwright-ui/components/primitive/SVGIcon.astro";
 import { social, ui } from "@data/icons";
+import ImageCredit from "./ImageCredit.astro";
+import { findImageCredit } from "@data/image_credits";
 import { Picture } from "astro:assets";
 import { formatDate, formatReadTime } from "@utils/format";
 import { journalHref } from "@utils/routes";
@@ -28,7 +30,7 @@ const readTimeText = formatReadTime(entry.readTime);
 ---
 
 <header
-  class="article-header-root mx-auto mb-10 flex w-full max-w-screen-2xl flex-col gap-8 contain-paint md:mb-14 xl:mb-20"
+  class="article-header-root mx-auto mb-10 flex w-full max-w-(--prose-width) flex-col gap-8 md:mb-12"
 >
   <div class="flex flex-col gap-6">
     {
@@ -46,7 +48,7 @@ const readTimeText = formatReadTime(entry.readTime);
 
     <h1
       id="article-header"
-      class="font-display block text-4xl font-black leading-tight text-base-content md:text-5xl lg:text-6xl"
+      class="font-display block text-4xl font-black leading-tight text-base-content md:text-5xl"
     >
       {entry.title}
     </h1>
@@ -77,7 +79,7 @@ const readTimeText = formatReadTime(entry.readTime);
               <SVGIcon icon={tagIcon} class="size-4 opacity-70" />
               <div class="flex flex-wrap items-center gap-x-3">
                 {entry.tags.map((tag) => (
-                  <span class="transition-colors hover:text-primary cursor-default">
+                  <span class="transition-colors hover:text-brand-text cursor-default">
                     #{tag}
                   </span>
                 ))}
@@ -106,15 +108,16 @@ const readTimeText = formatReadTime(entry.readTime);
 
   {
     image && (
+      <figure>
       <div
-        class="article-image-container relative overflow-hidden shadow-2xl layer-gpu md:rounded-box"
+        class="article-image-container relative overflow-hidden rounded-box"
       >
         <Picture
           src={image}
           alt={entry.title}
-          widths={[640, 1024, 1536, 2048]}
+          widths={[480, 720, 1080, 1440]}
           formats={["avif", "webp"]}
-          sizes="100vw"
+          sizes="(min-width: 1376px) 976px, (min-width: 768px) 720px, 100vw"
           quality={85}
           loading="eager"
           fetchpriority="high"
@@ -122,8 +125,10 @@ const readTimeText = formatReadTime(entry.readTime);
           class="article-featured-img select-none"
           draggable={false}
         />
-        <div class="article-image-overlay pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10 md:rounded-box" />
+        <div class="article-image-overlay pointer-events-none absolute inset-0 ring-1 ring-inset ring-base-content/10 rounded-box" />
       </div>
+        <ImageCredit credit={findImageCredit(image)} />
+      </figure>
     )
   }
 </header>

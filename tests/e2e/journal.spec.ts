@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import {
   collectConsoleProblems,
   expectLocatorHorizontallyInViewport,
@@ -6,30 +6,227 @@ import {
   waitForPageScrollToSettle,
 } from "./support/helpers";
 
-test("journal article sidebars wait until the content column can stay readable", async ({
+const vaultArticle = "/thejournal/equity_valuation_engine/dcf_and_reverse_dcf/";
+
+test("article rails appear once the reading column keeps its width", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/thejournal/building_albertoduran/authoring/mdx_pipeline/");
+  await page.goto(vaultArticle);
 
+  await expect(page.locator(".sidebar-left")).toBeHidden();
   await expect(page.locator(".sidebar-right")).toBeHidden();
   await expect(page.locator(".dock-wrapper")).toBeVisible();
   await expectNoPageHorizontalOverflow(page);
 
-  const mainAt1280 = await page.locator(".journal-main-content").boundingBox();
-  expect(mainAt1280).not.toBeNull();
-  expect(mainAt1280!.width).toBeGreaterThan(900);
+  await page.setViewportSize({ width: 1440, height: 900 });
 
-  await page.setViewportSize({ width: 1536, height: 900 });
-  await page.goto("/thejournal/building_albertoduran/authoring/mdx_pipeline/");
-
+  await expect(page.locator(".sidebar-left")).toBeVisible();
   await expect(page.locator(".sidebar-right")).toBeVisible();
   await expect(page.locator(".dock-wrapper")).toBeHidden();
   await expectNoPageHorizontalOverflow(page);
 
-  const mainAt1536 = await page.locator(".journal-main-content").boundingBox();
-  expect(mainAt1536).not.toBeNull();
-  expect(mainAt1536!.width).toBeGreaterThan(640);
+  const prose = (await page.locator(".prose-journal").boundingBox())!;
+  const firstParagraph = (await page
+    .locator(".prose-journal p")
+    .first()
+    .boundingBox())!;
+  expect(Math.abs(prose.width - 720)).toBeLessThanOrEqual(1);
+  expect(firstParagraph.y).toBeLessThan(900);
+});
+
+test("a rail header highlights as one area, with an arrow beside its text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(vaultArticle);
+
+  for (const side of ["left", "right"]) {
+    const header = page.locator(`details[data-rail="${side}"] > summary`);
+    const background = () =>
+      header.evaluate((node) => getComputedStyle(node).backgroundColor);
+    const idle = await background();
+
+    for (const part of ["span", "svg"]) {
+      await header.locator(part).hover();
+      expect(await background()).not.toBe(idle);
+      await page.mouse.move(720, 600);
+      expect(await background()).toBe(idle);
+    }
+
+    const rail = (await page.locator(`.sidebar-${side}`).boundingBox())!;
+    expect((await header.boundingBox())!.width).toBeCloseTo(rail.width, 0);
+    const arrow = (await header.locator("svg").boundingBox())!;
+    expect(arrow.width).toBeCloseTo(20, 0);
+    expect(arrow.height).toBeCloseTo(20, 0);
+  }
+});
+
+test("folding a rail narrows it and gives the article the width", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // Record the rails before module scripts run: only parsing has happened.
+  await page.addInitScript(() => {
+    document.addEventListener("readystatechange", () => {
+      if (document.readyState !== "interactive") return;
+      document.documentElement.dataset["railsAtParse"] = Array.from(
+        document.querySelectorAll<HTMLDetailsElement>("details[data-rail]"),
+        (rail) => String(rail.open),
+      ).join();
+    });
+  });
+  await page.goto(vaultArticle);
+
+  const vaultRail = page.locator('details[data-rail="left"]');
+  const contentsRail = page.locator('details[data-rail="right"]');
+  const width = async (locator: Locator) =>
+    (await locator.boundingBox())!.width;
+  const prose = page.locator(".prose-journal");
+  const image = page.locator(".article-image-container");
+
+  await expect.poll(() => width(prose)).toBeCloseTo(720, 0);
+
+  await vaultRail.locator("> summary").click();
+  await expect(vaultRail).not.toHaveAttribute("open");
+  await expect.poll(() => width(vaultRail)).toBeLessThan(60);
+  await expect.poll(() => width(prose)).toBeCloseTo(848, 0);
+  await expect.poll(() => width(image)).toBeCloseTo(848, 0);
+
+  await contentsRail.locator("> summary").click();
+  await expect(contentsRail).not.toHaveAttribute("open");
+  await expect.poll(() => width(contentsRail)).toBeLessThan(60);
+  await expect.poll(() => width(prose)).toBeCloseTo(976, 0);
+  await expectNoPageHorizontalOverflow(page);
+
+  // Both buttons stay reachable by name once their labels are gone.
+  await expect(
+    vaultRail.locator("> summary", { hasText: "In this vault" }),
+  ).toBeInViewport();
+
+  // The narrowest width with rails must not overflow or overlap.
+  await page.setViewportSize({ width: 1376, height: 900 });
+  await expectNoPageHorizontalOverflow(page);
+
+  // Reopen one, so the two sides are remembered separately.
+  await contentsRail.locator("> summary").click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("journal-rails")))
+    .toBe('{"left":false,"right":true}');
+  await expect.poll(() => width(prose)).toBeCloseTo(848, 0);
+  await expectNoPageHorizontalOverflow(page);
+  const article = (await prose.boundingBox())!;
+  const left = (await vaultRail.boundingBox())!;
+  const right = (await contentsRail.boundingBox())!;
+  expect(left.x + left.width).toBeLessThanOrEqual(article.x);
+  expect(article.x + article.width).toBeLessThanOrEqual(right.x);
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-rails-at-parse",
+    "false,true",
+  );
+
+  await page
+    .getByRole("navigation", { name: "Journal entry navigation" })
+    .getByRole("link")
+    .first()
+    .click();
+  await expect(page).not.toHaveURL(new RegExp(`${vaultArticle}$`));
+  await expect(vaultRail).not.toHaveAttribute("open");
+  await expect(contentsRail).toHaveAttribute("open");
+});
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`the article changes width gradually, unless motion is reduced (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(vaultArticle);
+
+    const between = await page.evaluate(async () => {
+      const prose = document.querySelector(".prose-journal")!;
+      const widths = new Set<number>();
+      document
+        .querySelector<HTMLElement>('details[data-rail="left"] > summary')!
+        .click();
+      for (const end = performance.now() + 600; performance.now() < end;) {
+        await new Promise(requestAnimationFrame);
+        widths.add(Math.round(prose.getBoundingClientRect().width));
+      }
+      return [...widths].filter((width) => width > 721 && width < 847).length;
+    });
+
+    if (reducedMotion === "reduce") expect(between).toBe(0);
+    else expect(between).toBeGreaterThan(2);
+  });
+}
+
+for (const { from, link } of [
+  {
+    from: "/thejournal/building_albertoduran/rendering/echarts/",
+    link: 'nav[aria-label="Journal entry navigation"] a:last-of-type',
+  },
+  { from: "/thejournal/", link: 'a[href="/thejournal/sin_pluma/"]' },
+]) {
+  test(`a folded rail never shows while an article loads from ${from}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("journal-rails", '{"left":false,"right":false}');
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(from);
+
+    const next = page.locator(link).first();
+    const target = (await next.getAttribute("href"))!;
+
+    const seen = await next.evaluate(async (link: HTMLAnchorElement) => {
+      const problems = new Set<string>();
+      let swapped = false;
+      document.addEventListener("astro:after-swap", () => (swapped = true));
+      link.click();
+      for (const end = performance.now() + 1500; performance.now() < end;) {
+        await new Promise(requestAnimationFrame);
+        for (const animation of document.getAnimations()) {
+          const { pseudoElement, target } = animation.effect as KeyframeEffect;
+          if (pseudoElement?.includes("vault-active-line")) {
+            problems.add("marker takes part in the page transition");
+          }
+          if (
+            (target?.closest("[data-rail]") ||
+              target?.matches(".journal-shell")) &&
+            swapped
+          ) {
+            problems.add(
+              `rail animates: ${pseudoElement ?? target.getAttribute("class")}`,
+            );
+          }
+        }
+        if (document.querySelector("details[data-rail][open]")) {
+          problems.add("rail is open");
+        }
+      }
+      return [...problems];
+    });
+
+    await expect(page).toHaveURL(new RegExp(`${target}$`));
+    await expect(page.locator("details[data-rail]")).not.toHaveCount(0);
+    expect(seen).toEqual([]);
+  });
+}
+
+test("an article without a vault stays centred", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/thejournal/ai_ops_agent/");
+
+  await expect(page.locator(".sidebar-left")).toHaveCount(0);
+  const prose = (await page.locator(".prose-journal").boundingBox())!;
+  const viewport = await page.evaluate(
+    () => document.documentElement.clientWidth,
+  );
+  expect(Math.abs(prose.x + prose.width / 2 - viewport / 2)).toBeLessThan(8);
 });
 
 test("journal catalog links to generated article routes", async ({ page }) => {
@@ -92,7 +289,7 @@ test("article pages expose article navigation, headings, and vault context", asy
   await expect(
     page.getByRole("navigation", { name: "On this page" }).first(),
   ).toBeVisible();
-  await expect(page.getByText("Vault Explorer").first()).toBeVisible();
+  await expect(page.getByText("In this vault").first()).toBeVisible();
 
   const h2 = page.locator("h2#logical-layers");
   const h3 = page.locator("h3#saving-a-draft-notebook");
@@ -106,36 +303,87 @@ test("article pages expose article navigation, headings, and vault context", asy
   expect(problems).toEqual([]);
 });
 
-test("vault navigation marks the nested active entry per surface", async ({
-  page,
-}) => {
+test("a multi-level vault opens only the current section", async ({ page }) => {
   const problems = collectConsoleProblems(page);
-  const activeHref = "/thejournal/building_albertoduran/authoring/routing/";
+  const vault = "/thejournal/building_albertoduran/";
+  const activeHref = `${vault}authoring/routing/`;
 
-  // Desktop sidebar: the active entry, even when nested, gets the side line.
   await page.setViewportSize({ width: 1536, height: 900 });
   await page.goto(activeHref);
 
   const sidebar = page.locator(".sidebar-left");
-  await expect(sidebar.locator(`a[href="${activeHref}"]`)).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  const current = sidebar.locator(`a[href="${activeHref}"]`);
+  await expect(current).toHaveAttribute("aria-current", "page");
+  await expect(current).toBeInViewport();
   await expect(sidebar.locator(".vault-active-line")).toHaveCount(1);
+  await expect(sidebar.locator(".vault-group[open]")).toHaveCount(1);
+  await expect(
+    sidebar.locator(`a[href="${vault}rendering/echarts/"]`),
+  ).toBeHidden();
 
-  // Mobile overlay: static tree, so no side line at any depth.
+  await expect(sidebar.locator(`a[href="${vault}"]`)).toBeVisible();
+
+  // The toggle only expands; the section's title goes to its publication.
+  const section = "Nothing renders in the reader's browser";
+  await sidebar.getByLabel(`Publications in ${section}`).click();
+  await expect(
+    sidebar.locator(`a[href="${vault}rendering/echarts/"]`),
+  ).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${activeHref}$`));
+  await sidebar.getByRole("link", { name: section }).click();
+  await expect(page).toHaveURL(new RegExp(`${vault}rendering/$`));
+  await expect(sidebar.locator('a[aria-current="page"]')).toHaveText(section);
+  await page.goto(activeHref);
+
+  // Same tree in the mobile overlay, keyboard included.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Open Vault Explorer" }).click();
 
   const dialog = page.getByRole("dialog", { name: "Vault Explorer" });
-  await expect(dialog).toBeVisible();
   await expect(dialog.locator(`a[href="${activeHref}"]`)).toHaveAttribute(
     "aria-current",
     "page",
   );
+  await expect(dialog.locator(".vault-group[open]")).toHaveCount(1);
   await expect(dialog.locator(".vault-active-line")).toHaveCount(0);
 
+  const lastSummary = dialog.locator("summary").last();
+  for (let press = 0; press < 40; press += 1) {
+    await page.keyboard.press("Tab");
+    if (await lastSummary.evaluate((node) => node === document.activeElement)) {
+      break;
+    }
+  }
+  await expect(lastSummary).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog.locator(".vault-group[open]")).toHaveCount(2);
+
   expect(problems).toEqual([]);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("rails and vault sections still fold", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/thejournal/building_albertoduran/authoring/routing/");
+
+    const sidebar = page.locator(".sidebar-left");
+    const hidden = sidebar.locator(
+      'a[href="/thejournal/building_albertoduran/rendering/echarts/"]',
+    );
+    await expect(hidden).toBeHidden();
+    await sidebar
+      .getByLabel("Publications in Nothing renders in the reader's browser")
+      .click();
+    await expect(hidden).toBeVisible();
+
+    const rail = page.locator('details[data-rail="left"]');
+    await rail.locator("> summary").click();
+    await expect
+      .poll(async () => (await rail.boundingBox())!.width)
+      .toBeLessThan(60);
+  });
 });
 
 test("On This Page keeps tracking after client-side navigation", async ({
@@ -180,7 +428,7 @@ test("mobile On This Page panel preserves selected heading scroll after close", 
   await page.evaluate(() => window.scrollTo(0, 0));
   const pageScrollBeforeOpen = await page.evaluate(() => window.scrollY);
 
-  const trigger = page.getByRole("button", { name: "Open Table of Contents" });
+  const trigger = page.getByRole("button", { name: "Open On This Page" });
   await expect(trigger).toHaveAttribute(
     "aria-controls",
     "otp-modal-toggle-dialog",

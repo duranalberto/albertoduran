@@ -5,14 +5,15 @@ import VaultTreeNode from "./VaultTreeNode.astro";
 interface Props {
   vault: VaultContext;
   currentEntryId: string;
-  /** Static trees (the mobile overlay) never draw the active side line. */
+  /** False in the rail, the one tree whose marker animates between pages. */
   isStatic?: boolean;
 }
 
 const { vault, currentEntryId, isStatic = true } = Astro.props;
 ---
 
-<ul class="menu menu-sm w-full p-0">
+<ul class="vault-nav">
+  {/* The root's index is a plain entry, so it renders as an ordinary row. */}
   {
     [vault.index, ...vault.items].map((item) => (
       <li>

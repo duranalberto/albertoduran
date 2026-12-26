@@ -1,0 +1,14 @@
+---
+/** The brand-red marker of the current page in the vault tree. */
+interface Props {
+  isStatic: boolean;
+}
+
+const { isStatic } = Astro.props;
+---
+
+{/* The class carries a view-transition name, which must be unique per page. */}
+<span
+  class:list={["vault-marker", !isStatic && "vault-active-line"]}
+  aria-hidden="true"
+></span>

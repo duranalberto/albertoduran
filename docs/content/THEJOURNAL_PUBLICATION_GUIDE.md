@@ -60,6 +60,9 @@ Required by publishing policy:
 - `image` for standalone publications.
 - `image` for vault root indexes.
 
+A new file in `src/assets/thejournal/stock/` also needs a `verified` or `own` entry
+in `src/data/image_credits.ts`. Never guess a photographer.
+
 Optional fields:
 
 - `description`, with a default fallback when omitted.

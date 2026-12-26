@@ -181,7 +181,7 @@ const structuredData = jsonLdGraph([
     <Header />
     {
       hasHero ? (
-        <FlexShell>
+        <FlexShell as="section" label="Introduction">
           <slot name="hero" />
         </FlexShell>
       ) : (
@@ -204,7 +204,11 @@ const structuredData = jsonLdGraph([
     <script>
       import "bloomwright-ui/runtime/echart-shell";
       import "bloomwright-ui/runtime/mermaid-diagram-shell";
+      import { initJournalRails } from "@runtime/elements/journal-rails";
       import "@runtime/managers/theme_manager";
+
+      // On every page: it prepares an article before the router shows it.
+      initJournalRails();
     </script>
   </body>
 </html>

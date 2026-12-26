@@ -1,0 +1,34 @@
+---
+/** The credit line under an article's header photo. Unknown renders nothing. */
+import type { ImageCredit } from "@data/image_credits";
+import { identity } from "@data/identity";
+
+interface Props {
+  credit: ImageCredit;
+}
+
+const { credit } = Astro.props;
+const linkClass =
+  "font-medium text-muted underline underline-offset-2 hover:text-brand-text";
+---
+
+{
+  credit.status !== "unknown" && (
+    <figcaption class="mt-2 text-right text-xs text-subtle">
+      {credit.status === "own" ? (
+        `Photo by ${identity.name}`
+      ) : (
+        <Fragment>
+          Photo by{" "}
+          <a href={credit.authorUrl} rel="noopener" class={linkClass}>
+            {credit.author}
+          </a>{" "}
+          on{" "}
+          <a href={credit.sourceUrl} rel="noopener" class={linkClass}>
+            {credit.source}
+          </a>
+        </Fragment>
+      )}
+    </figcaption>
+  )
+}

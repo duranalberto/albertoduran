@@ -41,8 +41,3 @@
 .article-header-root .btn {
   touch-action: manipulation;
 }
-
-.article-header-root .layer-gpu {
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
-}

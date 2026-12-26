@@ -2,58 +2,76 @@
 import type { VaultItem } from "@appTypes/content_context";
 import { isNestedGroup } from "@content/entry_kind";
 import { journalHref } from "@utils/routes";
+import VaultMarker from "./VaultMarker.astro";
 
 interface Props {
   item: VaultItem;
   currentEntryId: string;
-  /** Static trees (the mobile overlay) never draw the active side line. */
+  /** The overlay's tree: only the rail's marker takes part in transitions. */
   isStatic?: boolean;
 }
 
 const { item, currentEntryId, isStatic = false } = Astro.props;
 
-const folder = isNestedGroup(item);
-const id = folder ? item.index.id : item.id;
-const isActive = currentEntryId === id;
-const href = journalHref(id);
+const contains = (node: VaultItem): boolean =>
+  isNestedGroup(node)
+    ? node.index.id === currentEntryId || node.items.some(contains)
+    : node.id === currentEntryId;
+
+const group = isNestedGroup(item) && item.items.length > 0 ? item : undefined;
+const id = isNestedGroup(item) ? item.index.id : item.id;
+const isCurrent = currentEntryId === id;
+const holdsCurrent = group ? contains(group) : false;
 ---
 
-<a
-  href={href}
-  aria-current={isActive ? "page" : undefined}
-  data-state={isActive ? "active" : "inactive"}
-  class:list={[
-    "vault-tree-node journal-nav-item nav-item group flex items-center relative w-full py-2.5 pr-4",
-    "text-sm font-medium leading-snug select-none whitespace-normal",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset",
-  ]}
-  data-astro-prefetch
->
+<div class="vault-node" data-current={holdsCurrent ? "" : undefined}>
+  <a
+    href={journalHref(id)}
+    class="vault-link"
+    aria-current={isCurrent ? "page" : undefined}
+    data-astro-prefetch
+  >
+    {isCurrent && <VaultMarker isStatic={isStatic} />}
+    {item.title}
+  </a>
   {
-    isActive && !isStatic && (
-      <div
-        class="vault-active-line absolute right-0 top-0 bottom-0 w-1 bg-primary z-20"
-      />
+    group && (
+      <details class="vault-group" open={holdsCurrent}>
+        {/* CSS lifts the toggle onto the link's row, so each has its own area.
+            tabindex keeps it inside the overlay's focus trap. */}
+        <summary
+          class="vault-toggle"
+          tabindex="0"
+          aria-label={`Publications in ${group.title}`}
+        >
+          <svg
+            class="vault-chevron"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+
+        <ul class="vault-children">
+          {group.items.map((child) => (
+            <li>
+              <Astro.self
+                item={child}
+                currentEntryId={currentEntryId}
+                isStatic={isStatic}
+              />
+            </li>
+          ))}
+        </ul>
+      </details>
     )
   }
-
-  <span class="relative z-10 block w-full">
-    {item.title}
-  </span>
-</a>
-
-{
-  folder && item.items.length > 0 && (
-    <ul class="flex flex-col">
-      {item.items.map((child) => (
-        <li>
-          <Astro.self
-            item={child}
-            currentEntryId={currentEntryId}
-            isStatic={isStatic}
-          />
-        </li>
-      ))}
-    </ul>
-  )
-}
+</div>

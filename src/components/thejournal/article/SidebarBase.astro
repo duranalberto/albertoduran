@@ -1,97 +1,50 @@
 ---
-import type { Icon } from "@appTypes/icon";
-import SVGIcon from "bloomwright-ui/components/primitive/SVGIcon.astro";
-
+/**
+ * A rail beside an article. Native <details>, so folding needs no script;
+ * _layout.css narrows a folded rail and journal-rails.ts saves the choice.
+ */
 interface Props {
   title: string;
-  icon: Icon;
-  badgeCount?: number;
-  class?: string;
-  expandedWidth?: string;
-  side?: "left" | "right";
+  side: "left" | "right";
 }
 
-const {
-  title,
-  icon,
-  badgeCount,
-  class: className,
-  expandedWidth = "18rem",
-  side = "left",
-} = Astro.props;
+const { title, side } = Astro.props;
 ---
 
-<details
-  open
-  class:list={[
-    "group flex flex-col flex-1 min-h-0 overflow-hidden w-full",
-    "transition-[max-width] duration-400 ease-in-out",
-    "rounded-box border border-base-content/10 bg-base-100 shadow-sm relative",
-    side === "right" ? "ms-auto items-end" : "me-auto items-start",
-    className,
-  ]}
-  style={`max-width: var(--sidebar-width, ${expandedWidth});`}
->
-  <summary
-    class:list={[
-      "sidebar-summary flex h-14 w-full cursor-pointer list-none items-center outline-none [&::-webkit-details-marker]:hidden",
-      "hover:bg-base-200/50 transition-colors duration-200",
-      "relative overflow-hidden p-0 m-0 shrink-0",
-      side === "right" ? "justify-end" : "justify-start",
-    ]}
-  >
-    <div
-      class:list={[
-        "flex items-center justify-center w-14 h-14 shrink-0 z-20",
-        side === "right" ? "order-last" : "order-first",
-      ]}
+<details open class="journal-rail" data-rail={side}>
+  <summary class="journal-rail-summary" title={title}>
+    <svg
+      class="journal-rail-arrow"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
     >
-      <SVGIcon
-        icon={icon}
-        class="size-5 opacity-70 transition-opacity duration-200 group-open:opacity-40"
-      />
-    </div>
-
-    <div
-      class:list={[
-        "content-container flex-1 flex items-center justify-between min-w-0 overflow-hidden",
-        "transition-opacity duration-500",
-        "opacity-0 w-0 group-open:opacity-100 group-open:w-auto",
-        side === "right"
-          ? "flex-row-reverse group-open:pr-4"
-          : "group-open:pl-4",
-      ]}
-    >
-      <h3
-        class:list={[
-          "truncate text-sm font-semibold opacity-70",
-          side === "right" && "text-right",
-        ]}
-      >
-        {title}
-      </h3>
-      {
-        badgeCount !== undefined && (
-          <span class="badge badge-sm badge-ghost opacity-50 group-not-open:hidden group-open:mx-2">
-            {badgeCount}
-          </span>
-        )
-      }
-    </div>
+      <path d={side === "left" ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6"}></path>
+    </svg>
+    <span class="journal-rail-title">{title}</span>
   </summary>
 
-  <div
-    class:list={[
-      "internal-lock flex flex-col flex-1 min-h-0 overflow-hidden",
-      "transition-opacity duration-500",
-      "group-not-open:pointer-events-none group-not-open:opacity-0",
-    ]}
-    style={`width: ${expandedWidth};`}
-  >
-    <div
-      class="sidebar-scroll-area flex-1 min-h-0 pb-4 transition-opacity duration-300 opacity-0 group-open:opacity-100"
-    >
-      <slot />
-    </div>
+  <div class="sidebar-scroll-area">
+    <slot />
   </div>
 </details>
+
+{
+  /* Applies the saved fold while parsing, so the columns never shift after
+     first paint. journal-rails.ts covers view-transition swaps. */
+}
+<script is:inline>
+  try {
+    const rail = document.currentScript.previousElementSibling;
+    const saved = JSON.parse(localStorage.getItem("journal-rails"));
+    if (saved?.[rail.dataset.rail] === false) rail.open = false;
+  } catch {
+    // Storage is blocked or unreadable: the rail stays open.
+  }
+</script>

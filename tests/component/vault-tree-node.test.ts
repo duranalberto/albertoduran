@@ -38,21 +38,22 @@ const count = (html: string, needle: string) => html.split(needle).length - 1;
 
 describe("VaultTreeNode", () => {
   it.each(["vault/section/child", "vault/section/deep/leaf"])(
-    "never renders the active line in a static tree (active %s)",
+    "never names a transition in a static tree (active %s)",
     async (currentEntryId) => {
       const html = await render(VaultTreeNode, {
         props: { item: section, currentEntryId, isStatic: true },
       });
 
       expect(html).not.toContain("vault-active-line");
+      expect(count(html, "vault-marker")).toBe(1);
     },
   );
 
   it.each(["vault/section", "vault/section/child", "vault/section/deep/leaf"])(
-    "marks only the active node in an interactive tree (active %s)",
+    "marks only the current node (active %s)",
     async (currentEntryId) => {
       const html = await render(VaultTreeNode, {
-        props: { item: section, currentEntryId, isStatic: false },
+        props: { item: section, currentEntryId },
       });
 
       expect(count(html, "vault-active-line")).toBe(1);
@@ -65,7 +66,22 @@ describe("VaultTreeNode", () => {
     },
   );
 
-  it("renders every nested entry as a link", async () => {
+  it.each([
+    ["none", 0],
+    ["vault/section/child", 1],
+    ["vault/section/deep/leaf", 2],
+  ])(
+    "opens only the sections holding the current page (%s)",
+    async (currentEntryId, open) => {
+      const html = await render(VaultTreeNode, {
+        props: { item: section, currentEntryId },
+      });
+
+      expect(html.match(/<details[^>]*\sopen[\s>=]/g) ?? []).toHaveLength(open);
+    },
+  );
+
+  it("links every section and entry, with a separate named toggle per section", async () => {
     const html = await render(VaultTreeNode, {
       props: { item: section, currentEntryId: "none" },
     });
@@ -77,6 +93,13 @@ describe("VaultTreeNode", () => {
       "vault/section/deep/leaf",
     ]) {
       expect(html).toContain(`href="/thejournal/${id}/"`);
+    }
+    expect(html).not.toContain("Overview");
+    for (const title of ["Section", "Deep"]) {
+      expect(html).toContain(`aria-label="Publications in ${title}"`);
+    }
+    for (const summary of html.match(/<summary[\s\S]*?<\/summary>/g) ?? []) {
+      expect(summary).not.toContain("<a");
     }
   });
 });

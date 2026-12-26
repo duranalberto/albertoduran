@@ -1,25 +1,17 @@
 ---
 import type { VaultContext } from "@appTypes/content_context";
-import { ui } from "@data/icons";
 import SidebarBase from "./SidebarBase.astro";
 import VaultNavContent from "./VaultNavContent.astro";
 
 interface Props {
   vault: VaultContext;
   currentEntryId: string;
-  expandedWidth?: string;
 }
 
-const { vault, currentEntryId, expandedWidth = "18rem" } = Astro.props;
+const { vault, currentEntryId } = Astro.props;
 ---
 
-<SidebarBase
-  title="Vault Explorer"
-  icon={ui.vault}
-  badgeCount={vault.itemCount}
-  expandedWidth={expandedWidth}
-  side="left"
->
+<SidebarBase title="In this vault" side="left">
   <VaultNavContent
     vault={vault}
     currentEntryId={currentEntryId}

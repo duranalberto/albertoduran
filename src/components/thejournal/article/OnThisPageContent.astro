@@ -21,7 +21,7 @@ const Wrapper = tracked ? "on-this-page" : Fragment;
 {/* Tracked lists are driven by the <on-this-page> element (scroll spy). */}
 <Wrapper {...tracked ? { class: "block" } : {}}>
 <nav class:list={[tracked && "onthispage-nav"]} aria-label="On this page">
-  <ul class="w-full p-0 flex flex-col">
+  <ul class:list={["w-full p-0 flex flex-col", compact && "border-l border-base-300"]}>
     {
       headings.map((h) => (
         <li>
@@ -34,14 +34,14 @@ const Wrapper = tracked ? "on-this-page" : Fragment;
             }
             class:list={[
               "onthispage-link nav-item flex items-center relative w-full",
-              "pr-4 border-l-0 2xl:border-l-4 border-transparent",
+              "pr-4 border-l-0 rails:-ml-px rails:border-l-3 border-transparent",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset",
               h.depth === 3
                 ? ["pl-8 text-[0.75rem]", compact ? "py-1" : "py-2"]
                 : ["pl-4 text-sm font-medium", compact ? "py-1" : "py-2.5"],
             ]}
           >
-            <span class="block truncate w-full">{h.text}</span>
+            <span class="line-clamp-2 w-full leading-snug">{h.text}</span>
           </a>
         </li>
       ))

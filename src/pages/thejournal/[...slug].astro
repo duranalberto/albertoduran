@@ -67,8 +67,7 @@ const headings = renderResult.headings.filter(
   (h) => h.depth > 1 && h.depth <= 3,
 );
 
-const SIDEBAR_LEFT_WIDTH = "18rem";
-const SIDEBAR_RIGHT_WIDTH = "16rem";
+const hasHeadings = headings.length > 0;
 
 const vaultModalToggleId = "vault-modal-toggle";
 const otpModalToggleId = "otp-modal-toggle";
@@ -131,20 +130,18 @@ const layoutProps = {
   <div class="journal-root">
     <div class="journal-content flex-1">
       <FlexShell
-        class="journal-shell 2xl:flex 2xl:items-start 2xl:gap-12 py-4 md:py-0 lg:pb-8"
+        class="journal-shell py-4 md:py-0 lg:pb-8"
       >
         {
           vaultContext && (
             <aside
-              class="journal-sidebar sidebar-left hidden 2xl:block shrink-0"
+              class="journal-sidebar sidebar-left"
+              aria-label="In this vault"
             >
-              <div class="journal-sidebar-panel">
                 <VaultExplorer
                   vault={vaultContext}
                   currentEntryId={entry.id}
-                  expandedWidth={SIDEBAR_LEFT_WIDTH}
                 />
-              </div>
             </aside>
           )
         }
@@ -168,8 +165,10 @@ const layoutProps = {
             }
           </div>
 
+          {
+            (vaultContext || hasHeadings) && (
           <nav
-            class="dock-wrapper 2xl:hidden z-30"
+            class="dock-wrapper rails:hidden"
             aria-label="Article navigation dock"
           >
             <div class="dock-inner">
@@ -195,12 +194,14 @@ const layoutProps = {
                   )
                 }
 
+                {
+                  hasHeadings && (
                 <label
                   for={otpModalToggleId}
                   role="button"
                   tabindex="0"
                   class="btn btn-ghost join-item dock-btn"
-                  aria-label="Open Table of Contents"
+                  aria-label="Open On This Page"
                   aria-controls={otpModalDialogId}
                   aria-haspopup="dialog"
                 >
@@ -211,22 +212,22 @@ const layoutProps = {
                   />
                   <span class="dock-btn-label">{otpIcon.text}</span>
                 </label>
+                  )
+                }
               </div>
             </div>
           </nav>
+            )
+          }
         </div>
 
-        {/* SIDEBAR RIGHT */}
-        <aside
-          class="journal-sidebar sidebar-right hidden 2xl:block shrink-0"
-        >
-          <div class="journal-sidebar-panel">
-            <OnThisPage
-              headings={headings}
-              expandedWidth={SIDEBAR_RIGHT_WIDTH}
-            />
-          </div>
-        </aside>
+        {
+          hasHeadings && (
+            <aside class="journal-sidebar sidebar-right" aria-label="On this page">
+              <OnThisPage headings={headings} />
+            </aside>
+          )
+        }
       </FlexShell>
     </div>
   </div>
@@ -245,6 +246,8 @@ const layoutProps = {
       )
     }
 
+    {
+      hasHeadings && (
     <OverlayPanel
       toggleId={otpModalToggleId}
       title="On This Page"
@@ -253,5 +256,7 @@ const layoutProps = {
     >
       <OnThisPageContent headings={headings} preserveOverlayScroll />
     </OverlayPanel>
+      )
+    }
   </Fragment>
 </BaseLayout>

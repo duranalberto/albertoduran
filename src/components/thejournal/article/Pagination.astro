@@ -12,12 +12,12 @@ const { prevEntry, nextEntry } = Astro.props;
 const cardClasses =
   "group card bg-base-100 border border-base-200 shadow-sm transition-[transform,border-color,box-shadow] duration-200 hover:border-primary hover:shadow-md active:scale-95 will-change-transform";
 const labelClasses =
-  "pagination-label flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-base-content/50 transition-colors duration-200 group-hover:text-primary";
+  "pagination-label flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-subtle transition-colors duration-200 group-hover:text-brand-text";
 ---
 
 <nav
   aria-label="Journal entry navigation"
-  class="mx-auto grid w-full max-w-4xl grid-cols-1 gap-4 md:grid-cols-2"
+  class="mx-auto grid w-full max-w-(--prose-width) grid-cols-1 gap-4 md:grid-cols-2"
 >
   {
     prevEntry ? (

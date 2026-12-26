@@ -7,7 +7,7 @@ This document tracks planned features, technical integrations, and quality impro
 - Static Astro 7 site with MDX journal content.
 - Tailwind CSS 4 and DaisyUI 5 theme system.
 - Light/dark theme persistence is implemented.
-- GitHub Actions quality workflow is in place for pull requests and pushes to `dev` or `master`.
+- GitHub Actions quality workflow is in place for pull requests and pushes to `main`.
 - Cloudflare Workers Assets deployment configuration exists in `wrangler.json`.
 
 ## Planned Integrations

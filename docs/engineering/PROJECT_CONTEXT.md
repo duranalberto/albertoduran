@@ -9,7 +9,7 @@ The project is designed to:
 - Deliver static HTML with strong SEO and performance.
 - Provide smooth internal navigation with Astro view transitions.
 - Support standalone publications and nested journal vaults.
-- Keep client-side JavaScript limited to progressive enhancement.
+- Prefer solutions that need no JavaScript. JavaScript is allowed when it improves the page and a working no-JavaScript version exists. Where none is possible, show a `<noscript>` notice that says what is missing and links to the closest alternative (`NoScriptNotice.astro`).
 - Validate content and generated routes at build time.
 
 Astro is configured with `output: "static"` in `astro.config.mjs`. Runtime browser code exists for enhancements such as theme persistence, Mermaid diagram interactions, Atlas schedule rendering, and article navigation behavior.
@@ -201,7 +201,7 @@ npm test
 npm run test:e2e
 ```
 
-`.github/workflows/quality.yml` runs the same quality gate on pull requests and pushes to `dev` or `master`.
+`.github/workflows/quality.yml` runs the same quality gate on pull requests and pushes to `main`.
 
 ## Deployment
 

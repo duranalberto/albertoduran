@@ -76,7 +76,7 @@ Playwright currently covers:
 
 ## CI
 
-`.github/workflows/quality.yml` runs on pull requests and pushes to `dev` or `master`:
+`.github/workflows/quality.yml` runs on pull requests and pushes to `main`:
 
 1. `npm ci`
 2. `npm run check`
@@ -85,3 +85,17 @@ Playwright currently covers:
 5. `npm run test:e2e`
 
 The Playwright HTML report is uploaded as a CI artifact when available.
+
+## Lighthouse Baseline
+
+Measured 2026-12-25 with Lighthouse 13.9 on a production build served by
+`astro preview`. Lighthouse is not a project dependency; run it with `npx`.
+
+| Page | Performance (mobile / desktop) | Largest paint (mobile) | Accessibility |
+| :--- | :--- | :--- | :--- |
+| `/` | 100 / 100 | 1.1 s | 100 |
+| `/thejournal/ai_ops_agent/` | 97 / 100 | 2.6 s | 100 |
+| `/projects/ravnary/` | 98 / 100 | 2.3 s | 100 |
+
+Accessibility must stay at 95 or above. Best practices and SEO score 100 on all
+three pages.

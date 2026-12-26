@@ -1,7 +1,8 @@
 /* =========================================================
    STRIP BACKGROUND
-   Animated icon ribbon used in ProfileView/StripBackground.astro.
-   Two rows scroll in opposite directions using CSS keyframes.
+   Wall of tech-stack logos (ui/display/StripBackground.astro).
+   Two full-height lanes are masked to alternate rows and
+   scroll in opposite directions.
    ========================================================= */
 
 .ribbon-viewport {
@@ -9,46 +10,49 @@
   isolation: isolate;
 }
 
-.mask-container {
-  transform: translateZ(0);
+/* One tile wider than the viewport, so a shift of one tile never shows an edge.
+   The mask only varies vertically, so it can move with the lane. */
+.ribbon-lane {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% + var(--ribbon-width));
+  animation: ribbon-slide var(--ribbon-speed) linear infinite;
 }
 
-.move-right {
-  animation: slide-right var(--anim-speed) linear infinite;
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-  will-change: transform;
+.ribbon-lane-odd {
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    black 0 var(--ribbon-height),
+    transparent var(--ribbon-height) calc(var(--ribbon-height) * 2)
+  );
 }
 
-.move-left {
-  animation: slide-left var(--anim-speed) linear infinite;
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-  will-change: transform;
+.ribbon-lane-even {
+  animation-direction: reverse;
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 var(--ribbon-height),
+    black var(--ribbon-height) calc(var(--ribbon-height) * 2)
+  );
 }
 
-@keyframes slide-right {
+@keyframes ribbon-slide {
   from {
-    transform: translate3d(calc(var(--strip-width) * -1), 0, 0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(0px, 0, 0);
-  }
-}
-
-@keyframes slide-left {
-  from {
-    transform: translate3d(0px, 0, 0);
-  }
-  to {
-    transform: translate3d(calc(var(--strip-width) * -1), 0, 0);
+    transform: translate3d(calc(var(--ribbon-width) * -1), 0, 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .move-right,
-  .move-left {
+  .ribbon-lane {
     animation: none;
-    will-change: auto;
+  }
+}
+
+@media print {
+  .ribbon-viewport {
+    display: none;
   }
 }

@@ -7,13 +7,13 @@ describe("StripBackground", () => {
     expect(await render(StripBackground)).toBe(await render(StripBackground));
   });
 
-  it("gives the two ribbon lanes distinct pattern ids that their fills use", async () => {
+  it("defines the logo pattern once and fills both lanes with it", async () => {
     const html = await render(StripBackground);
     const ids = [...html.matchAll(/<pattern[^>]*\bid="([^"]+)"/g)].map(
       (match) => match[1],
     );
 
-    expect(new Set(ids).size).toBe(2);
-    for (const id of ids) expect(html).toContain(`fill="url(#${id})"`);
+    expect(ids).toHaveLength(1);
+    expect(html.split(`fill="url(#${ids[0]})"`)).toHaveLength(3);
   });
 });

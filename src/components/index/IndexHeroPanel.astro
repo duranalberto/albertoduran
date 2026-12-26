@@ -2,7 +2,7 @@
 /**
  * IndexHeroPanel.astro
  *
- * Personal "Live Feed + Interests" right-side column for IndexHero. It sits
+ * Personal "Right now + Interests" right-side column for IndexHero. It sits
  * in the hero like the text column does (eyebrow, line icons, display type)
  * instead of as a separate card.
  */
@@ -56,19 +56,18 @@ const interests: InterestTile[] = [
 ---
 
 <aside class="hero-panel" aria-label="Personal snapshot">
-  <section aria-labelledby="hero-panel-feed">
-    <h2 id="hero-panel-feed" class="hero-panel-eyebrow">
-      <span class="hero-panel-pulse" aria-hidden="true"></span>
-      Live Feed
+  <section aria-labelledby="hero-panel-now">
+    <h2 id="hero-panel-now" class="hero-panel-eyebrow">
+      Right now
     </h2>
 
     <ul class="hero-panel-status-list" role="list">
       {
-        currentItems.map((item, i) => {
+        currentItems.map((item) => {
           const icon = ui[item.icon];
 
           return (
-            <li class="hero-panel-status-item" style={`--item-index: ${i};`}>
+            <li class="hero-panel-status-item">
               <span class="hero-panel-status-icon" aria-hidden="true">
                 <SVGIcon icon={icon} label="" class="size-5" />
               </span>
@@ -90,11 +89,11 @@ const interests: InterestTile[] = [
 
     <ul class="hero-panel-grid" role="list">
       {
-        interests.map((tile, i) => {
+        interests.map((tile) => {
           const icon = ui[tile.icon];
 
           return (
-            <li class="hero-panel-tile" style={`--tile-index: ${i};`}>
+            <li class="hero-panel-tile">
               <span class="hero-panel-tile-head">
                 <SVGIcon
                   icon={icon}

@@ -1,0 +1,80 @@
+/* =========================================================
+   PROFILE GLASS
+   Home "My Professional Profile" (index/ProfileView.astro):
+   glass cards over the moving logo wall.
+   ========================================================= */
+
+/* The cards sit one surface step above the band in both themes. */
+.profile-band {
+  --profile-glass-tint: var(--color-base-100);
+
+  background-color: var(--color-base-200);
+}
+
+[data-theme="dark"] .profile-band {
+  --profile-glass-tint: var(--color-base-200);
+
+  background-color: var(--color-base-100);
+}
+
+/* Solid unless the browser can blur what is behind the card. */
+.profile-glass {
+  position: relative;
+  overflow: hidden;
+  border: var(--border) solid
+    color-mix(in oklab, var(--color-base-content) 14%, transparent);
+  border-radius: var(--radius-box);
+  background-color: var(--profile-glass-tint);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .profile-glass {
+    background-color: color-mix(
+      in oklab,
+      var(--profile-glass-tint) 62%,
+      transparent
+    );
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+}
+
+/* Metric cards: a red border and a red edge that grows down the left side. */
+@media (hover: hover) and (pointer: fine) {
+  .profile-metric {
+    transition:
+      border-color var(--duration-state) var(--ease-standard),
+      background-color var(--duration-state) var(--ease-standard);
+  }
+
+  .profile-metric::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background-color: var(--color-primary);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform var(--duration-state) var(--ease-standard);
+  }
+
+  .profile-metric:hover {
+    border-color: var(--color-primary);
+    background-color: color-mix(
+      in oklab,
+      var(--profile-glass-tint) 90%,
+      transparent
+    );
+  }
+
+  .profile-metric:hover::before {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-metric,
+  .profile-metric::before {
+    transition: none;
+  }
+}

@@ -7,24 +7,63 @@ import {
   wheelOutsideDialog,
 } from "./support/helpers";
 
-test("home hero waits for wide desktop before showing the side panel", async ({
+test("home hero panel is readable at once, on every width", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1024, height: 900 });
+  for (const width of [390, 1024, 1536]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+
+    const panel = page.locator(".hero-panel");
+    await expect(panel).toBeVisible();
+
+    const motion = await panel.evaluate((element) => ({
+      running: element.getAnimations({ subtree: true }).length,
+      opacities: [...element.querySelectorAll("li")].map(
+        (item) => getComputedStyle(item).opacity,
+      ),
+    }));
+    expect(motion.running).toBe(0);
+    expect(motion.opacities).toHaveLength(9);
+    expect(new Set(motion.opacities)).toEqual(new Set(["1"]));
+
+    await expectNoPageHorizontalOverflow(page);
+    await expectLocatorHorizontallyInViewport(page.locator(".hero-primary"));
+    await expectLocatorHorizontallyInViewport(panel);
+  }
+});
+
+test("home leads with the work and closes on the glass profile", async ({
+  page,
+}) => {
   await page.goto("/");
 
-  const sidePanel = page.locator(".hero-grid > div").nth(1);
-  await expect(sidePanel).toBeHidden();
-  await expectNoPageHorizontalOverflow(page);
-  await expectLocatorHorizontallyInViewport(page.locator(".hero-primary"));
+  const sections = [
+    "Featured Projects",
+    "Starred Publications",
+    "My Professional Profile",
+  ];
+  const headings = await page
+    .locator("main")
+    .getByRole("heading", { level: 2 })
+    .allInnerTexts();
+  // Publication cards have headings of their own between these.
+  expect(headings.filter((text) => sections.includes(text))).toEqual(sections);
 
-  await page.setViewportSize({ width: 1536, height: 900 });
-  await page.goto("/");
+  const profile = page.locator("main section").last();
+  const cards = profile.locator(".profile-glass");
+  await expect(cards).toHaveCount(4);
+  for (const card of await cards.all()) {
+    await expect(card).not.toHaveCSS("backdrop-filter", "none");
+  }
 
-  await expect(sidePanel).toBeVisible();
-  await expectNoPageHorizontalOverflow(page);
-  await expectLocatorHorizontallyInViewport(page.locator(".hero-primary"));
-  await expectLocatorHorizontallyInViewport(sidePanel);
+  const wall = profile.locator('.ribbon-viewport[aria-hidden="true"]');
+  const running = () =>
+    wall.evaluate((element) => element.getAnimations({ subtree: true }).length);
+  await expect.poll(running).toBeGreaterThan(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(running).toBe(0);
 });
 
 // Skipped: the home Atlas note currently renders as a static inline article

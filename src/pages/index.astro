@@ -3,7 +3,6 @@ import image from "@assets/thejournal/stock/10.jpg";
 import AtlasNote from "@components/index/AtlasNote.astro";
 import IndexHero from "@components/index/IndexHero.astro";
 import ProfileView from "@components/index/ProfileView.astro";
-import Quote from "@components/index/Quote.astro";
 import JournalGrid from "@components/shared/JournalGrid.astro";
 import ProjectsGrid from "@components/shared/ProjectsGrid.astro";
 import { entryManifest } from "@content/processors/thejournal";
@@ -23,6 +22,7 @@ const atlasNoteToggleId = "atlas-story-modal";
 <BaseLayout
   siteManifest={sitesManifest["/"]}
   image={image}
+  mainClass="pb-0"
   seo={{
     jsonLd: ({ site }) => [
       websiteJsonLd(site, sitesManifest["/"].description),
@@ -32,8 +32,6 @@ const atlasNoteToggleId = "atlas-story-modal";
   <IndexHero slot="hero" />
 
   <div class="flex flex-col gap-20">
-    <ProfileView />
-
     <FlexShell>
       <SectionHeader
         title="Featured Projects"
@@ -52,7 +50,7 @@ const atlasNoteToggleId = "atlas-story-modal";
       <JournalGrid catalog={catalog} />
     </FlexShell>
 
-    <Quote />
+    <ProfileView />
   </div>
 
   <Fragment slot="overlays">

@@ -47,7 +47,6 @@
 
 /* ─── 5. UTILITIES ─────────────────────────────────────── */
 @import "./utilities/_js-states.css";
-@import "./utilities/_gpu.css";
 @import "./utilities/_touch-hover.css";
 @import "./utilities/_misc.css";
 
@@ -73,6 +72,7 @@
 /* ─── 10. PAGE — INDEX ───────────────────────────────────── */
 @import "./index/_hero-panel.css";
 @import "./index/_atlas-note.css";
+@import "./index/_profile-glass.css";
 
 /* ─── 11. PAGE — THEJOURNAL ─────────────────────────────── */
 @import "./thejournal/article/_layout.css";

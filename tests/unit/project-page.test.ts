@@ -1,4 +1,4 @@
-import type { ProjectFact } from "@appTypes/project";
+import type { ProjectFact, ProjectLanding } from "@appTypes/project";
 import {
   assertProjectJournalLink,
   buildSiteManifest,
@@ -12,10 +12,25 @@ const mlscraper = projectCatalog.find(
   ({ href }) => href === "/projects/mlscraper/",
 )!;
 
+const figure = { kind: "visual", visual: "mlscraper-alerts" } as never;
+const feature = { title: "t", body: "b", figure };
+const step = { title: "s", body: "b" };
+const landing = (over: Record<string, unknown> = {}): ProjectLanding =>
+  ({
+    promise: "p".repeat(120),
+    hero: figure,
+    problem: { title: "t", body: "b" },
+    features: [feature, feature, feature],
+    steps: [step, step, step],
+    proof: [fact("a")],
+    ...over,
+  }) as ProjectLanding;
+
 describe("defineProjectPage", () => {
   it("takes the title, cover image and alt text from the catalog", () => {
     const page = defineProjectPage("/projects/mlscraper/", {
       description: "Page description.",
+      landing: landing(),
     });
 
     expect(page.title).toBe(mlscraper.title);
@@ -28,6 +43,7 @@ describe("defineProjectPage", () => {
     const page = defineProjectPage("/projects/mlscraper/", {
       title: "Short name",
       description: "d",
+      landing: landing(),
     });
 
     expect(page.title).toBe("Short name");
@@ -38,6 +54,7 @@ describe("defineProjectPage", () => {
     expect(() =>
       defineProjectPage("/projects/missing/" as "/projects/mlscraper/", {
         description: "d",
+        landing: landing(),
       }),
     ).toThrow("/projects/missing/ is not in projectCatalog.");
   });
@@ -48,9 +65,46 @@ describe("defineProjectPage", () => {
     expect(() =>
       defineProjectPage("/projects/mlscraper/", {
         description: "d",
+        landing: landing(),
         facts: facts as unknown as readonly [],
       }),
     ).toThrow("has 5 hero facts. Project pages support at most 4 facts.");
+  });
+});
+
+describe("defineProjectPage landing", () => {
+  const define = (over?: Record<string, unknown>) =>
+    defineProjectPage("/projects/mlscraper/", {
+      description: "d",
+      landing: landing(over),
+    });
+
+  it("accepts the limits", () => {
+    expect(define().landing.promise).toHaveLength(120);
+    expect(() =>
+      define({
+        steps: Array(5).fill(step),
+        proof: [fact("a"), fact("b"), fact("c")],
+      }),
+    ).not.toThrow();
+  });
+
+  it("rejects a promise over 120 characters", () => {
+    expect(() => define({ promise: "p".repeat(121) })).toThrow(
+      /^\[projects\] .*promise.*121.*120/,
+    );
+  });
+
+  it.each([2, 6])("rejects %i steps", (count) => {
+    expect(() => define({ steps: Array(count).fill(step) })).toThrow(
+      /^\[projects\] .*3 to 5 steps/,
+    );
+  });
+
+  it.each([0, 4])("rejects %i proof facts", (count) => {
+    expect(() => define({ proof: Array(count).fill(fact("a")) })).toThrow(
+      /^\[projects\] .*1 to 3 proof/,
+    );
   });
 });
 

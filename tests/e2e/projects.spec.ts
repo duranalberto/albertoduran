@@ -54,7 +54,7 @@ test("projects index presents eight showcases with media and stack", async ({
     const showcase = page.locator(`[data-project-showcase="${href}"]`);
     await expect(
       showcase.getByRole("link", {
-        name: `Open the ${title} project showcase`,
+        name: `Open project showcase: ${title}`,
       }),
     ).toHaveAttribute("href", href);
     await expect(
@@ -234,344 +234,226 @@ for (const route of ["/", "/profile/"] as const) {
   });
 }
 
-for (const route of [
-  "/projects/ravnary/",
-  "/projects/serverless-vod/",
-  "/projects/pressroom/",
-  "/projects/equilyze/",
-  "/projects/mlscraper/",
-  "/projects/sin-pluma/",
-  "/projects/equity-valuation-engine/",
-  "/projects/albertoduran/",
-] as const) {
-  test(`${route} hero lists its stack with icons`, async ({ page }) => {
-    await page.goto(route);
-
-    const stack = page.locator("[data-project-stack]");
-    await expect(
-      stack.getByRole("heading", { level: 2, name: "Built with" }),
-    ).toBeVisible();
-    const items = stack.locator('[data-tech-stack="tile"] > li');
-    expect(await items.count()).toBeGreaterThan(1);
-    await expect(
-      items.first().locator("svg, [aria-hidden]").first(),
-    ).toBeVisible();
-    await expect(
-      items
-        .first()
-        .evaluate((element) => getComputedStyle(element).borderTopWidth),
-    ).resolves.toBe("0px");
-  });
-}
-
-test("project showcase renders its hero actions, body, and grouped vault", async ({
-  page,
-}) => {
-  const problems = collectConsoleProblems(page);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/projects/albertoduran/");
-
-  await expect(page).toHaveTitle(formatTitle("albertoduran.com"));
-  await expect(
-    page.getByRole("heading", { level: 1, name: "albertoduran.com" }),
-  ).toBeVisible();
-  await expect(page.locator('dl[aria-label="Project facts"] dd')).toHaveCount(
-    4,
-  );
-
-  const journalLink = page.getByRole("link", {
-    name: "See how albertoduran.com works in The Journal",
-  });
-
-  const sourceLink = page.getByRole("link", {
-    name: "View the albertoduran.com source code on GitHub",
-  });
-  await expect(sourceLink).toHaveAttribute(
-    "href",
-    githubRepoUrl("albertoduran"),
-  );
-  await expect(sourceLink).toHaveAttribute("target", "_blank");
-  await expect(sourceLink).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(sourceLink).toHaveClass(/btn-outline/);
-  await expect(sourceLink).toHaveClass(/btn-md/);
-  await expect(page.getByRole("link", { name: /Visit the live/ })).toHaveCount(
-    0,
-  );
-  await expect(journalLink).toHaveAttribute(
-    "href",
-    "/thejournal/building_albertoduran/",
-  );
-  await expect(journalLink).not.toHaveAttribute("target", "_blank");
-  await expect(journalLink).toContainText("Technical details");
-  await expect(journalLink).toHaveClass(/btn-outline/);
-  await expect(journalLink).toHaveClass(/btn-md/);
-
-  await expect(
-    page.locator(".mermaid-diagram-container").first(),
-  ).toBeVisible();
-  await expect(page.locator("#project-vault-coverage")).toHaveCount(0);
-
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "More room than an interview",
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "Choose how deep to read",
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "The Journal has publication rules",
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "The browser can take the day off",
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", {
-      name: /Typed content and visible publishing rules/,
-    }),
-  ).toHaveAttribute(
-    "href",
-    "/thejournal/building_albertoduran/authoring/content_model/",
-  );
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Technical deep dives" }),
-  ).toBeVisible();
-
-  const platformList = page.getByRole("list", {
-    name: "Four repositories, one artifact publications",
-  });
-  await expect(platformList).toBeVisible();
-  await expect(
-    platformList.getByRole("link", {
-      name: "Read Four repositories, one artifact in The Journal",
-    }),
-  ).toHaveAttribute("href", "/thejournal/building_albertoduran/platform/");
-  await expect(
-    platformList.getByText("what each repository owns", { exact: false }),
-  ).toBeVisible();
-
-  const vaultList = page.locator("#project-vault .publication-list").first();
-  const lightBackground = await vaultList.evaluate(
-    (element) => getComputedStyle(element).backgroundColor,
-  );
-  await page.locator("#theme-toggle-input").check({ force: true });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect
-    .poll(() =>
-      vaultList.evaluate(
-        (element) => getComputedStyle(element).backgroundColor,
-      ),
-    )
-    .not.toBe(lightBackground);
-
-  await expectNoPageHorizontalOverflow(page);
-  expect(problems).toEqual([]);
-});
-
-const projectShowcases = [
+/** Everything a project landing page promises, checked the same way on each. */
+const landingPages = [
   {
-    route: "/projects/equity-valuation-engine/",
-    title: "Equity Valuation Engine",
-    github: githubRepoUrl("equity-valuation-engine"),
-    journal: "/thejournal/equity_valuation_engine/",
-    heading: "A more disciplined way to invest",
-    detailHref: "/thejournal/equity_valuation_engine/first_valuation_run/",
-    detailName: "Read Run a valuation before studying the formulas",
-  },
-  {
-    route: "/projects/mlscraper/",
-    title: "MLScraper",
-    github: githubRepoUrl("MLScraper"),
-    journal: "/thejournal/mlscraper/",
-    heading: "The bargain I missed",
-    detailHref: "/thejournal/mlscraper/first_price_watch/",
-    detailName: "Read Follow one watch before opening the internals",
+    route: "/projects/serverless-vod/",
+    title: "Serverless VOD and StreamVault",
+    github: "stream-vault",
+    live: "https://duranalberto.github.io/stream-vault/",
+    jargon: /MediaConvert|Lambda|CloudFront|HLS|CORS|React/,
+    openHeadings: [
+      "Watch a real match",
+      "Some videos played and others didn't",
+    ],
+    publications: [
+      "/thejournal/aws_serverless_vod/",
+      "/thejournal/aws_serverless_vod_manager/",
+    ],
   },
   {
     route: "/projects/sin-pluma/",
     title: "Sin Pluma",
-    github: githubRepoUrl("SinPluma"),
+    github: "SinPluma",
     journal: "/thejournal/sin_pluma/",
-    heading: "From first discovery to the next draft",
-    detailHref: "/thejournal/sin_pluma/frontend/",
-    detailName: /Explore the frontend engineering/,
+    jargon: /Flask|MySQL|Docker|Redis|MinIO|React/,
+    openHeadings: ["From first discovery to the next draft"],
+    publications: ["/thejournal/sin_pluma/frontend/"],
+  },
+  {
+    route: "/projects/albertoduran/",
+    title: "albertoduran.com",
+    github: "albertoduran",
+    journal: "/thejournal/building_albertoduran/",
+    jargon: /Astro|MDX|TypeScript|Cloudflare|Mermaid/,
+    openHeadings: ["Choose how deep to read"],
+    publications: [
+      "/thejournal/building_albertoduran/authoring/content_model/",
+    ],
+  },
+  {
+    route: "/projects/equilyze/",
+    title: "Equilyze",
+    github: "equilyze",
+    jargon: /Python|LangChain|Ollama|yfinance|JSON/,
+    openHeadings: ["Case study, from Oracle analysis to article"],
+    publications: [
+      "/thejournal/is-oracle-stock-undervalued/",
+      "/thejournal/three-projects-one-pipeline/",
+    ],
+  },
+  {
+    route: "/projects/pressroom/",
+    title: "Pressroom",
+    github: "pressroom",
+    jargon: /LangGraph|Python|Ollama|JSON/,
+    openHeadings: ["Case study, Oracle from analysis to article"],
+    publications: ["/thejournal/three-projects-one-pipeline/"],
+  },
+  {
+    route: "/projects/equity-valuation-engine/",
+    title: "Equity Valuation Engine",
+    github: "equity-valuation-engine",
+    journal: "/thejournal/equity_valuation_engine/",
+    jargon: /Python|yfinance|JSON/,
+    openHeadings: ["What three scenarios mean"],
+    publications: ["/thejournal/equity_valuation_engine/first_valuation_run/"],
+  },
+  {
+    route: "/projects/mlscraper/",
+    title: "MLScraper",
+    github: "MLScraper",
+    journal: "/thejournal/mlscraper/",
+    jargon: /FastAPI|Python|JSON/,
+    openHeadings: ["Start with one price watch, then open the service"],
+    publications: ["/thejournal/mlscraper/first_price_watch/"],
   },
 ] as const;
 
-for (const showcase of projectShowcases) {
-  test(`${showcase.title} renders a complete project showcase`, async ({
-    page,
-  }) => {
+for (const landing of landingPages) {
+  test(`${landing.title} works as a landing page`, async ({ page }) => {
     const problems = collectConsoleProblems(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(landing.route);
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(showcase.route);
+    await expect(page).toHaveTitle(formatTitle(landing.title));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      landing.title,
+    );
 
-    await expect(page).toHaveTitle(formatTitle(showcase.title));
-    await expect(
-      page.getByRole("heading", { level: 1, name: showcase.title }),
-    ).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-
-    // Every labelled section points at a heading that exists on the page.
-    const sectionLabels = await page
-      .locator("main section[aria-labelledby]")
-      .evaluateAll((sections) =>
-        sections.map((section) => {
-          const id = section.getAttribute("aria-labelledby") ?? "";
-          const target = document.getElementById(id);
-          return { id, isHeading: !!target && /^H[1-6]$/.test(target.tagName) };
-        }),
-      );
-    expect(sectionLabels.length).toBeGreaterThan(3);
-    for (const label of sectionLabels) {
-      expect(label.isHeading, label.id).toBe(true);
+    // The whole pitch fits the first screen.
+    const hero = page.locator(".project-hero");
+    const links = hero.getByRole("navigation", { name: "Project links" });
+    for (const part of [links, hero.locator("figure").first()]) {
+      const box = (await part.boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(900);
     }
 
-    await expect(page.locator('dl[aria-label="Project facts"] dd')).toHaveCount(
-      4,
-    );
-
-    const sourceLink = page.getByRole("link", {
-      name: `View the ${showcase.title} source code on GitHub`,
+    // One filled action: the live site, else the article, else the code.
+    const source = links.getByRole("link", {
+      name: `Repository of ${landing.title} on GitHub`,
     });
-    await expect(sourceLink).toHaveAttribute("href", showcase.github);
-    await expect(sourceLink).toHaveAttribute("target", "_blank");
-    await expect(sourceLink).toHaveAttribute("rel", "noopener noreferrer");
-
-    const journalLink = page.getByRole("link", {
-      name: `See how ${showcase.title} works in The Journal`,
+    await expect(source).toHaveAttribute("href", githubRepoUrl(landing.github));
+    await expect(source).toHaveAttribute("target", "_blank");
+    await expect(source).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(links.locator(".btn-primary")).toHaveCount(1);
+    const live = links.getByRole("link", { name: /, the live site$/ });
+    if ("live" in landing) {
+      await expect(live).toHaveAttribute("href", landing.live);
+    } else {
+      await expect(live).toHaveCount(0);
+    }
+    const journal = links.getByRole("link", {
+      name: `Technical details of ${landing.title} in The Journal`,
     });
-    await expect(journalLink).toHaveAttribute("href", showcase.journal);
-    await expect(journalLink).not.toHaveAttribute("target", "_blank");
-    await expect(journalLink).toContainText("Technical details");
-    await expect(sourceLink).toHaveClass(/btn-outline/);
-    await expect(sourceLink).toHaveClass(/btn-md/);
-    await expect(journalLink).toHaveClass(/btn-outline/);
-    await expect(journalLink).toHaveClass(/btn-md/);
-    await expect(journalLink.locator("svg")).toHaveAttribute("fill", "none");
-    await expect(journalLink.locator("svg")).toHaveAttribute(
-      "stroke",
-      "currentColor",
-    );
-    await expect(
-      page.getByRole("link", { name: /Visit the live/ }),
-    ).toHaveCount(0);
+    if ("journal" in landing) {
+      await expect(journal).toHaveAttribute("href", landing.journal);
+      await expect(journal).not.toHaveAttribute("target", "_blank");
+      await expect(
+        page
+          .locator("#project-vault")
+          .getByRole("link", { name: /^Start reading/ }),
+      ).toHaveAttribute("href", landing.journal);
+    } else {
+      await expect(journal).toHaveCount(0);
+      await expect(page.locator("#project-vault")).toHaveCount(0);
+    }
 
+    // The pitch stays free of jargon; the engineering follows, in the open.
+    const pitch = await page.locator("main").evaluate((main) => {
+      // An inert copy: a live clone would load the player's stream again.
+      const copy = new DOMParser().parseFromString(
+        main.innerHTML,
+        "text/html",
+      ).body;
+      copy
+        .querySelectorAll(
+          "details, figure, #built-with, #project-vault, #go-deeper, script, style, noscript, video-player-shell",
+        )
+        .forEach((section) => section.remove());
+      return copy.textContent ?? "";
+    });
+    expect(pitch).not.toMatch(landing.jargon);
+    const built = page.locator("#built-with");
+    expect(
+      await built.locator('[data-tech-stack="tile"] > li').count(),
+    ).toBeGreaterThan(1);
     await expect(
-      page.getByRole("heading", { level: 2, name: showcase.heading }),
+      built.locator('dl[aria-label="Project facts"] dd'),
+    ).toHaveCount(4);
+    await expect(
+      built.locator(".mermaid-diagram-container").first(),
     ).toBeVisible();
-    await expect(
-      page.locator(".mermaid-diagram-container").first(),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: showcase.detailName }).first(),
-    ).toHaveAttribute("href", showcase.detailHref);
-    await expect(
-      page.getByRole("heading", { level: 2, name: "Technical deep dives" }),
-    ).toBeVisible();
-    await expect(
-      page.locator(`#project-vault a[href^="${showcase.journal}"]`).first(),
-    ).toBeVisible();
-    await expect(
-      page.getByText("Vault publications", { exact: true }),
-    ).toHaveCount(1);
 
-    const vaultList = page.locator("#project-vault .publication-list").first();
-    const lightBackground = await vaultList.evaluate(
-      (element) => getComputedStyle(element).backgroundColor,
-    );
+    // What matters is open; the long explanations are closed.
+    for (const name of landing.openHeadings) {
+      await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+    }
+    for (const href of landing.publications) {
+      await expect(
+        page.locator(`main a[href="${href}"]:visible`).first(),
+      ).toBeVisible();
+    }
+    const sections = page.locator("main details");
+    expect(await sections.count()).toBeGreaterThan(2);
+    await expect(page.locator("main details[open]")).toHaveCount(0);
+
+    // Labelled sections and in-page links point at something that exists.
+    const dangling = await page
+      .locator("main")
+      .evaluate((main) => [
+        ...[...main.querySelectorAll("section[aria-labelledby]")]
+          .map((section) => section.getAttribute("aria-labelledby")!)
+          .filter(
+            (id) =>
+              !/^H[1-6]$/.test(document.getElementById(id)?.tagName ?? ""),
+          ),
+        ...[...main.querySelectorAll('a[href^="#"]')]
+          .map((link) => link.getAttribute("href")!.slice(1))
+          .filter((id) => !document.getElementById(id)),
+      ]);
+    expect(dangling).toEqual([]);
+
+    // Everything opened at once, on a phone, in dark: nothing sticks out.
     await page.locator("#theme-toggle-input").check({ force: true });
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect
-      .poll(() =>
-        vaultList.evaluate(
-          (element) => getComputedStyle(element).backgroundColor,
-        ),
-      )
-      .not.toBe(lightBackground);
-
-    if (showcase.title === "Sin Pluma") {
-      const projectImage = page.getByRole("img", {
-        name: "A typewriter and writing desk representing the Sin Pluma publishing platform",
-      });
-      await expect(projectImage).toBeVisible();
-
-      await expect(
-        page.getByRole("heading", {
-          level: 2,
-          name: "A complete writing experience and a distributed-systems case study in the same product.",
-        }),
-      ).toBeVisible();
-
-      await expect(
-        page.getByRole("img", {
-          name: "Sin Pluma rich-text editor showing a chapter with an analysis action",
-        }),
-      ).toBeVisible();
-    }
-
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expectNoPageHorizontalOverflow(page);
+    await sections.evaluateAll((all) => {
+      for (const section of all) (section as HTMLDetailsElement).open = true;
+    });
     await expectNoPageHorizontalOverflow(page);
     expect(problems).toEqual([]);
   });
 }
 
-test("Serverless VOD and StreamVault showcases two projects with one public repository", async ({
-  page,
-}) => {
+test("a wide project diagram stays readable on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/projects/pressroom/");
+
+  // Test builds draw small placeholders, so give this one a real width.
+  const frame = page.locator("#built-with .mermaid-diagram-container").first();
+  await frame.locator(".mermaid-diagram-image").evaluate((image) => {
+    (image as HTMLElement).style.setProperty("--diagram-w", "1000px");
+  });
+
+  // It keeps 85% of its size and scrolls in its own frame, not the page.
+  const sizes = await frame.evaluate((element) => ({
+    drawn: element.firstElementChild!.getBoundingClientRect().width,
+    frame: element.clientWidth,
+  }));
+  expect(sizes.drawn).toBeCloseTo(850, 0);
+  expect(sizes.frame).toBeLessThan(390);
+  await expectNoPageHorizontalOverflow(page);
+});
+
+test("the Serverless VOD page loads its player safely", async ({ page }) => {
   const problems = collectConsoleProblems(page);
-  const title = "Serverless VOD and StreamVault";
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/projects/serverless-vod/");
 
-  await expect(page).toHaveTitle(formatTitle(title));
-  await expect(
-    page.getByRole("heading", { level: 1, name: title }),
-  ).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.locator('dl[aria-label="Project facts"] dd')).toHaveCount(
-    4,
-  );
-
-  const sourceLink = page.getByRole("link", {
-    name: `View the ${title} source code on GitHub`,
-  });
-  await expect(sourceLink).toHaveAttribute(
-    "href",
-    githubRepoUrl("stream-vault"),
-  );
-  await expect(sourceLink).toHaveAttribute("rel", "noopener noreferrer");
-
-  const liveLink = page.getByRole("link", {
-    name: `Visit the live ${title} site`,
-  });
-  await expect(liveLink).toHaveAttribute(
-    "href",
-    "https://duranalberto.github.io/stream-vault/",
-  );
-  await expect(liveLink).toHaveAttribute("target", "_blank");
-
-  await expect(
-    page.getByRole("link", { name: `See how ${title} works in The Journal` }),
-  ).toHaveCount(0);
-
   await expect(page.locator("video").first()).toBeAttached();
-  await expect(
-    page.locator(".mermaid-diagram-container").first(),
-  ).toBeVisible();
-
   // hls.js is injected once, pinned and integrity-checked; a hash mismatch
   // would block it and leave window.Hls undefined.
   const hlsScript = page.locator('script[src*="cdn.jsdelivr.net/npm/hls.js@"]');
@@ -582,14 +464,6 @@ test("Serverless VOD and StreamVault showcases two projects with one public repo
     .poll(() => page.evaluate(() => typeof (window as { Hls?: unknown }).Hls))
     .toBe("function");
 
-  const deepDives = page.locator("#go-deeper");
-  await expect(
-    deepDives.locator('a[href="/thejournal/aws_serverless_vod/"]'),
-  ).toBeVisible();
-  await expect(
-    deepDives.locator('a[href="/thejournal/aws_serverless_vod_manager/"]'),
-  ).toBeVisible();
-  await expect(page.locator("#project-vault")).toHaveCount(0);
   await expect(page.locator('a[href*="aws-serverless-vod"]')).toHaveCount(0);
 
   await expectNoPageHorizontalOverflow(page);
@@ -636,4 +510,139 @@ test("video player shows catalog metadata for its stream", async ({ page }) => {
     "#splatoon",
   ]);
   expect(problems).toEqual([]);
+});
+
+const ravnarySections = [
+  "architecture",
+  "content-model",
+  "publishing",
+  "reading",
+  "quiz",
+  "privacy",
+  "review",
+];
+
+test("ravnary opens as a landing page and keeps its technical detail", async ({
+  page,
+}) => {
+  const problems = collectConsoleProblems(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/projects/ravnary/");
+
+  // The whole pitch fits the first screen.
+  const hero = page.locator(".project-hero");
+  for (const part of [
+    hero.getByText(/^Short, checked cards/),
+    hero.getByRole("link", { name: /^Visit Ravnary/ }),
+    hero.locator("figure"),
+  ]) {
+    const box = (await part.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(900);
+  }
+
+  const height = await page.evaluate(
+    () => document.documentElement.scrollHeight,
+  );
+  expect(height).toBeLessThan(8000);
+
+  // The pitch stays free of jargon; the engineering follows it, in the open.
+  const pitch = await page.locator("main").evaluate((main) => {
+    const copy = main.cloneNode(true) as HTMLElement;
+    copy
+      .querySelectorAll("details, #built-with")
+      .forEach((section) => section.remove());
+    return copy.textContent ?? "";
+  });
+  expect(pitch).not.toMatch(/DynamoDB|IAM|CDK|SSR|GetItem/);
+  const built = page.locator("#built-with");
+  await expect(built.locator('[data-tech-stack="tile"] > li')).toHaveCount(6);
+  await expect(
+    built.locator(".mermaid-diagram-container").first(),
+  ).toBeVisible();
+
+  // A decision opens the section that explains it.
+  await built.getByRole("link", { name: /You cannot peek/ }).click();
+  await expect(page.locator("details#quiz")).toHaveAttribute("open");
+  await page.goto("/projects/ravnary/");
+
+  for (const id of ravnarySections) {
+    await expect(page.locator(`details#${id}`)).toHaveCount(1);
+    await expect(page.locator(`details#${id}`)).not.toHaveAttribute("open");
+  }
+
+  // Everything opened at once, on a phone: nothing may push the page sideways.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectNoPageHorizontalOverflow(page);
+  await page.locator("main details").evaluateAll((sections) => {
+    for (const section of sections) (section as HTMLDetailsElement).open = true;
+  });
+  await expect(
+    page.locator("main .mermaid-diagram-container").first(),
+  ).toBeVisible();
+  await expectNoPageHorizontalOverflow(page);
+  expect(problems).toEqual([]);
+});
+
+for (const javaScriptEnabled of [true, false]) {
+  test(`a link to a collapsed section shows it, JavaScript ${javaScriptEnabled ? "on" : "off"}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled });
+    const page = await context.newPage();
+    await page.goto("/projects/ravnary/#publishing");
+
+    await expect(
+      page.getByRole("heading", { name: "Safe to interrupt, safe to race" }),
+    ).toBeVisible();
+    await context.close();
+  });
+}
+
+test("a section the reader closed stays closed when loading ends", async ({
+  page,
+}) => {
+  // Hold one image back so the load event comes after the reader's click.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let holding = false;
+  await page.route(/\.(avif|webp)$/, async (route) => {
+    if (!holding) {
+      holding = true;
+      await held;
+    }
+    await route.continue();
+  });
+
+  await page.goto("/projects/ravnary/#publishing", { waitUntil: "commit" });
+  const section = page.locator("details#publishing");
+  await expect(section).toHaveAttribute("open");
+  await section.locator("summary").click();
+  await expect(section).not.toHaveAttribute("open");
+  expect(await page.evaluate(() => document.readyState)).not.toBe("complete");
+
+  release();
+  await page.waitForLoadState("load");
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(resolve)),
+  );
+  await expect(section).not.toHaveAttribute("open");
+});
+
+test("collapsed sections have headings and are printed", async ({ page }) => {
+  await page.goto("/projects/ravnary/");
+
+  await expect(
+    page.getByRole("heading", {
+      level: 3,
+      name: "The answer stays on the server",
+    }),
+  ).toBeVisible();
+  const detail = page.getByRole("heading", {
+    level: 4,
+    name: "Safe to interrupt, safe to race",
+    includeHidden: true,
+  });
+  await expect(detail).toBeHidden();
+  await page.emulateMedia({ media: "print" });
+  await expect(detail).toBeVisible();
 });

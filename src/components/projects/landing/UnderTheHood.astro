@@ -1,0 +1,40 @@
+---
+/** A closed technical section. Its id lets a link to it, or inside it, open it. */
+interface Props {
+  id: string;
+  title: string;
+  summary: string;
+}
+
+const { id, title, summary } = Astro.props;
+---
+
+<details id={id} class="group scroll-mt-24 border-t border-base-300 last-of-type:border-b">
+  <summary
+    class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-base-content [&::-webkit-details-marker]:hidden"
+  >
+    <div class="min-w-0">
+      <h3 class="font-display text-2xl font-semibold text-base-content md:text-3xl">
+        {title}
+      </h3>
+      <span class="block text-base text-muted">{summary}</span>
+    </div>
+    <span
+      class="shrink-0 text-base-content transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m6 9 6 6 6-6"></path>
+      </svg>
+    </span>
+  </summary>
+  <div class="pb-10 pt-4">
+    <slot />
+  </div>
+</details>
+
+<script>
+  import { init } from "@runtime/elements/open-details-target";
+
+  init();
+</script>

@@ -1,4 +1,3 @@
-import OutcomeBanner from "@components/projects/sections/OutcomeBanner.astro";
 import ProjectSection from "@components/projects/sections/ProjectSection.astro";
 import { describe, expect, it } from "vitest";
 import { render } from "./helpers/render";
@@ -24,23 +23,5 @@ describe("ProjectSection", () => {
 
     expect(html).toContain('href="/x/"');
     expect(html).toContain("More");
-  });
-});
-
-describe("OutcomeBanner", () => {
-  it("renders the eyebrow, a labelled h2 and the body", async () => {
-    const html = await render(OutcomeBanner, {
-      props: { title: "It works." },
-      slots: { default: "<p>details</p>" },
-    });
-
-    expect(html).toMatch(
-      /^<section id="outcome"[^>]*aria-labelledby="outcome-title"/,
-    );
-    expect(html).toContain("The outcome");
-    expect(html).toMatch(/<h2 id="outcome-title"[^>]*>\s*It works\.\s*<\/h2>/);
-    expect(html.indexOf("<p>details</p>")).toBeGreaterThan(
-      html.indexOf("</h2>"),
-    );
   });
 });

@@ -1,0 +1,28 @@
+/* Overlay titles ship at 10.4px and 50% opacity, below the 12px minimum. Remove
+   this once bloomwright-ui fixes them. */
+.ui-panel-title {
+  font-size: 0.75rem;
+  color: var(--text-subtle-color);
+}
+
+/* Diagram action bar: bloomwright-ui ships 10px labels at 40% opacity, which
+   fail AA. Remove this once the package fixes them. */
+.ui-panel-action {
+  font-size: 0.75rem;
+  color: var(--text-subtle-color);
+}
+
+/* The package fits a diagram to its frame, down to 6px labels. On project pages
+   it is drawn at its natural size (14px labels) where that fits, and never below
+   85% of it: a wide one scrolls sideways in its frame, and a tall one takes the
+   height it needs. The height limit stops a small one from growing. */
+.project-page
+  .diagram-wrapper
+  > .mermaid-diagram-container
+  > .mermaid-diagram-image {
+  min-width: max(
+    var(--diagram-w, 0px) * 0.85,
+    min(100%, var(--diagram-w, 0px))
+  );
+  max-height: var(--diagram-h, none);
+}

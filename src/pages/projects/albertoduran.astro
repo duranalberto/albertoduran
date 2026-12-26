@@ -1,4 +1,8 @@
 ---
+import siteHomeShot from "@assets/projects/albertoduran_home.jpg";
+import siteJournalShot from "@assets/projects/albertoduran_journal.jpg";
+import sitePublicationShot from "@assets/projects/albertoduran_publication.jpg";
+import UnderTheHood from "@components/projects/landing/UnderTheHood.astro";
 import Callout from "bloomwright-ui/components/display/Callout.astro";
 import Steps from "bloomwright-ui/components/display/Steps.astro";
 import EChart from "bloomwright-ui/components/render/EChart.astro";
@@ -9,8 +13,9 @@ import { defineJournalLinks } from "@content/define_journal_links";
 import { journalIndexHref } from "@utils/routes";
 import ProjectLayout from "@layouts/ProjectLayout.astro";
 import { defineProjectPage } from "@data/project_page";
-import { completedSteps, stepMarker } from "@utils/steps";
-import ProjectSection from "@components/projects/sections/ProjectSection.astro";
+import { projectCatalog } from "@data/projects";
+import { completedSteps } from "@utils/steps";
+import JournalLinkCard from "@components/projects/JournalLinkCard.astro";
 import { githubRepoUrl } from "@data/identity";
 
 const journal = await defineJournalLinks(
@@ -30,7 +35,6 @@ const journal = await defineJournalLinks(
 );
 
 const project = defineProjectPage("/projects/albertoduran/", {
-  eyebrow: "Portfolio · Publishing System",
   description:
     "A personal site I began after a layoff so my work would have more room than a résumé or interview, now built as a static-first portfolio and publishing platform.",
   facts: [
@@ -42,9 +46,9 @@ const project = defineProjectPage("/projects/albertoduran/", {
   stack: [
     { label: "Astro", icon: "astro" },
     { label: "TypeScript", icon: "ts" },
-    { label: "MDX", icon: "markdown" },
-    { label: "Mermaid", icon: "ts" },
-    { label: "ECharts", icon: "ts" },
+    { label: "MDX", icon: "mdx" },
+    { label: "Mermaid", icon: "mermaid" },
+    { label: "ECharts", icon: "echarts" },
     { label: "Cloudflare Workers", icon: "cloudflare" },
     { label: "Vitest", icon: "vitest" },
     { label: "Playwright", icon: "playwright" },
@@ -52,6 +56,94 @@ const project = defineProjectPage("/projects/albertoduran/", {
   links: {
     githubUrl: githubRepoUrl("albertoduran"),
     journalId: "building_albertoduran",
+  },
+  landing: {
+    promise:
+      "My work, my background, and my writing in one place, with more room than a résumé gives.",
+    hero: {
+      kind: "image",
+      image: siteHomeShot,
+      alt: "The albertoduran.com home page, with my name, a welcome note, and a panel with what I am building, playing, and watching",
+    },
+    problem: {
+      title: "More room than an interview",
+      body: "I started albertoduran.com after I was laid off. A résumé can list experience, but it cannot show much of how I think or build, and a short interview rarely leaves enough time to walk through the work properly.",
+      note: "What began as a personal introduction grew into a portfolio, project case studies, and a place for all kinds of writing. One site now connects who I am, what I have built, and how I work.",
+    },
+    features: [
+      {
+        title: "A quick picture of my work",
+        body: "Hiring teams get a short professional overview, with my experience, skills, and selected projects close at hand.",
+        figure: {
+          kind: "image",
+          image: siteHomeShot,
+          alt: "Home page introduction with a link to my professional profile for people who are hiring",
+        },
+      },
+      {
+        title: "A journal for the longer story",
+        body: "Single articles and grouped series record what I decided, what broke, and what I traded away.",
+        figure: {
+          kind: "image",
+          image: siteJournalShot,
+          alt: "The theJournal index, with a count of publications, total read time, and article cards",
+        },
+      },
+      {
+        title: "Articles that are easy to follow",
+        body: "Each article has its own page with a reading time and topic tags. Diagrams and charts still show when scripts are turned off.",
+        figure: {
+          kind: "image",
+          image: sitePublicationShot,
+          alt: "An article page about a video on demand workflow, with its date, reading time, tags, and cover photo",
+        },
+      },
+    ],
+    steps: [
+      {
+        title: "Start at the home page",
+        body: "See who I am and what I am working on.",
+      },
+      {
+        title: "Scan the profile",
+        body: "Read my experience and skills.",
+      },
+      {
+        title: "Open a project",
+        body: "Learn what problem it solves.",
+      },
+      {
+        title: "Go deeper in theJournal",
+        body: "Read one article or a whole series about how something was built.",
+      },
+    ],
+    proof: [
+      {
+        value: String(projectCatalog.length),
+        label: "projects with their own page",
+      },
+      { value: "4", label: "code repositories behind the site" },
+    ],
+    engineering: {
+      body: "The site is built with Astro 7 and served by Cloudflare Workers Static Assets. Content, routes, diagrams, charts, and responsive images are all resolved before deployment, so the site itself can show the engineering choices I want readers and hiring teams to inspect.",
+      decisions: [
+        {
+          title: "Pictures are drawn before you arrive",
+          body: "Diagrams and charts are ready when the page loads, so your browser does no drawing.",
+          href: "#static-visuals",
+        },
+        {
+          title: "Reading never depends on scripts",
+          body: "You get the whole page first. Scripts only add comforts such as remembering your theme.",
+          href: "#reader-experience",
+        },
+        {
+          title: "Broken articles are caught early",
+          body: "Drafts stay out, and a missing image stops the release before anything is published.",
+          href: "#publishing-system",
+        },
+      ],
+    },
   },
 });
 
@@ -67,21 +159,21 @@ const productSurfaces = [
     label: "Project showcases",
     title: "A useful overview before the source tour",
     description:
-      "Each landing page explains the problem and the result, then links to the technical record for readers who want the implementation.",
-    href: "/projects/albertoduran/",
+      "Each project page explains the problem and the result, then links to the details for readers who want to know how it was made.",
+    href: "/projects/",
   },
   {
     label: "The Journal",
     title: "The decisions that do not fit on a project card",
     description:
-      "Standalone articles and structured vaults document architecture, debugging work, tradeoffs, and contributor boundaries.",
+      "Single articles and grouped series explain how things were designed, what went wrong, and what each choice cost.",
     href: journalIndexHref,
   },
   {
     label: "Technical media",
     title: "Diagrams and charts stay close to their source",
     description:
-      "Mermaid and ECharts produce static SVG during the build, so technical visuals remain part of the article when JavaScript is off.",
+      "Diagrams and charts are drawn before the page reaches you, so they stay part of the article when scripts are turned off.",
     href: journal.rendering.href,
   },
 ];
@@ -91,25 +183,25 @@ const architectureHighlights = [
     title: "Content becomes routes before deployment",
     description:
       "Collections validate MDX, the manifest applies publication rules, and Astro generates every known article route before deployment.",
-    href: journal.routing.href,
+    link: journal.routing,
   },
   {
     title: "Visual explanations arrive as static assets",
     description:
       "Mermaid diagrams and ECharts figures render during the build. The browser receives useful SVG before any optional interaction starts.",
-    href: journal.mermaidPipeline.href,
+    link: journal.mermaidPipeline,
   },
   {
     title: "Runtime code stays deliberately narrow",
     description:
       "Theme persistence, overlays, and article navigation improve complete HTML instead of becoming prerequisites for reading it.",
-    href: journal.progressiveEnhancement.href,
+    link: journal.progressiveEnhancement,
   },
   {
     title: "Production receives finished work",
     description:
       "Workers Static Assets serves the generated file graph. It does not need to understand MDX, vault rules, or page assembly.",
-    href: journal.delivery.href,
+    link: journal.delivery,
   },
 ];
 
@@ -118,19 +210,19 @@ const publishingCapabilities = [
     title: "Typed content and visible publishing rules",
     description:
       "Schemas and manifest tests catch malformed metadata, draft leaks, missing images, and broken vault structure before routing begins.",
-    href: journal.contentModel.href,
+    link: journal.contentModel,
   },
   {
     title: "Directory-driven vault navigation",
     description:
       "Folders become ordered reading paths with nested sections, breadcrumbs, responsive navigation, and previous or next links from one model.",
-    href: journal.manifestPolicy.href,
+    link: journal.manifestPolicy,
   },
   {
     title: "MDX with a controlled component vocabulary",
     description:
       "Articles can use editorial components, diagrams, charts, code, and tables while keeping typography and static output consistent.",
-    href: journal.mdxPipeline.href,
+    link: journal.mdxPipeline,
   },
 ];
 
@@ -139,25 +231,25 @@ const readerExperience = [
     title: "Theme continuity without a flash",
     description:
       "An inline bootstrap applies the initial preference, while a small manager preserves it across Astro route swaps.",
-    href: journal.theming.href,
+    link: journal.theming,
   },
   {
     title: "Navigation that respects the reading surface",
     description:
       "Vault explorers, heading tracking, pagination, and mobile overlays adapt without making the article depend on client rendering.",
-    href: journal.readingNavigation.href,
+    link: journal.readingNavigation,
   },
   {
     title: "Images and fonts prepared ahead of time",
     description:
       "Astro prepares responsive image variants and registered fonts during the build, with selected preloads for the first reading surface.",
-    href: journal.delivery.href,
+    link: journal.delivery,
   },
   {
     title: "Generated output receives a final pass",
     description:
       "Vite bundles assets, Astro compresses the HTML without touching code samples, and the build emits inspectable files for deployment.",
-    href: journal.mdxPipeline.href,
+    link: journal.mdxPipeline,
   },
 ];
 
@@ -180,13 +272,21 @@ const samplePublicationTrend = lineChartOption({
 });
 
 const buildFlow = defineMermaidDiagram(String.raw`
-flowchart LR
-    Source["📝 Astro, MDX, and typed data"] --> Resolve["🧭 Collections and manifests"]
-    Resolve --> Build["⚙️ Build integrations"]
-    Build --> Output["📦 HTML, CSS, images, charts, and SVG"]
-    Output --> Edge["☁️ Cloudflare edge delivery"]
-    Edge --> Reader["👤 Readable page"]
-    Reader -. "optional enhancement" .-> Runtime["✨ Theme, overlays, and navigation"]
+flowchart TB
+    subgraph Before["1 · Before you visit"]
+        direction LR
+        Source["📝 Astro, MDX, and typed data"] --> Resolve["🧭 Collections and manifests"]
+        Resolve --> Build["⚙️ Build integrations"]
+        Build --> Output["📦 HTML, CSS, images, charts, and SVG"]
+    end
+
+    subgraph Visit["2 · When you visit"]
+        direction LR
+        Edge["☁️ Cloudflare edge delivery"] --> Reader["👤 Readable page"]
+        Reader -. "optional enhancement" .-> Runtime["✨ Theme, overlays, and navigation"]
+    end
+
+    Before --> Visit
 
     classDef source fill:#FFE4B5,stroke:#333,stroke-width:2px,color:#000
     classDef process fill:#90EE90,stroke:#333,stroke-width:2px,color:#064E3B
@@ -202,7 +302,7 @@ flowchart LR
 `);
 
 const staticVisualFlow = defineMermaidDiagram(String.raw`
-flowchart LR
+flowchart TB
     Mermaid["📝 Mermaid source"] --> MermaidBuild["⚙️ Mermaid integration"]
     Chart["📊 ECharts option"] --> ChartBuild["⚙️ Server renderer"]
     MermaidBuild --> Diagram["🖼️ Diagram SVG"]
@@ -225,47 +325,17 @@ flowchart LR
 ---
 
 <ProjectLayout project={project}>
-  <ProjectSection id="overview" title="More room than an interview">
-
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-      <div class="flex flex-col gap-5 lg:col-span-7">
-        <p class="text-xl leading-relaxed text-base-content md:text-2xl">
-          I started albertoduran.com after I was laid off. A résumé can list
-          experience, but it cannot show much of how I think or build, and a
-          short interview rarely leaves enough time to walk through the work
-          properly.
-        </p>
-        <p
-          class="max-w-3xl text-base leading-relaxed text-base-content/70 md:text-lg"
-        >
-          What began as a personal introduction grew into a portfolio, a set of
-          project case studies, and a place for all kinds of writing. Astro
-          resolves the content, routes, diagrams, charts, and responsive images
-          before deployment, so the site itself can demonstrate the engineering
-          choices I want readers and hiring teams to inspect.
-        </p>
-      </div>
-
-      <Callout
-        variant="information"
-        title="What visitors can find here"
-        class="lg:col-span-5"
-      >
-        <p>
-          The site brings my experience, projects, and writing into one place.
-          Visitors can get a quick introduction or spend more time reading how
-          I approached and built each project.
-        </p>
-      </Callout>
-    </div>
-  </ProjectSection>
-
-  <ProjectSection id="product-surfaces" title="Choose how deep to read">
-
-    <p class="mb-10 max-w-4xl text-lg leading-relaxed text-base-content/75">
-      Visitors arrive with different amounts of time and curiosity. They can
+  <section slot="inside" id="product-surfaces" class="scroll-mt-24" aria-labelledby="product-surfaces-title">
+    <h2
+      id="product-surfaces-title"
+      class="mb-4 font-display text-3xl font-bold text-base-content md:text-5xl"
+    >
+      Choose how deep to read
+    </h2>
+    <p class="mb-8 max-w-[65ch] text-lg leading-relaxed text-muted">
+      Visitors arrive with different amounts of time and curiosity. You can
       scan the profile, open a project overview, read one focused article, or
-      follow a complete architecture vault without moving to a separate product.
+      follow a whole series without leaving the site.
     </p>
 
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
@@ -276,16 +346,16 @@ flowchart LR
             class="group card card-border h-full bg-base-200 text-base-content shadow-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <article class="card-body gap-4">
-              <p class="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-text">
                 {surface.label}
               </p>
-              <h3 class="card-title font-display text-xl transition-colors group-hover:text-primary">
+              <h3 class="card-title font-display text-xl transition-colors group-hover:text-brand-text">
                 {surface.title}
               </h3>
-              <p class="grow leading-relaxed text-base-content/70">
+              <p class="grow leading-relaxed text-muted">
                 {surface.description}
               </p>
-              <span class="text-sm font-bold text-primary">
+              <span class="text-sm font-bold text-brand-text">
                 See this surface &rarr;
               </span>
             </article>
@@ -293,29 +363,55 @@ flowchart LR
         ))
       }
     </div>
-  </ProjectSection>
+  </section>
 
-  <ProjectSection id="build-flow" title="From source to reader">
+  <div slot="diagram" id="architecture" class="scroll-mt-24">
+    <MermaidDiagram code={buildFlow} />
 
+    <h3 class="mb-6 mt-12 font-display text-2xl font-semibold text-base-content md:text-3xl">
+      The decisions, with the articles that explain them
+    </h3>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      {
+        architectureHighlights.map((item) => (
+          <JournalLinkCard {...item} />
+        ))
+      }
+    </div>
+    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {
+        publishingCapabilities.map((capability) => (
+          <JournalLinkCard {...capability} />
+        ))
+      }
+    </div>
+  </div>
+
+  <UnderTheHood
+    id="build-flow"
+    title="From source to reader"
+    summary="Who owns each step between a source file and your screen"
+  >
     <div class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-end">
-      <p class="text-lg leading-relaxed text-base-content/75">
+      <p class="text-lg leading-relaxed text-muted">
         Source files move through named ownership boundaries. Collections and
         manifests decide what publishes, integrations handle visual rendering,
         Astro emits the complete file graph, and Workers Static Assets serves
         it. The browser starts with a useful document.
       </p>
-      <p class="text-base leading-relaxed text-base-content/65">
+      <p class="text-base leading-relaxed text-subtle">
         The separation gives each failure a smaller search area. A broken
         runtime control can be debugged without treating the content manifest or
         generated page as the same problem.
       </p>
     </div>
+  </UnderTheHood>
 
-    <MermaidDiagram code={buildFlow} />
-  </ProjectSection>
-
-  <ProjectSection id="static-visuals" title="The browser can take the day off">
-
+  <UnderTheHood
+    id="static-visuals"
+    title="The browser can take the day off"
+    summary="A diagram and a chart drawn before the page is sent"
+  >
     <div class="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
       <p class="text-xl leading-relaxed text-base-content lg:col-span-7">
         Both examples below are SVG produced during the build. The Mermaid
@@ -338,10 +434,10 @@ flowchart LR
 
     <div class="grid grid-cols-1 gap-8 xl:grid-cols-2 xl:items-start">
       <article class="min-w-0">
-        <h3 class="mb-3 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-3 font-display text-2xl font-semibold text-base-content">
           Mermaid source becomes a static diagram
-        </h3>
-        <p class="mb-4 leading-relaxed text-base-content/70">
+        </h4>
+        <p class="mb-4 leading-relaxed text-muted">
           This flow is stored as readable Mermaid text in the repository. The
           build converts it into themed SVG and places the result in the page.
         </p>
@@ -349,10 +445,10 @@ flowchart LR
       </article>
 
       <article class="min-w-0">
-        <h3 class="mb-3 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-3 font-display text-2xl font-semibold text-base-content">
           ECharts renders before hydration
-        </h3>
-        <p class="mb-4 leading-relaxed text-base-content/70">
+        </h4>
+        <p class="mb-4 leading-relaxed text-muted">
           This chart uses an illustrative dataset and the same EChart component
           available to journal authors. No hydration mode is set, so the output
           stays a static SVG by design.
@@ -368,43 +464,14 @@ flowchart LR
         />
       </article>
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="architecture" title="Decisions that shape the experience">
-
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-      {
-        architectureHighlights.map((item, index) => (
-          <a
-            href={item.href}
-            class="group card card-border h-full bg-base-100 text-base-content shadow-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <article class="card-body gap-5">
-              <span
-                class="font-mono text-sm font-bold text-primary"
-                aria-hidden="true"
-              >
-                {stepMarker(index)}
-              </span>
-              <h3 class="card-title font-display text-xl transition-colors group-hover:text-primary">
-                {item.title}
-              </h3>
-              <p class="grow leading-relaxed text-base-content/70">
-                {item.description}
-              </p>
-              <span class="text-sm font-bold text-primary">
-                Read the implementation detail &rarr;
-              </span>
-            </article>
-          </a>
-        ))
-      }
-    </div>
-  </ProjectSection>
-
-  <ProjectSection id="publishing-system" title="The Journal has publication rules">
-
-    <div class="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+  <UnderTheHood
+    id="publishing-system"
+    title="The Journal has publication rules"
+    summary="How an article gets its address and place in a series"
+  >
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <p class="text-xl leading-relaxed text-base-content lg:col-span-7">
         An article enters the site as MDX, then the publication manifest gives
         it a route, navigation context, breadcrumbs, and a place in the reading
@@ -417,67 +484,33 @@ flowchart LR
         </p>
       </Callout>
     </div>
+  </UnderTheHood>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      {
-        publishingCapabilities.map((capability) => (
-          <a
-            href={capability.href}
-            class="group rounded-box border border-base-300 bg-base-100 p-6 text-base-content shadow-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <h3 class="mb-3 font-display text-xl font-semibold transition-colors group-hover:text-primary">
-              {capability.title}
-            </h3>
-            <p class="mb-5 leading-relaxed text-base-content/70">
-              {capability.description}
-            </p>
-            <span class="text-sm font-bold text-primary">
-              Follow the publishing detail &rarr;
-            </span>
-          </a>
-        ))
-      }
-    </div>
-  </ProjectSection>
-
-  <ProjectSection id="reader-experience" title="A complete page before enhancement">
-
-    <p class="mb-10 max-w-4xl text-lg leading-relaxed text-base-content/75">
+  <UnderTheHood
+    id="reader-experience"
+    title="A complete page before enhancement"
+    summary="What the browser adds after the page arrives"
+  >
+    <p class="mb-10 max-w-4xl text-lg leading-relaxed text-muted">
       The browser receives a complete document first. It then handles facts the
       build cannot know, including the reader's theme preference, viewport,
       focus position, scroll state, and local timezone.
     </p>
 
-    <div class="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
       {
         readerExperience.map((feature) => (
-          <a
-            href={feature.href}
-            class="group flex gap-5 border-t border-base-300 pt-6 text-base-content focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-          >
-            <span
-              class="mt-1 block size-2 shrink-0 rounded-full bg-primary"
-              aria-hidden="true"
-            />
-            <span>
-              <strong class="font-display text-lg transition-colors group-hover:text-primary">
-                {feature.title}
-              </strong>
-              <span class="mt-2 block leading-relaxed text-base-content/70">
-                {feature.description}
-              </span>
-              <span class="mt-3 block text-sm font-bold text-primary">
-                Read the design decision &rarr;
-              </span>
-            </span>
-          </a>
+          <JournalLinkCard {...feature} />
         ))
       }
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="delivery" title="From validation to deployment">
-
+  <UnderTheHood
+    id="delivery"
+    title="From validation to deployment"
+    summary="Tests, hosting, and the evidence still missing"
+  >
     <Steps
       items={deliverySteps}
       aria-label="Static site delivery sequence"
@@ -486,10 +519,10 @@ flowchart LR
 
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
       <div>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           Tests follow the failure boundary
-        </h3>
-        <p class="text-base leading-relaxed text-base-content/70 md:text-lg">
+        </h4>
+        <p class="text-base leading-relaxed text-muted md:text-lg">
           Astro diagnostics protect source and content shapes. Vitest covers
           manifest rules, content loaders, components, and the JavaScript
           bundle budget. A deterministic production build replaces unstable
@@ -499,10 +532,10 @@ flowchart LR
       </div>
 
       <div>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           Hosting serves the finished file graph
-        </h3>
-        <p class="text-base leading-relaxed text-base-content/70 md:text-lg">
+        </h4>
+        <p class="text-base leading-relaxed text-muted md:text-lg">
           Production receives complete routes, metadata, fonts, images, themed
           diagrams, chart SVG, CSS, and runtime modules. Workers Static Assets
           serves that file graph without assembling journal pages per request.
@@ -518,54 +551,5 @@ flowchart LR
         or a documented screen-reader audit.
       </p>
     </Callout>
-  </ProjectSection>
-
-  <section
-    id="outcomes"
-    class="overflow-hidden rounded-box bg-primary text-primary-content shadow-xl"
-    aria-labelledby="outcomes-title"
-  >
-    <div
-      class="grid grid-cols-1 gap-10 p-8 md:p-12 lg:grid-cols-12 lg:items-center lg:p-16"
-    >
-      <div class="lg:col-span-7">
-        <p class="mb-4 text-xs font-bold uppercase tracking-[0.2em] opacity-70">
-          The outcome
-        </p>
-        <h2
-          id="outcomes-title"
-          class="font-display text-3xl font-bold leading-tight sm:text-4xl"
-        >
-          One site connects who I am, what I have built, and how I work.
-        </h2>
-      </div>
-
-      <ul
-        class="flex flex-col gap-4 lg:col-span-5"
-        aria-label="Project outcomes"
-      >
-        <li class="flex gap-3 border-b border-primary-content/20 pb-4">
-          <span aria-hidden="true">✓</span>
-          <span>
-            Hiring teams get a concise professional overview with technical
-            evidence close at hand.
-          </span>
-        </li>
-        <li class="flex gap-3 border-b border-primary-content/20 pb-4">
-          <span aria-hidden="true">✓</span>
-          <span>
-            Developers can learn from the architecture, tradeoffs, diagrams, and
-            tests behind a working project.
-          </span>
-        </li>
-        <li class="flex gap-3">
-          <span aria-hidden="true">✓</span>
-          <span>
-            The portfolio and journal remain useful with JavaScript disabled,
-            including their technical visuals.
-          </span>
-        </li>
-      </ul>
-    </div>
-  </section>
+  </UnderTheHood>
 </ProjectLayout>

@@ -228,6 +228,15 @@ export const projectStack = {
   pytest: fileIcon("pytest", "pytest"),
   vitest: fileIcon("vitest", "Vitest"),
   go: fileIcon("go", "Go"),
+  // From Simple Icons (CC0), recoloured where the brand colour is too pale.
+  langchain: fileIcon("langchain", "LangChain"),
+  langgraph: fileIcon("langgraph", "LangGraph"),
+  ollama: fileIcon("ollama", "Ollama"),
+  mdx: fileIcon("mdx", "MDX"),
+  mermaid: fileIcon("mermaid", "Mermaid"),
+  echarts: fileIcon("echarts", "Apache ECharts"),
+  telegram: fileIcon("telegram", "Telegram"),
+  minio: fileIcon("minio", "MinIO"),
   github: social.github,
 } as const satisfies Record<string, Icon>;
 

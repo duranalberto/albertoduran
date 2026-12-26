@@ -1,0 +1,75 @@
+---
+/** A landing page figure: an optimised screenshot or a code-drawn visual. */
+import type { ProjectFigure } from "@appTypes/project";
+import ProjectVisual from "@components/projects/ProjectVisual.astro";
+import { Picture } from "astro:assets";
+
+interface Props {
+  figure: ProjectFigure;
+  /** Names a visual, which has no alt text of its own. */
+  label: string;
+  sizes: string;
+  /** Host shown in a browser bar above a screenshot. */
+  host?: string | undefined;
+  eager?: boolean;
+  class?: string;
+}
+
+const {
+  figure,
+  label,
+  sizes,
+  host,
+  eager = false,
+  class: className,
+} = Astro.props;
+---
+
+<figure
+  class:list={[
+    "w-full overflow-hidden rounded-box border border-base-300 bg-base-200",
+    className,
+  ]}
+>
+  {
+    host && figure.kind === "image" && !figure.offSite && (
+      <div
+        class="flex h-9 items-center gap-1.5 border-b border-base-300 bg-base-200 px-4 text-xs text-muted"
+        aria-hidden="true"
+      >
+        <span class="size-2.5 rounded-full bg-base-content/25" />
+        <span class="size-2.5 rounded-full bg-base-content/25" />
+        <span class="size-2.5 rounded-full bg-base-content/25" />
+        <span class="ml-3">{host}</span>
+      </div>
+    )
+  }
+  <div class="relative aspect-[16/10] [container-type:inline-size]">
+    {
+      figure.kind === "image" ? (
+        <Picture
+          src={figure.image}
+          alt={figure.alt}
+          widths={[480, 720, 960, 1280, 1600]}
+          formats={["avif", "webp"]}
+          sizes={sizes}
+          quality={80}
+          loading={eager ? "eager" : "lazy"}
+          fetchpriority={eager ? "high" : "auto"}
+          decoding="async"
+          pictureAttributes={{ class: "block h-full w-full" }}
+          class:list={[
+            "h-full w-full object-cover",
+            figure.position === "bottom"
+              ? "object-left-bottom"
+              : "object-left-top",
+          ]}
+        />
+      ) : (
+        <div role="img" aria-label={label} class="h-full">
+          <ProjectVisual visual={figure.visual} />
+        </div>
+      )
+    }
+  </div>
+</figure>

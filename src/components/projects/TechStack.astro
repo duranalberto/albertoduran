@@ -60,7 +60,7 @@ const iconClass = isTile ? "size-10" : size === "lg" ? "size-7" : "size-6";
                 "grid shrink-0 place-items-center font-mono font-bold leading-none",
                 isTile
                   ? "rounded-lg bg-base-content/10 text-sm"
-                  : "rounded-md bg-base-content/12 text-[0.65rem]",
+                  : "rounded-md bg-base-content/12 text-xs",
               ]}
               aria-hidden="true"
             >
@@ -68,7 +68,7 @@ const iconClass = isTile ? "size-10" : size === "lg" ? "size-7" : "size-6";
             </span>
           )}
           {isTile ? (
-            <span class="text-xs font-semibold leading-tight text-base-content/80">
+            <span class="text-xs font-semibold leading-tight text-muted">
               {tech.label}
             </span>
           ) : (

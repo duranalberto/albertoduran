@@ -1,0 +1,46 @@
+---
+/** The hero image on a red block, with an optional phone over its corner. */
+import type { ProjectPageConfig } from "@appTypes/project";
+import LandingFigure from "@components/projects/landing/LandingFigure.astro";
+import { projectHost } from "@data/project_page";
+import { Picture } from "astro:assets";
+
+interface Props {
+  project: ProjectPageConfig;
+}
+
+const { project } = Astro.props;
+const { hero, phone } = project.landing;
+---
+
+<div
+  class:list={[
+    "relative rounded-box bg-primary p-4 sm:p-8 lg:p-10",
+    phone && "sm:pr-20 lg:pr-24",
+  ]}
+>
+  <LandingFigure
+    figure={hero}
+    label={`${project.title} illustration`}
+    sizes="(max-width: 1023px) 100vw, 58vw"
+    host={projectHost(project)}
+    eager
+  />
+  {
+    phone && (
+      <div class="absolute bottom-0 right-5 hidden w-32 overflow-hidden rounded-t-2xl border-4 border-b-0 border-neutral bg-neutral sm:block lg:right-8 lg:w-40">
+        <Picture
+          src={phone.image}
+          alt={phone.alt}
+          widths={[160, 320, 480]}
+          formats={["avif", "webp"]}
+          sizes="160px"
+          quality={80}
+          loading="eager"
+          decoding="async"
+          class="block aspect-[9/16] w-full object-cover object-top"
+        />
+      </div>
+    )
+  }
+</div>

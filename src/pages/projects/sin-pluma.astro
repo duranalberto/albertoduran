@@ -1,9 +1,10 @@
 ---
 import workImage from "@assets/thejournal/pub/sinpluma_01.png";
 import searchImage from "@assets/thejournal/pub/sinpluma_02.png";
+import profileImage from "@assets/thejournal/pub/sinpluma_03.png";
 import editorImage from "@assets/thejournal/pub/sinpluma_04.png";
 import signInImage from "@assets/thejournal/pub/sinpluma_05.jpg";
-import Callout from "bloomwright-ui/components/display/Callout.astro";
+import authorImage from "@assets/thejournal/pub/sinpluma_06.png";
 import MockupBrowser from "bloomwright-ui/components/display/MockupBrowser.astro";
 import Steps from "bloomwright-ui/components/display/Steps.astro";
 import MermaidDiagram from "bloomwright-ui/components/render/MermaidDiagram.astro";
@@ -12,8 +13,8 @@ import { defineJournalLinks } from "@content/define_journal_links";
 import ProjectLayout from "@layouts/ProjectLayout.astro";
 import { defineProjectPage } from "@data/project_page";
 import { completedSteps } from "@utils/steps";
-import ProjectSection from "@components/projects/sections/ProjectSection.astro";
-import OutcomeBanner from "@components/projects/sections/OutcomeBanner.astro";
+import JournalLinkCard from "@components/projects/JournalLinkCard.astro";
+import UnderTheHood from "@components/projects/landing/UnderTheHood.astro";
 import ArrowLink from "@components/ui/navigation/ArrowLink.astro";
 import { githubRepoUrl } from "@data/identity";
 import { Picture } from "astro:assets";
@@ -30,7 +31,6 @@ const journal = await defineJournalLinks(
 );
 
 const project = defineProjectPage("/projects/sin-pluma/", {
-  eyebrow: "Writing Platform · Distributed Systems",
   description:
     "An academic writing platform that taught me how satisfying software architecture can be when many separate parts finally work as one system.",
   facts: [
@@ -41,64 +41,123 @@ const project = defineProjectPage("/projects/sin-pluma/", {
   ],
   stack: [
     { label: "React", icon: "react" },
-    { label: "Slate", icon: "ts" },
+    { label: "Slate", monogram: "S" },
     { label: "Flask", icon: "flask" },
     { label: "MySQL Cluster", icon: "mysql" },
     { label: "Redis", icon: "redis" },
-    { label: "MinIO", icon: "go" },
+    { label: "MinIO", icon: "minio" },
     { label: "Docker", icon: "docker" },
   ],
   links: {
     githubUrl: githubRepoUrl("SinPluma"),
     journalId: "sin_pluma",
   },
+  landing: {
+    promise:
+      "A website where writers publish their work chapter by chapter and readers follow the stories they like.",
+    hero: {
+      kind: "image",
+      image: workImage,
+      alt: "Sin Pluma page in Spanish for El gato negro, with its cover, synopsis and list of chapters",
+    },
+    problem: {
+      title: "A university assignment I built alone",
+      body: "Sin Pluma began as an academic project and became much more personal to me. I built it alone and presented it among more than 40 projects, many made by teams of three students. It placed second and earned the degree recognition reserved for the top three.",
+      note: "Seeing every part work together gave me my first real sense of what software architecture could make possible, and showed me the path I wanted to follow. The name means “without a pen” in Spanish.",
+    },
+    features: [
+      {
+        title: "Open a work and follow it",
+        body: "The cover, synopsis, author, genre and chapters share one page. Readers follow the works they enjoy.",
+        figure: {
+          kind: "image",
+          image: workImage,
+          alt: "A published work with a Dejar de seguir (unfollow) button and a Leer (read) button beside each chapter",
+        },
+      },
+      {
+        title: "Build a work chapter by chapter",
+        body: "Authors add pages, edit them, remove them and change the cover from the page of their own work.",
+        figure: {
+          kind: "image",
+          image: authorImage,
+          alt: "Author view of Orgullo y prejuicio with Editar (edit) buttons for chapters and an Añadir pagina (add page) button",
+        },
+      },
+      {
+        title: "Keep your reading in one place",
+        body: "A profile has one tab for the works you wrote and another for the ones you are reading.",
+        figure: {
+          kind: "image",
+          image: profileImage,
+          alt: "Reader profile in Spanish with the Leyendo (reading) tab listing El gato negro and El principito",
+        },
+      },
+    ],
+    steps: [
+      { title: "Sign in", body: "Create an account or sign in to yours." },
+      {
+        title: "Find something to read",
+        body: "Search the published works and compare their synopses.",
+      },
+      {
+        title: "Follow and read",
+        body: "Follow a work and read it chapter by chapter.",
+      },
+      {
+        title: "Write your own",
+        body: "Create a work and add its chapters in the editor.",
+      },
+      {
+        title: "Analyze a chapter",
+        body: "Press a button to see each sentence marked as positive or negative.",
+      },
+    ],
+    proof: [
+      { value: "2nd", label: "place out of more than 40 projects" },
+      { value: "1", label: "person built it" },
+    ],
+    engineering: {
+      body: "A React app talks to a Flask REST API. Content lives in a cluster of three MySQL nodes, uploaded files in MinIO, and revoked sign-in tokens in Redis. A separate service analyzes the text, and Docker Compose starts it all.",
+      decisions: [
+        {
+          title: "Logging out really ends the session",
+          body: "The server remembers which sign-ins you have closed and refuses them afterwards.",
+          href: "#service-boundaries",
+        },
+        {
+          title: "One database can fail",
+          body: "Three copies of the database stay in step, so the site can keep working if one is lost.",
+          href: "#availability",
+        },
+        {
+          title: "Writing help stays separate",
+          body: "The part that analyzes sentences runs on its own and holds none of the published work.",
+          href: "#editor",
+        },
+      ],
+    },
+  },
 });
-
-const journeys = [
-  {
-    label: "Discover",
-    title: "Find and follow written work",
-    description:
-      "Readers browse works, inspect author profiles and synopses, follow notebooks, and return to structured chapter collections.",
-  },
-  {
-    label: "Compose",
-    title: "Write in a focused rich-text editor",
-    description:
-      "Slate preserves structured page content while React and Redux coordinate editing, navigation, session state, and API activity.",
-  },
-  {
-    label: "Organize",
-    title: "Build works from notebooks and pages",
-    description:
-      "A clear domain model connects users, notebooks, ordered pages, genres, reading lists, tags, and media without flattening everything into documents.",
-  },
-  {
-    label: "Analyze",
-    title: "Bring language assistance into the page",
-    description:
-      "An isolated linguistics service classifies sentence sentiment and returns annotations the editor can display without owning publishing data.",
-  },
-];
 
 const platformCapabilities = [
   {
     title: "REST contracts keep the product replaceable",
     description:
       "The Flask API owns business rules and validation without knowing whether React, a mobile client, or another interface made the request.",
-    href: journal.flaskService.href,
+    link: journal.flaskService,
   },
   {
     title: "Authentication supports a real logout",
     description:
       "Short-lived access tokens, refresh tokens, an Axios refresh queue, and Redis-backed revocation combine continuity with server-enforced logout.",
-    href: journal.jwt.href,
+    link: journal.jwt,
   },
   {
     title: "Storage matches the shape of the data",
     description:
       "MySQL owns transactional content, MinIO owns uploaded objects, and Redis owns ephemeral security state instead of forcing one database to do every job.",
-    href: journal.architecture.href,
+    link: journal.architecture,
   },
 ];
 
@@ -110,41 +169,42 @@ const requestSteps = completedSteps([
   "Update the experience",
 ]);
 
+const imageProps = {
+  formats: ["avif", "webp"] as ("avif" | "webp")[],
+  quality: 80,
+  loading: "lazy" as const,
+  decoding: "async" as const,
+  class: "block h-auto w-full select-none",
+  draggable: false,
+};
+
 const architectureDiagram = defineMermaidDiagram(String.raw`
 flowchart TB
-    Reader["👤 Reader or writer"] --> Nginx["🌐 Nginx entry point"]
-
-    subgraph Experience["Product experience"]
-        React["✍️ React, Redux, and Slate"]
-        Linguistics["🧠 Linguistics service"]
+    subgraph Experience["1 · Product experience"]
+        direction LR
+        Reader["👤 Reader or writer"] --> Nginx["🌐 Nginx entry point"]
+        Nginx --> React["✍️ React, Redux, and Slate"]
+        React --> Linguistics["🧠 Linguistics service"]
     end
 
-    subgraph Application["Application services"]
-        Flask["⚙️ Flask REST API"]
-        Redis["🔐 Redis token revocation"]
-        MinIO["🖼️ MinIO object storage"]
+    subgraph Application["2 · Application services"]
+        direction LR
+        Flask["⚙️ Flask REST API"] --> Redis["🔐 Redis token revocation"]
+        Flask --> MinIO["🖼️ MinIO object storage"]
     end
 
-    subgraph Data["Transactional data"]
-        Router["🔀 MySQL Router"]
-        DB1[("💾 MySQL node 1")]
-        DB2[("💾 MySQL node 2")]
-        DB3[("💾 MySQL node 3")]
+    subgraph Data["3 · Transactional data"]
+        direction LR
+        Router["🔀 MySQL Router"] --> DB1[("💾 MySQL node 1")]
+        Router --> DB2[("💾 MySQL node 2")]
+        Router --> DB3[("💾 MySQL node 3")]
+        DB1 <--> DB2
+        DB1 <--> DB3
+        DB2 <--> DB3
     end
 
-    Nginx --> React
-    Nginx --> Flask
-    React --> Linguistics
-    React --> Flask
-    Flask --> Redis
-    Flask --> MinIO
-    Flask --> Router
-    Router --> DB1
-    Router --> DB2
-    Router --> DB3
-    DB1 <--> DB2
-    DB1 <--> DB3
-    DB2 <--> DB3
+    Experience -->|Nginx and React call the API| Application
+    Application -->|Flask reads and writes| Data
 
     classDef person fill:#FFE4B5,stroke:#333,stroke-width:2px,color:#000
     classDef edge fill:#FFD700,stroke:#333,stroke-width:2px,color:#000
@@ -161,86 +221,38 @@ flowchart TB
 ---
 
 <ProjectLayout project={project}>
-  <ProjectSection id="overview" title="The project that made architecture click">
-
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-      <div class="flex flex-col gap-5 lg:col-span-7">
-        <p class="text-xl leading-relaxed text-base-content md:text-2xl">
-          Sin Pluma began as an academic project, but it became much more
-          personal to me. Bringing the editor, API, databases, storage, and
-          language service together gave me my first real sense of what software
-          architecture could make possible.
-        </p>
-        <p class="max-w-3xl text-base leading-relaxed text-base-content/70 md:text-lg">
-          I built the project alone and presented it among more than 40 projects, many
-          made by teams of three students. It placed second and earned the degree
-          recognition reserved for the top three. More importantly, the feeling
-          of seeing every part work together showed me the path I wanted to
-          follow.
-        </p>
-      </div>
-
-      <Callout
-        variant="information"
-        title="What people could do with it"
-        class="my-0 self-start lg:col-span-5"
-      >
-        <p>
-          Writers could create and organize their work, while readers could
-          discover stories and follow the ones they enjoyed. Every technical
-          part existed to support those simple actions.
-        </p>
-      </Callout>
-    </div>
-  </ProjectSection>
-
-  <ProjectSection id="journeys" title="From first discovery to the next draft">
-
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-      {
-        journeys.map((journey) => (
-          <article class="card card-border h-full bg-base-200 text-base-content shadow-sm">
-            <div class="card-body gap-4">
-              <p class="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                {journey.label}
-              </p>
-              <h3 class="card-title font-display text-xl">{journey.title}</h3>
-              <p class="grow leading-relaxed text-base-content/70">{journey.description}</p>
-            </div>
-          </article>
-        ))
-      }
-    </div>
-  </ProjectSection>
-
-  <ProjectSection id="product-tour" title="From signing in to choosing a chapter">
-
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
-      The finished interface gave readers a direct path into the library. They
-      could sign in, search across published works, open a title, and choose a
-      chapter from its table of contents.
+  <section
+    slot="inside"
+    id="journeys"
+    class="scroll-mt-24"
+    aria-labelledby="journeys-title"
+  >
+    <h2
+      id="journeys-title"
+      class="mb-4 font-display text-3xl font-bold text-base-content md:text-5xl"
+    >
+      From first discovery to the next draft
+    </h2>
+    <p class="mb-8 max-w-[65ch] text-lg leading-relaxed text-muted">
+      Readers could sign in, search the published works, open a title and choose a
+      chapter. Writers got a page to compose in. Every technical part existed to
+      support those simple actions. The screens are in Spanish.
     </p>
 
-    <div class="grid grid-cols-1 gap-8 xl:grid-cols-2">
+    <div id="product-tour" class="grid scroll-mt-24 grid-cols-1 gap-8 xl:grid-cols-2">
       <MockupBrowser
         url="sinpluma.local/sign-in"
         aria-label="Sin Pluma sign-in page preview"
       >
         <Picture
           src={signInImage}
-          alt="Sin Pluma sign-in page with username and password fields"
+          alt="Sin Pluma sign-in page with Usuario and Contraseña fields, a Sign in button and a Crear cuenta link"
           widths={[640, 960, 1280, 1600]}
-          formats={["avif", "webp"]}
           sizes="(max-width: 1279px) 100vw, 50vw"
-          quality={80}
-          loading="lazy"
-          decoding="async"
-          class="block h-auto w-full select-none"
-          draggable={false}
+          {...imageProps}
         />
         <span slot="caption">
-          A focused sign-in page gives returning writers and readers access to
-          their account.
+          Returning writers and readers sign in to their account.
         </span>
       </MockupBrowser>
 
@@ -250,119 +262,96 @@ flowchart TB
       >
         <Picture
           src={searchImage}
-          alt="Sin Pluma search results showing several published works"
+          alt="Sin Pluma search results in Spanish showing several published works with their genres and synopses"
           widths={[640, 960, 1280, 1588]}
-          formats={["avif", "webp"]}
           sizes="(max-width: 1279px) 100vw, 50vw"
-          quality={80}
-          loading="lazy"
-          decoding="async"
-          class="block h-auto w-full select-none"
-          draggable={false}
+          {...imageProps}
         />
         <span slot="caption">
-          Readers can search the catalog and compare titles, genres, and
-          synopses before opening a work.
+          Readers search the catalog and compare titles, genres and synopses.
         </span>
       </MockupBrowser>
-
-      <MockupBrowser
-        url="sinpluma.local/works/el-gato-negro"
-        class="xl:col-span-2"
-        aria-label="Sin Pluma published work page preview"
-      >
-        <Picture
-          src={workImage}
-          alt="Sin Pluma page for El gato negro with its synopsis and chapter list"
-          widths={[640, 960, 1280, 1600]}
-          formats={["avif", "webp"]}
-          sizes="100vw"
-          quality={80}
-          loading="lazy"
-          decoding="async"
-          class="block h-auto w-full select-none"
-          draggable={false}
-        />
-        <span slot="caption">
-          Each work brings its cover, synopsis, author, genre, follow state, and
-          ordered chapters into one reading page.
-        </span>
-      </MockupBrowser>
-    </div>
-  </ProjectSection>
-
-  <ProjectSection id="editor" title="The architecture begins with a writing surface">
-
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-      <div class="lg:col-span-4">
-        <p class="mb-5 text-xl leading-relaxed text-base-content">
-          The Slate editor works with structured page content rather than a
-          plain textarea. React composes the workspace, Redux holds shared state,
-          and Axios manages authenticated communication with the API.
-        </p>
-        <ArrowLink href={journal.frontend.href}>
-          Explore the frontend engineering
-        </ArrowLink>
-      </div>
 
       <MockupBrowser
         url="sinpluma.local/editor"
-        class="lg:col-span-8"
+        class="xl:col-span-2"
         aria-label="Sin Pluma editor preview"
       >
         <Picture
           src={editorImage}
-          alt="Sin Pluma rich-text editor showing a chapter with an analysis action"
+          alt="Sin Pluma editor showing a chapter in Spanish with an Analizar (analyze) button"
           widths={[640, 960, 1280, 1588]}
-          formats={["avif", "webp"]}
-          sizes="(max-width: 1023px) 100vw, 66vw"
-          quality={80}
-          loading="lazy"
-          decoding="async"
-          class="block h-auto w-full select-none"
-          draggable={false}
+          sizes="100vw"
+          {...imageProps}
         />
         <span slot="caption">
-          The writing interface keeps editing central while API, authentication,
-          and language analysis remain behind explicit boundaries.
+          Writers compose a chapter, with the Analizar (analyze) button beside it.
         </span>
       </MockupBrowser>
     </div>
-  </ProjectSection>
+  </section>
 
-  <ProjectSection id="architecture" title="Specialized services behind one entry point">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
+  <MermaidDiagram slot="diagram" code={architectureDiagram} />
+
+  <UnderTheHood
+    id="editor"
+    title="The architecture begins with a writing surface"
+    summary="The editor, the data model and the language service"
+  >
+    <p class="mb-5 max-w-4xl text-xl leading-relaxed text-base-content">
+      The Slate editor works with structured page content rather than a plain
+      textarea. React composes the workspace, Redux holds shared state, and Axios
+      manages authenticated communication with the API.
+    </p>
+    <div class="mb-10 flex max-w-4xl flex-col gap-4 text-lg leading-relaxed text-muted">
+      <p>
+        Redux also coordinates navigation, session state, and API activity. The
+        domain model connects users, notebooks, ordered pages, genres, reading
+        lists, tags, and media without flattening everything into documents.
+      </p>
+      <p>
+        An isolated linguistics service classifies sentence sentiment and returns
+        annotations the editor can display without owning publishing data. The
+        editor keeps editing central while the API, authentication, and language
+        analysis remain behind explicit boundaries.
+      </p>
+    </div>
+    <ArrowLink href={journal.frontend.href}>
+      Explore the frontend engineering
+    </ArrowLink>
+  </UnderTheHood>
+
+  <UnderTheHood
+    id="architecture"
+    title="Specialized services behind one entry point"
+    summary="What Nginx exposes and who owns what"
+  >
+    <p class="max-w-4xl text-lg leading-relaxed text-muted">
       Nginx exposes one public surface and routes requests inward. React owns the
       browser experience, Flask coordinates business behavior, and the storage
       layer separates content, objects, and revocation state.
     </p>
-    <MermaidDiagram code={architectureDiagram} />
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="service-boundaries" title="Boundaries that support the product">
-
+  <UnderTheHood
+    id="service-boundaries"
+    title="Boundaries that support the product"
+    summary="The API, sign-in and storage"
+  >
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
       {
         platformCapabilities.map((capability) => (
-          <a
-            href={capability.href}
-            class="group rounded-box border border-base-300 bg-base-100 p-6 text-base-content shadow-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <h3 class="mb-3 font-display text-xl font-semibold transition-colors group-hover:text-primary">
-              {capability.title}
-            </h3>
-            <p class="mb-5 leading-relaxed text-base-content/70">{capability.description}</p>
-            <span class="text-sm font-bold text-primary">
-              Read the implementation detail &rarr;
-            </span>
-          </a>
+          <JournalLinkCard {...capability} />
         ))
       }
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="availability" title="The database can lose a node without losing the product">
-
+  <UnderTheHood
+    id="availability"
+    title="The database can lose a node without losing the product"
+    summary="Group Replication, MySQL Router and the bootstrap"
+  >
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
       <div class="lg:col-span-7">
         <p class="mb-5 text-xl leading-relaxed text-base-content">
@@ -370,32 +359,27 @@ flowchart TB
           connects to one logical endpoint while the cluster maintains quorum,
           elects a primary, and brings returning members back into sync.
         </p>
-        <p class="leading-relaxed text-base-content/70 md:text-lg">
+        <p class="leading-relaxed text-muted md:text-lg">
           An idempotent MySQL Shell bootstrap configures the cluster and seeds the
           schema. Docker volumes preserve data across container restarts, and the
           application remains isolated from individual database addresses.
         </p>
       </div>
-      <a
-        href={journal.innodbCluster.href}
-        class="group rounded-box bg-primary p-8 text-primary-content shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary lg:col-span-5"
-      >
-        <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] opacity-70">
-          High availability
-        </p>
-        <h3 class="mb-3 font-display text-2xl font-semibold">
-          Follow failover from router to replicas
-        </h3>
-        <p class="leading-relaxed opacity-80">
-          Inspect cluster bootstrapping, quorum behavior, recovery, schema
-          choices, and the production hardening beyond the demonstration.
-        </p>
-        <span class="mt-5 block font-bold">Read the cluster design &rarr;</span>
-      </a>
+      <div class="lg:col-span-5">
+        <JournalLinkCard
+          title="Follow failover from router to replicas"
+          description="Inspect cluster bootstrapping, quorum behavior, recovery, schema choices, and the production hardening beyond the demonstration."
+          link={journal.innodbCluster}
+        />
+      </div>
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="delivery" title="A request crosses clear ownership boundaries">
+  <UnderTheHood
+    id="delivery"
+    title="A request crosses clear ownership boundaries"
+    summary="The path of a request, the networks and Docker Compose"
+  >
     <Steps
       items={requestSteps}
       aria-label="Sin Pluma request and publishing lifecycle"
@@ -404,33 +388,25 @@ flowchart TB
 
     <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
       <div>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           Networks limit the blast radius
-        </h3>
-        <p class="text-lg leading-relaxed text-base-content/70">
+        </h4>
+        <p class="text-lg leading-relaxed text-muted">
           Public, frontend, backend, and cluster networks expose only the
           connections each container needs. The API reaches the router, not the
           individual database nodes.
         </p>
       </div>
       <div>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           One command assembles the environment
-        </h3>
-        <p class="text-lg leading-relaxed text-base-content/70">
+        </h4>
+        <p class="text-lg leading-relaxed text-muted">
           Docker Compose starts the product, supporting services, cluster
           bootstrap, and routing as a reproducible system rather than a manual
           list of local dependencies.
         </p>
       </div>
     </div>
-  </ProjectSection>
-
-  <OutcomeBanner title="A complete writing experience and a distributed-systems case study in the same product.">
-    <p class="mt-6 max-w-3xl text-lg leading-relaxed opacity-80">
-      Sin Pluma connects a useful domain, deliberate service boundaries, secure
-      sessions, specialized storage, and automated high availability without
-      asking readers or writers to think in containers.
-    </p>
-  </OutcomeBanner>
+  </UnderTheHood>
 </ProjectLayout>

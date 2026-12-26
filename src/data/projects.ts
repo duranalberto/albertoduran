@@ -150,10 +150,10 @@ export const projectCatalog = [
       "An open handwritten notebook with a fountain pen resting on the page",
     stat: { value: "9", label: "AI agents" },
     stack: [
-      { label: "LangGraph", icon: "python" },
+      { label: "LangGraph", icon: "langgraph" },
       { label: "Python", icon: "python" },
-      { label: "Ollama", icon: "go" },
-      { label: "MDX", icon: "markdown" },
+      { label: "Ollama", icon: "ollama" },
+      { label: "MDX", icon: "mdx" },
     ],
     mediaLabel: "pressroom · terminal",
     media: [
@@ -185,9 +185,9 @@ export const projectCatalog = [
     stat: { value: "6", label: "AI agents" },
     stack: [
       { label: "Python", icon: "python" },
-      { label: "LangChain", icon: "python" },
-      { label: "Ollama", icon: "go" },
-      { label: "yfinance", icon: "python" },
+      { label: "LangChain", icon: "langchain" },
+      { label: "Ollama", icon: "ollama" },
+      { label: "yfinance", monogram: "yf" },
     ],
     mediaLabel: "equilyze · terminal",
     media: [
@@ -219,7 +219,7 @@ export const projectCatalog = [
     stack: [
       { label: "FastAPI", icon: "fastapi" },
       { label: "Python", icon: "python" },
-      { label: "Telegram", icon: "python" },
+      { label: "Telegram", icon: "telegram" },
     ],
     mediaLabel: "telegram · mlscraper bot",
     media: [
@@ -293,7 +293,7 @@ export const projectCatalog = [
     stat: { value: "5 × 3", label: "models × scenarios" },
     stack: [
       { label: "Python", icon: "python" },
-      { label: "yfinance", icon: "python" },
+      { label: "yfinance", monogram: "yf" },
     ],
     mediaLabel: "terminal · CLI + JSON",
     media: [
@@ -325,7 +325,7 @@ export const projectCatalog = [
     stat: { count: "journalPublications", label: "publications in theJournal" },
     stack: [
       { label: "Astro", icon: "astro" },
-      { label: "MDX", icon: "markdown" },
+      { label: "MDX", icon: "mdx" },
       { label: "TypeScript", icon: "ts" },
       { label: "Cloudflare", icon: "cloudflare" },
     ],

@@ -1,0 +1,41 @@
+---
+import type { ProjectLanding } from "@appTypes/project";
+
+interface Props {
+  steps: ProjectLanding["steps"];
+}
+
+const { steps } = Astro.props;
+// Literal classes so Tailwind can see them.
+const columns =
+  { 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5" }[
+    steps.length
+  ];
+---
+
+<section aria-labelledby="project-steps-title">
+  <h2
+    id="project-steps-title"
+    class="mb-8 font-display text-3xl font-bold text-base-content md:text-5xl"
+  >
+    How it works
+  </h2>
+  <ol class:list={["grid gap-8", columns]}>
+    {
+      steps.map((step, index) => (
+        <li class="min-w-0 border-t border-base-300 pt-6">
+          <span
+            class="mb-4 block font-display text-5xl font-bold text-[color:var(--project-accent,var(--brand-text))]"
+            aria-hidden="true"
+          >
+            {index + 1}
+          </span>
+          <h3 class="mb-2 font-display text-xl font-semibold text-base-content">
+            {step.title}
+          </h3>
+          <p class="max-w-[65ch] leading-relaxed text-muted">{step.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>

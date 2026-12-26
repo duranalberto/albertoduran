@@ -1,0 +1,68 @@
+---
+/** The first feature across the full width, the other two side by side. */
+import type { ProjectLanding } from "@appTypes/project";
+import LandingFigure from "@components/projects/landing/LandingFigure.astro";
+
+interface Props {
+  features: ProjectLanding["features"];
+  host?: string | undefined;
+}
+
+const { features, host } = Astro.props;
+// The figure runs off the panel's bottom edge, so only its top is rounded.
+const bleed = "rounded-b-none border-b-0";
+---
+
+<section aria-labelledby="project-features-title">
+  <h2 id="project-features-title" class="sr-only">What it does</h2>
+  <div class="grid gap-6 lg:grid-cols-2 lg:gap-8">
+    {
+      features.map((feature, index) => (
+        <article
+          class:list={[
+            "flex min-w-0 flex-col overflow-hidden rounded-box bg-base-200",
+            index === 0 &&
+              "lg:col-span-2 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12",
+          ]}
+        >
+          <div
+            class:list={[
+              "p-6 md:p-10",
+              index === 0 && "lg:col-span-5 lg:pr-0",
+            ]}
+          >
+            <h3
+              class:list={[
+                "mb-4 font-display text-2xl font-bold text-balance text-base-content md:text-3xl",
+                index === 0 && "lg:text-4xl",
+              ]}
+            >
+              {feature.title}
+            </h3>
+            <p class="max-w-[65ch] text-lg leading-relaxed text-muted">
+              {feature.body}
+            </p>
+          </div>
+          <div
+            class:list={[
+              "mt-auto min-w-0 px-6 md:px-10",
+              index === 0 && "lg:col-span-7 lg:self-end lg:pl-0 lg:pt-10",
+            ]}
+          >
+            <LandingFigure
+              figure={feature.figure}
+              label={feature.title}
+              host={host}
+              sizes={
+                index === 0
+                  ? "(max-width: 1023px) 100vw, 56vw"
+                  : "(max-width: 1023px) 100vw, 44vw"
+              }
+              class={bleed}
+            />
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>

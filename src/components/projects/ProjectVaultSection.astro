@@ -1,65 +1,127 @@
 ---
+/**
+ * A project's publications. A vault with sections shows one panel per
+ * section; a flat vault shows a card per publication.
+ */
 import type { VaultContext } from "@appTypes/content_context";
-import List from "bloomwright-ui/components/display/List.astro";
-import SectionHeader from "bloomwright-ui/components/display/SectionHeader.astro";
-import { buildProjectVaultGroups } from "@utils/project_vault";
+import { formatDuration, formatReadTime } from "@utils/format";
+import { outlineProjectVault } from "@utils/project_vault";
 import { journalHref } from "@utils/routes";
+import Button from "bloomwright-ui/components/primitive/Button.astro";
 
 interface Props {
   vault: VaultContext;
 }
 
 const { vault } = Astro.props;
-const groups = buildProjectVaultGroups(vault);
+const { entries, groups, count, readTime } = outlineProjectVault(vault);
+const totalTime =
+  readTime < 60 ? formatReadTime(readTime) : `${formatDuration(readTime)} read`;
+const linkClass =
+  "underline-offset-4 hover:text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 ---
 
 <section id="project-vault" class="w-full" aria-labelledby="project-vault-title">
-  <SectionHeader
+  <h2
     id="project-vault-title"
-    title="Technical deep dives"
-    linkHref={journalHref(vault.id)}
-    linkLabel="Read the project overview"
-  />
+    class="mb-8 font-display text-3xl font-bold text-base-content md:text-5xl"
+  >
+    Technical deep dives
+  </h2>
 
-  <p class="mb-10 max-w-3xl text-base leading-relaxed text-base-content/70 md:text-lg">
-    Follow the project beyond the landing page. Each publication focuses on one
-    architectural boundary, implementation decision, or operational lesson.
-  </p>
-
-  <div class="flex flex-col gap-10 md:gap-12">
-    {
-      groups.map((group) => {
-        const ancestors = group.path.slice(0, -1);
-
-        return (
-          <section
-            class="rounded-box border border-base-300 bg-base-200/40 p-4 shadow-sm sm:p-6"
-            data-vault-group={group.id}
-            data-vault-depth={group.depth}
-            aria-labelledby={`vault-group-${group.id.replaceAll("/", "-")}`}
-          >
-            <header class="mb-5">
-              {ancestors.length > 0 && (
-                <p class="mb-2 text-xs font-bold uppercase tracking-widest text-primary">
-                  {ancestors.join(" / ")}
-                </p>
-              )}
-              <h3
-                id={`vault-group-${group.id.replaceAll("/", "-")}`}
-                class="font-display text-2xl font-semibold text-base-content"
-              >
-                {group.title}
-              </h3>
-            </header>
-
-            <List
-              items={group.items}
-              aria-label={`${group.path.join(" / ")} publications`}
-              class="shadow-sm"
-            />
-          </section>
-        );
-      })
-    }
+  <div
+    class="mb-8 flex flex-col items-start gap-6 rounded-box bg-base-200 p-6 md:p-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12"
+  >
+    <div class="min-w-0">
+      <p class="mb-3 text-sm text-muted">
+        {count} publications, {totalTime}
+      </p>
+      <h3 class="mb-3 font-display text-2xl font-bold text-balance text-base-content md:text-3xl">
+        {vault.title}
+      </h3>
+      <p class="max-w-[65ch] text-lg leading-relaxed text-muted">
+        {vault.index.description}
+      </p>
+    </div>
+    <Button
+      href={journalHref(vault.id)}
+      label="Start reading"
+      ariaLabel={`Start reading ${vault.title}`}
+      variant="btn-primary"
+      size="btn-md"
+      class="shrink-0"
+    />
   </div>
+
+  {
+    entries.length > 0 && (
+      <ul
+        class:list={[
+          "grid gap-6 md:grid-cols-2 xl:grid-cols-3",
+          groups.length > 0 && "mb-6",
+        ]}
+        aria-label={`${vault.title} publications`}
+      >
+        {entries.map((entry) => (
+          <li class="min-w-0">
+            <a
+              href={journalHref(entry.id)}
+              class="group flex h-full flex-col rounded-box border border-base-300 p-6 transition-colors duration-200 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <h3 class="mb-2 font-display text-lg font-semibold text-base-content group-hover:text-brand-text">
+                {entry.title}
+              </h3>
+              <p class="mb-4 leading-relaxed text-muted">{entry.description}</p>
+              <span class="mt-auto text-sm text-muted">
+                {formatReadTime(entry.readTime)}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {/* Columns, not a grid: sections differ in length and should pack. */}
+  {
+    groups.length > 0 && (
+      <div class="gap-6 lg:columns-2">
+        {groups.map((group) => (
+          <article
+            class="mb-6 break-inside-avoid rounded-box border border-base-300 p-6 md:p-8"
+            data-vault-group={group.index.id}
+          >
+            {group.ancestors.length > 0 && (
+              <p class="mb-2 text-sm text-muted">{group.ancestors.join(" / ")}</p>
+            )}
+            <h3 class="mb-2 font-display text-xl font-bold text-balance text-base-content md:text-2xl">
+              <a href={journalHref(group.index.id)} class={linkClass}>
+                {group.title}
+              </a>
+            </h3>
+            <p class="mb-5 leading-relaxed text-muted">
+              {group.index.description}
+            </p>
+            <ul aria-label={`${group.title} publications`}>
+              {group.entries.map((entry) => (
+                <li class="border-t border-base-300">
+                  <a
+                    href={journalHref(entry.id)}
+                    class="group flex min-h-11 items-center justify-between gap-6 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <span class="min-w-0 font-medium text-base-content underline-offset-4 group-hover:text-brand-text group-hover:underline">
+                      {entry.title}
+                    </span>
+                    <span class="shrink-0 text-sm tabular-nums text-muted">
+                      {entry.readTime} min
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    )
+  }
 </section>

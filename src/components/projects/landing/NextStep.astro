@@ -1,0 +1,30 @@
+---
+import type { ProjectPageConfig } from "@appTypes/project";
+import LandingActions from "@components/projects/landing/LandingActions.astro";
+
+interface Props {
+  project: ProjectPageConfig;
+  journalHref?: string | undefined;
+}
+
+const { project, journalHref } = Astro.props;
+const title = project.links?.liveUrl
+  ? `See ${project.title} for yourself`
+  : journalHref
+    ? `Read how ${project.title} works`
+    : `See the code behind ${project.title}`;
+---
+
+{/* The buttons change colour here because red on red would hide them. */}
+<section
+  class="flex flex-col items-start justify-between gap-8 rounded-box bg-primary p-8 text-primary-content md:p-12 lg:flex-row lg:items-center lg:p-16 [&_.btn-outline]:border-primary-content/60 [&_.btn-outline]:text-primary-content [&_.btn-outline]:hover:bg-primary-content [&_.btn-outline]:hover:text-primary [&_.btn-primary]:border-base-100 [&_.btn-primary]:bg-base-100 [&_.btn-primary]:text-base-content"
+  aria-labelledby="project-next-title"
+>
+  <h2
+    id="project-next-title"
+    class="font-display text-3xl font-bold text-balance md:text-5xl"
+  >
+    {title}
+  </h2>
+  <LandingActions project={project} journalHref={journalHref} label="Next step" />
+</section>

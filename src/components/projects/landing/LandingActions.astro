@@ -1,0 +1,71 @@
+---
+/**
+ * The project's links, the first available of live site, article and
+ * repository filled. Used by the landing hero and by NextStep.
+ */
+import type { ProjectPageConfig } from "@appTypes/project";
+import ProjectJournalCTA from "@components/projects/ProjectJournalCTA.astro";
+import OutlineActionButton from "@components/ui/primitive/OutlineActionButton.astro";
+import { social } from "@data/icons";
+import Button from "bloomwright-ui/components/primitive/Button.astro";
+
+interface Props {
+  project: ProjectPageConfig;
+  journalHref?: string | undefined;
+  /** Accessible name of the nav. */
+  label: string;
+}
+
+const { project, journalHref, label } = Astro.props;
+const { liveUrl, githubUrl } = project.links ?? {};
+const primary = liveUrl ? "live" : journalHref ? "journal" : "repository";
+---
+
+{
+  (liveUrl || journalHref || githubUrl) && (
+    <nav class="flex flex-wrap items-center gap-3" aria-label={label}>
+      {liveUrl && (
+        <Button
+          href={liveUrl}
+          label={`Visit ${project.title}`}
+          ariaLabel={`Visit ${project.title}, the live site`}
+          variant="btn-primary"
+          size="btn-md"
+          isExternal
+        />
+      )}
+      {journalHref &&
+        (primary === "journal" ? (
+          <Button
+            href={journalHref}
+            label="Technical details"
+            ariaLabel={`Technical details of ${project.title} in The Journal`}
+            variant="btn-primary"
+            size="btn-md"
+          />
+        ) : (
+          <ProjectJournalCTA href={journalHref} projectTitle={project.title} />
+        ))}
+      {githubUrl &&
+        (primary === "repository" ? (
+          <Button
+            href={githubUrl}
+            label="Repository"
+            ariaLabel={`Repository of ${project.title} on GitHub`}
+            variant="btn-primary"
+            size="btn-md"
+            isExternal
+          />
+        ) : (
+          <OutlineActionButton
+            href={githubUrl}
+            icon={social.github}
+            label="Repository"
+            ariaLabel={`Repository of ${project.title} on GitHub`}
+            size="btn-md"
+            isExternal
+          />
+        ))}
+    </nav>
+  )
+}

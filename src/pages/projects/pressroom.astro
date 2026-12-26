@@ -6,10 +6,9 @@ import { defineMermaidDiagram } from "bloomwright-ui/mermaid";
 import { defineJournalLinks } from "@content/define_journal_links";
 import ProjectLayout from "@layouts/ProjectLayout.astro";
 import { defineProjectPage } from "@data/project_page";
+import UnderTheHood from "@components/projects/landing/UnderTheHood.astro";
 import { completedSteps, stepMarker } from "@utils/steps";
-import ProjectSection from "@components/projects/sections/ProjectSection.astro";
-import OutcomeBanner from "@components/projects/sections/OutcomeBanner.astro";
-import ArrowLink from "@components/ui/navigation/ArrowLink.astro";
+import JournalLinkCard from "@components/projects/JournalLinkCard.astro";
 import { githubRepoUrl } from "@data/identity";
 
 const journal = await defineJournalLinks(
@@ -21,7 +20,6 @@ const journal = await defineJournalLinks(
 );
 
 const project = defineProjectPage("/projects/pressroom/", {
-  eyebrow: "Local AI · Editorial Pipeline",
   description:
     "Nine AI agents turn a rough brief into an .mdx article with charts, diagrams, frontmatter, and an audit trail. The model runs locally through Ollama.",
   facts: [
@@ -32,15 +30,89 @@ const project = defineProjectPage("/projects/pressroom/", {
   ],
   stack: [
     { label: "Python", icon: "python" },
-    { label: "LangGraph", icon: "python" },
-    { label: "Ollama", icon: "go" },
-    { label: "MDX", icon: "markdown" },
+    { label: "LangGraph", icon: "langgraph" },
+    { label: "Ollama", icon: "ollama" },
+    { label: "MDX", icon: "mdx" },
     { label: "YAML", icon: "yaml" },
-    { label: "Mermaid", icon: "ts" },
-    { label: "ECharts", icon: "ts" },
+    { label: "Mermaid", icon: "mermaid" },
+    { label: "ECharts", icon: "echarts" },
   ],
   links: {
     githubUrl: githubRepoUrl("pressroom"),
+  },
+  landing: {
+    promise:
+      "Give it rough notes and it drafts an article with charts and diagrams, on my own computer.",
+    hero: { kind: "visual", visual: "pressroom-pipeline" },
+    problem: {
+      title: "From rough notes to an article",
+      body: "Publishing a piece takes more than writing it. There are charts to draw, diagrams to add, a title and summary to fill in, and a draft to check. Pressroom moves those repetitive parts into one repeatable run, and keeps me in charge of the choices that shape the piece.",
+      note: "A pressroom is where a journalist's brief becomes the printed word. Here nine AI agents do that work. Each agent is an AI model given one job, such as writing or reviewing.",
+    },
+    features: [
+      {
+        title: "A file that is ready to publish",
+        body: "You get one article file with its title, summary, tags, charts and diagrams already in place. The example shown here is a short sample.",
+        figure: { kind: "visual", visual: "pressroom-mdx" },
+      },
+      {
+        title: "It asks me before it writes",
+        body: "It reads the brief and asks a few questions about tone, audience and scope. I can answer them or accept the suggested answers. This is the only time it stops for me.",
+        figure: { kind: "visual", visual: "pressroom-pipeline" },
+      },
+      {
+        title: "Charts come from ready-made recipes",
+        body: "The charts are filled in from numbers found in your material, so the AI model never has to build a chart by hand. The excerpt shown is a sample.",
+        figure: { kind: "visual", visual: "pressroom-mdx" },
+      },
+    ],
+    steps: [
+      {
+        title: "Give it your material",
+        body: "Notes, reports or data files go into one folder.",
+      },
+      {
+        title: "Answer a few questions",
+        body: "Or accept the suggested answers.",
+      },
+      {
+        title: "It plans and draws",
+        body: "It makes a section plan, then the charts and diagrams.",
+      },
+      {
+        title: "It writes and reviews",
+        body: "A reviewer sends the draft back until it passes or reaches a set limit.",
+      },
+      {
+        title: "It tidies and saves",
+        body: "It cleans up the wording, adds the title and tags, and saves the file.",
+      },
+    ],
+    proof: [
+      { value: "9", label: "AI agents, one job each" },
+      { value: "1", label: "pause to ask me questions" },
+      { value: "2", label: "article templates included" },
+    ],
+    engineering: {
+      body: "Pressroom is a Python program that uses LangGraph to run the nine agents in order. The AI model runs on my own computer through Ollama, so it works offline and needs no cloud API keys.",
+      decisions: [
+        {
+          title: "Drafts stay on the machine",
+          body: "The model runs locally, so your source material and drafts are not sent to a cloud service.",
+          href: "#pipeline",
+        },
+        {
+          title: "A stubborn draft cannot stall the run",
+          body: "The reviewer can send the draft back only a limited number of times. After that the article moves on.",
+          href: "#loop",
+        },
+        {
+          title: "Every article can be traced back",
+          body: "Each run keeps the output of its steps, so a mistake can be followed to where it started.",
+          href: "#audit",
+        },
+      ],
+    },
   },
 });
 
@@ -126,20 +198,32 @@ const pipelineSteps = completedSteps([
 ]);
 
 const pipelineFlow = defineMermaidDiagram(String.raw`
-flowchart TD
-    In["📥 input/<br/>briefs, reports, JSON"] --> Loader["📂 Loader"]
-    Loader --> Interview["❓ Interview"]
-    Interview --> Human{"🧑 Human answers<br/>or defaults"}
-    Human --> Outline["🗂️ Outline Designer"]
-    Outline --> Visualizer["📊 Visualizer"]
-    Visualizer --> Writer["✍️ Writer"]
-    Writer --> Reviewer{"🔍 Reviewer"}
-    Reviewer -->|issues remain| Writer
-    Reviewer -->|approved or capped| Humanizer["🧹 Humanizer"]
-    Humanizer --> Metadata["🏷️ Metadata"]
-    Metadata --> Publisher["📦 Publisher"]
-    Publisher --> Out["📄 output/<br/>run-id-date-slug.mdx"]
-    Publisher --> Audit["🗄️ output/audit/run-id/<br/>state + step files"]
+flowchart TB
+    subgraph Prepare["1 · Read and ask"]
+        direction LR
+        In["📥 input/<br/>briefs, reports, JSON"] --> Loader["📂 Loader"]
+        Loader --> Interview["❓ Interview"]
+        Interview --> Human{"🧑 Human answers<br/>or defaults"}
+    end
+
+    subgraph Write["2 · Plan and write"]
+        direction LR
+        Outline["🗂️ Outline Designer"] --> Visualizer["📊 Visualizer"]
+        Visualizer --> Writer["✍️ Writer"]
+        Writer --> Reviewer{"🔍 Reviewer"}
+        Reviewer -->|issues remain| Writer
+    end
+
+    subgraph Finish["3 · Finish and save"]
+        direction LR
+        Humanizer["🧹 Humanizer"] --> Metadata["🏷️ Metadata"]
+        Metadata --> Publisher["📦 Publisher"]
+        Publisher --> Out["📄 output/<br/>run-id-date-slug.mdx"]
+        Publisher --> Audit["🗄️ output/audit/run-id/<br/>state + step files"]
+    end
+
+    Prepare --> Write
+    Write -->|approved or capped| Finish
 
     classDef source fill:#FFE4B5,stroke:#333,stroke-width:2px,color:#000
     classDef process fill:#90EE90,stroke:#333,stroke-width:2px,color:#064E3B
@@ -175,77 +259,103 @@ flowchart LR
 ---
 
 <ProjectLayout project={project}>
-  <ProjectSection id="overview" title="From rough brief to MDX">
+  <section
+    slot="inside"
+    id="case-study"
+    class="scroll-mt-24"
+    aria-labelledby="case-study-title"
+  >
+    <h2
+      id="case-study-title"
+      class="mb-8 font-display text-3xl font-bold text-base-content md:text-5xl"
+    >
+      Case study, Oracle from analysis to article
+    </h2>
+    <p class="mb-8 max-w-[65ch] text-lg leading-relaxed text-muted">
+      The article Is Oracle Stock Undervalued? was produced by two of my
+      projects working one after the other. Equilyze did the analysis. Pressroom
+      did the writing. No section was written by hand, and the article is not
+      investment advice.
+    </p>
 
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-      <div class="flex flex-col gap-5 lg:col-span-7">
-        <p class="text-xl leading-relaxed text-base-content md:text-2xl">
-          Pressroom takes source material and turns it into an MDX article. Nine
-          agents split the work across loading, interviewing, outlining,
-          visuals, drafting, review, cleanup, metadata, and publishing.
-        </p>
-        <p
-          class="max-w-3xl text-base leading-relaxed text-base-content/70 md:text-lg"
-        >
-          Drop briefs, reports, or JSON data into <code>input/</code> and the
-          pipeline writes an <code>.mdx</code> file to <code>output/</code>.
-          Charts are rendered, diagrams are drawn, frontmatter is filled in, and
-          the voice pass runs before publication. Every model runs locally
-          through Ollama, so the whole thing works offline with no cloud API
-          keys.
+    <div class="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div class="rounded-box bg-base-200 p-6 md:p-8">
+        <h3 class="mb-3 font-display text-xl font-semibold text-base-content md:text-2xl">
+          First, Equilyze studied the company
+        </h3>
+        <p class="leading-relaxed text-muted">
+          It looked at Oracle and wrote a report, together with files holding the
+          numbers, the recommendation and the news it had researched.
         </p>
       </div>
-
-      <Callout
-        variant="information"
-        title="What it is for"
-        class="lg:col-span-5"
-      >
-        <p>
-          Move the repetitive parts of publishing into one repeatable pipeline,
-          while keeping a human in the loop for the choices that shape the
-          piece.
+      <div class="rounded-box bg-base-200 p-6 md:p-8">
+        <h3 class="mb-3 font-display text-xl font-semibold text-base-content md:text-2xl">
+          Then Pressroom wrote the article
+        </h3>
+        <p class="leading-relaxed text-muted">
+          The report and its files went straight into Pressroom. The nine agents
+          planned, drafted, checked the text against the numbers, drew the charts
+          and saved the finished article.
         </p>
-      </Callout>
+      </div>
     </div>
-  </ProjectSection>
 
-  <ProjectSection id="how" title="Nine agents with one human checkpoint">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <JournalLinkCard
+        title="Read what came out"
+        description="The finished Oracle article, as it was published on this site."
+        link={journal.isOracleStockUndervalued}
+      />
+      <JournalLinkCard
+        title="See how the three projects connect"
+        description="How a company's stock symbol ends up as a written article."
+        link={journal.threeProjectsOnePipeline}
+      />
+    </div>
+  </section>
+
+  <div slot="diagram" id="how" class="scroll-mt-24">
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
       The workflow runs in order. It pauses after the interview agent asks its
       questions, then collects your answers or accepts the suggested defaults.
       The reviewer can send a draft back to the writer until it approves the
       piece or reaches the iteration cap.
     </p>
     <MermaidDiagram code={pipelineFlow} />
-  </ProjectSection>
+  </div>
 
-  <ProjectSection id="agents" title="What each agent contributes">
-
+  <UnderTheHood
+    id="agents"
+    title="What each agent contributes"
+    summary="The nine jobs, from reading the files to writing the article"
+  >
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
       {
         agents.map((agent, index) => (
           <article class="rounded-box border border-base-300 bg-base-100 p-6 text-base-content shadow-sm">
             <span
-              class="mb-4 block font-mono text-sm font-bold text-primary"
+              class="mb-4 block font-mono text-sm font-bold text-brand-text"
               aria-hidden="true"
             >
               {stepMarker(index)}
             </span>
-            <h3 class="mb-3 font-display text-xl font-semibold">
+            <h4 class="mb-3 font-display text-xl font-semibold">
               {agent.name}
-            </h3>
-            <p class="leading-relaxed text-base-content/70">
+            </h4>
+            <p class="leading-relaxed text-muted">
               {agent.description}
             </p>
           </article>
         ))
       }
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="loop" title="The writer and reviewer negotiate until the piece holds up">
-
+  <UnderTheHood
+    id="loop"
+    title="The writer and reviewer negotiate until the piece holds up"
+    summary="How review works and why it always ends"
+  >
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
       <div class="lg:col-span-7">
         <p class="mb-5 text-xl leading-relaxed text-base-content">
@@ -253,7 +363,7 @@ flowchart LR
           draft. When it finds issues, it hands them back to the writer, which
           revises and returns for another pass.
         </p>
-        <p class="leading-relaxed text-base-content/70 md:text-lg">
+        <p class="leading-relaxed text-muted md:text-lg">
           That loop is bounded. Once the piece is approved, or the{" "}
           <code>--max-iterations</code> cap is reached, the pipeline advances to
           the humanizer regardless of approval status. A stubborn draft cannot
@@ -272,9 +382,13 @@ flowchart LR
         </p>
       </Callout>
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="pipeline" title="How a run moves through the pipeline">
+  <UnderTheHood
+    id="pipeline"
+    title="How a run moves through the pipeline"
+    summary="The stages of a run and where the model lives"
+  >
     <Steps
       items={pipelineSteps}
       aria-label="Pressroom publication pipeline"
@@ -289,47 +403,53 @@ flowchart LR
         machine.
       </p>
     </Callout>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="configuration" title="Configured by templates, not by editing code">
-
+  <UnderTheHood
+    id="configuration"
+    title="Configured by templates, not by editing code"
+    summary="Publication templates, chart recipes and command options"
+  >
     <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
       {
         configuration.map((item) => (
           <article class="rounded-box border border-base-300 bg-base-200 p-6 text-base-content shadow-sm">
-            <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+            <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-text">
               {item.label}
             </p>
-            <h3 class="mb-3 font-display text-xl font-semibold">
+            <h4 class="mb-3 font-display text-xl font-semibold">
               {item.title}
-            </h3>
-            <p class="leading-relaxed text-base-content/70">
+            </h4>
+            <p class="leading-relaxed text-muted">
               {item.description}
             </p>
           </article>
         ))
       }
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="audit" title="Every file keeps its audit trail">
-
-    <div class="mb-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+  <UnderTheHood
+    id="audit"
+    title="Every file keeps its audit trail"
+    summary="Run ids, saved step files and missing inputs"
+  >
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
       <div class="rounded-box border border-base-300 bg-base-100 p-7 shadow-sm">
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           An id on every run
-        </h3>
-        <p class="leading-relaxed text-base-content/70 md:text-lg">
+        </h4>
+        <p class="leading-relaxed text-muted md:text-lg">
           Each run gets an incrementing numeric id. It prefixes the output
           filename and names a per-run directory under <code>output/audit/</code>,
           so any published article maps directly to the run that produced it.
         </p>
       </div>
       <div class="rounded-box border border-base-300 bg-base-100 p-7 shadow-sm">
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           Step files in order
-        </h3>
-        <p class="leading-relaxed text-base-content/70 md:text-lg">
+        </h4>
+        <p class="leading-relaxed text-muted md:text-lg">
           To trace a defect, open the audit directory and read the step files in
           order. The outline, writer, reviewer, and humanizer outputs are saved
           separately, and the full writer-to-reviewer history lives in a single
@@ -337,51 +457,24 @@ flowchart LR
         </p>
       </div>
     </div>
-  </ProjectSection>
-
-  <ProjectSection id="case-study" title="Case study, Oracle from analysis to article" linkHref={journal.isOracleStockUndervalued.href} linkLabel="Read the published article">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
-      <a
-        href={journal.isOracleStockUndervalued.href}
-        class="font-bold text-primary underline-offset-4 hover:underline"
-      >Is Oracle Stock Undervalued?</a> was produced by two projects working in
-      sequence. Equilyze did the analysis. Pressroom did the writing. No section
-      was authored by hand.
+    <p class="mt-8 max-w-4xl text-lg leading-relaxed text-muted">
+      If an artifact is missing, Pressroom records the problem and keeps going
+      instead of breaking the run.
     </p>
+  </UnderTheHood>
 
+  <UnderTheHood
+    id="handoff"
+    title="The files behind the Oracle article"
+    summary="What Equilyze handed to Pressroom, and why it fits"
+  >
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
+      Equilyze wrote <code>report.md</code> alongside{" "}
+      <code>valuation_data.json</code>, <code>analysis.json</code>, and{" "}
+      <code>news_data.json</code>. Those files were dropped into Pressroom's{" "}
+      <code>input/</code>, and the finished <code>.mdx</code> file came out.
+    </p>
     <MermaidDiagram code={caseStudyFlow} />
-
-    <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-      <div class="rounded-box border border-base-300 bg-base-100 p-7 shadow-sm">
-        <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">
-          Step one · Equilyze
-        </p>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
-          Generate the analysis and artifacts
-        </h3>
-        <p class="leading-relaxed text-base-content/70 md:text-lg">
-          Equilyze evaluated Oracle and wrote <code>report.md</code> alongside{" "}
-          <code>valuation_data.json</code>, <code>analysis.json</code>, and{" "}
-          <code>news_data.json</code>. Those files held the numbers, the
-          structured recommendation, and the researched news behind the story.
-        </p>
-      </div>
-      <div class="rounded-box border border-base-300 bg-base-100 p-7 shadow-sm">
-        <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">
-          Step two · Pressroom
-        </p>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
-          Turn the artifacts into a publication
-        </h3>
-        <p class="leading-relaxed text-base-content/70 md:text-lg">
-          That report and its artifacts were dropped straight into Pressroom's{" "}
-          <code>input/</code>. The nine agents outlined, drafted, fact-checked
-          against the JSON, rendered the charts, and published the finished{" "}
-          <code>.mdx</code> file.
-        </p>
-      </div>
-    </div>
-
     <Callout
       variant="information"
       title="Why the handoff works"
@@ -394,18 +487,5 @@ flowchart LR
         produced.
       </p>
     </Callout>
-
-    <ArrowLink href={journal.threeProjectsOnePipeline.href} class="mt-8">
-      Read more about the full pipeline
-    </ArrowLink>
-  </ProjectSection>
-
-  <OutcomeBanner title="Pressroom turns a folder of source material into a finished, formatted article and leaves a full audit trail behind it.">
-    <p class="mt-6 max-w-3xl text-lg leading-relaxed opacity-80">
-      Deterministic visuals keep charts tied to their data. A bounded review
-      loop keeps the run moving, and local models keep every draft on the
-      machine. If an artifact is missing, Pressroom records the problem and
-      keeps going instead of breaking the run.
-    </p>
-  </OutcomeBanner>
+  </UnderTheHood>
 </ProjectLayout>

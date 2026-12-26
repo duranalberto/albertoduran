@@ -1,0 +1,25 @@
+---
+import type { ProjectLanding } from "@appTypes/project";
+
+type Props = ProjectLanding["problem"];
+
+const { title, body, note } = Astro.props;
+---
+
+<section
+  class="grid gap-6 lg:grid-cols-12 lg:gap-12"
+  aria-labelledby="project-problem-title"
+>
+  <h2
+    id="project-problem-title"
+    class="font-display text-3xl font-bold text-base-content md:text-5xl lg:col-span-5"
+  >
+    {title}
+  </h2>
+  <div class="flex max-w-[65ch] flex-col gap-6 lg:col-span-7">
+    <p class="text-lg leading-relaxed text-base-content md:text-2xl md:leading-relaxed">
+      {body}
+    </p>
+    {note && <p class="text-lg leading-relaxed text-muted">{note}</p>}
+  </div>
+</section>

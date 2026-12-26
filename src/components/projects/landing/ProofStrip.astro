@@ -1,0 +1,22 @@
+---
+import type { ProjectFact } from "@appTypes/project";
+
+interface Props {
+  proof: readonly ProjectFact[];
+}
+
+const { proof } = Astro.props;
+---
+
+<dl class="mt-10 grid grid-cols-3 gap-6 border-t border-base-300 pt-6">
+  {
+    proof.map((fact) => (
+      <div class="flex min-w-0 flex-col-reverse justify-end gap-1">
+        <dt class="text-sm text-muted">{fact.label}</dt>
+        <dd class="break-words font-display text-3xl font-bold text-[color:var(--project-accent,var(--brand-text))] md:text-4xl">
+          {fact.value}
+        </dd>
+      </div>
+    ))
+  }
+</dl>

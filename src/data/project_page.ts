@@ -1,5 +1,5 @@
 import type { SiteManifest } from "@appTypes/navigation";
-import type { ProjectPageConfig } from "@appTypes/project";
+import type { ProjectLanding, ProjectPageConfig } from "@appTypes/project";
 import { isVaultChild } from "@content/entry_kind";
 import { projectCatalog, type ProjectSummary } from "@data/projects";
 import { pickDescription } from "@utils/seo";
@@ -16,6 +16,26 @@ export type ProjectPageInput = Omit<
 };
 
 const MAX_FACTS = 4;
+const MAX_PROMISE = 120;
+
+function assertLanding(landing: ProjectLanding, title: string): void {
+  const { promise, steps, proof } = landing;
+  if (promise.length > MAX_PROMISE) {
+    throw new Error(
+      `[projects] "${title}" has a promise of ${promise.length} characters. The limit is ${MAX_PROMISE}.`,
+    );
+  }
+  if (steps.length < 3 || steps.length > 5) {
+    throw new Error(
+      `[projects] "${title}" has ${steps.length} steps. Landing pages take 3 to 5 steps.`,
+    );
+  }
+  if (proof.length < 1 || proof.length > 3) {
+    throw new Error(
+      `[projects] "${title}" has ${proof.length} proof facts. Landing pages take 1 to 3 proof facts.`,
+    );
+  }
+}
 
 /**
  * Hero settings for a project landing page. The cover image, its alt text and
@@ -39,6 +59,8 @@ export function defineProjectPage(
     );
   }
 
+  assertLanding(rest.landing, title);
+
   return {
     ...rest,
     title,
@@ -46,6 +68,12 @@ export function defineProjectPage(
     imageAlt: entry.imageAlt,
     metaDescription: pickDescription(rest.description, entry.tagline),
   };
+}
+
+/** "ravnary.com" for the browser bar over a live project's screenshots. */
+export function projectHost(project: ProjectPageConfig): string | undefined {
+  const { liveUrl } = project.links ?? {};
+  return liveUrl ? new URL(liveUrl).host : undefined;
 }
 
 /** A project page may link to a standalone publication or a vault root only. */

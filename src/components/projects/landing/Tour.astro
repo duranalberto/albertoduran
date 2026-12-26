@@ -1,0 +1,40 @@
+---
+import type { ProjectLanding } from "@appTypes/project";
+import LandingFigure from "@components/projects/landing/LandingFigure.astro";
+
+interface Props {
+  tour: NonNullable<ProjectLanding["tour"]>;
+  host?: string | undefined;
+}
+
+const { tour, host } = Astro.props;
+---
+
+<section aria-labelledby="project-tour-title">
+  <h2
+    id="project-tour-title"
+    class="mb-8 font-display text-3xl font-bold text-base-content md:text-5xl"
+  >
+    A look around
+  </h2>
+  <div class="grid gap-x-8 gap-y-12 lg:grid-cols-2">
+    {
+      tour.map((stop) => (
+        <article class="flex min-w-0 flex-col gap-5">
+          <LandingFigure
+            figure={stop.figure}
+            label={stop.title}
+            host={host}
+            sizes="(max-width: 1023px) 100vw, 48vw"
+          />
+          <div>
+            <h3 class="mb-2 font-display text-xl font-semibold text-base-content">
+              {stop.title}
+            </h3>
+            <p class="max-w-[65ch] leading-relaxed text-muted">{stop.body}</p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>

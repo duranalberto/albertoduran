@@ -44,6 +44,7 @@
 @import "./base/_normalize.css";
 @import "./base/_transitions.css";
 @import "./base/_no-js.css";
+@import "./base/_print.css";
 
 /* ─── 5. UTILITIES ─────────────────────────────────────── */
 @import "./utilities/_js-states.css";
@@ -67,6 +68,7 @@
 /* ─── 9. UI ──────────────────────────────────────────────── */
 @import "./ui/display/_strip-background.css";
 @import "./ui/display/_project-media.css";
+@import "./ui/display/_diagram.css";
 @import "./ui/mdx/_code-font.css";
 
 /* ─── 10. PAGE — INDEX ───────────────────────────────────── */

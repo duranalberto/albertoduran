@@ -1,4 +1,6 @@
 ---
+import JournalLinkCard from "@components/projects/JournalLinkCard.astro";
+import UnderTheHood from "@components/projects/landing/UnderTheHood.astro";
 import Callout from "bloomwright-ui/components/display/Callout.astro";
 import Steps from "bloomwright-ui/components/display/Steps.astro";
 import MermaidDiagram from "bloomwright-ui/components/render/MermaidDiagram.astro";
@@ -7,8 +9,6 @@ import { defineJournalLinks } from "@content/define_journal_links";
 import ProjectLayout from "@layouts/ProjectLayout.astro";
 import { defineProjectPage } from "@data/project_page";
 import { completedSteps } from "@utils/steps";
-import ProjectSection from "@components/projects/sections/ProjectSection.astro";
-import OutcomeBanner from "@components/projects/sections/OutcomeBanner.astro";
 import ArrowLink from "@components/ui/navigation/ArrowLink.astro";
 import { githubRepoUrl } from "@data/identity";
 
@@ -21,7 +21,6 @@ const journal = await defineJournalLinks(
 );
 
 const project = defineProjectPage("/projects/equilyze/", {
-  eyebrow: "Local AI · Equity Research",
   description:
     "Give Equilyze a public company and it runs the valuation engine, reads the market context, checks recent news, and writes an investment report. It runs locally through Ollama.",
   facts: [
@@ -32,12 +31,83 @@ const project = defineProjectPage("/projects/equilyze/", {
   ],
   stack: [
     { label: "Python", icon: "python" },
-    { label: "LangChain", icon: "python" },
-    { label: "Ollama", icon: "go" },
-    { label: "yfinance", icon: "python" },
+    { label: "LangChain", icon: "langchain" },
+    { label: "Ollama", icon: "ollama" },
+    { label: "yfinance", monogram: "yf" },
   ],
   links: {
     githubUrl: githubRepoUrl("equilyze"),
+  },
+  landing: {
+    promise:
+      "Name a public company and AI on my own computer writes a report on what it may be worth.",
+    hero: { kind: "visual", visual: "equilyze-run" },
+    problem: {
+      title: "Studying a company takes many sources",
+      body: "Equilyze lets you look at a company through several ways of judging its value, together with what the market and the news are saying, without paying for data feeds or sending the figures to an outside AI service.",
+      note: "The name is equity plus analyze. Each report closes with a disclaimer, because Equilyze studies companies. It does not give investment advice.",
+    },
+    features: [
+      {
+        title: "Six AI helpers, one job each",
+        body: "They gather market context, read recent news, write a recommendation, ask follow-up questions, answer them, and review the result. They take turns so my computer can keep up.",
+        figure: { kind: "visual", visual: "equilyze-agents" },
+      },
+      {
+        title: "Value seen from more than one angle",
+        body: "Each method gives a cautious, a middle, and an optimistic estimate, and the report shows how far the methods disagree. The chart uses sample data.",
+        figure: { kind: "visual", visual: "eve-ranges" },
+      },
+      {
+        title: "A report that shows its working",
+        body: "The numbers and news behind each report are saved next to it, so you can check where a statement came from. The run shown here is an illustration.",
+        figure: { kind: "visual", visual: "equilyze-run" },
+      },
+    ],
+    steps: [
+      { title: "Name a company", body: "Type its name or stock symbol." },
+      {
+        title: "Work out the value",
+        body: "A separate calculator of mine runs the numbers.",
+      },
+      {
+        title: "Add context and news",
+        body: "The helpers look at ratings, earnings, and recent headlines.",
+      },
+      {
+        title: "Question the draft",
+        body: "One helper asks what an investor would still want to know.",
+      },
+      {
+        title: "Review and save",
+        body: "A last check reads the saved files and adds a verdict.",
+      },
+    ],
+    proof: [
+      { value: "6", label: "AI helpers" },
+      { value: "3", label: "estimates from each method" },
+      { value: "4", label: "files saved for each company" },
+    ],
+    engineering: {
+      body: "Equilyze is a Python program that uses LangChain to run its agents against a language model served locally by Ollama, so no cloud API keys are needed. It gets its numbers from my Equity Valuation Engine.",
+      decisions: [
+        {
+          title: "The numbers come from a calculator",
+          body: "The valuations are computed by ordinary code. The AI explains them and does not make them up.",
+          href: "#models",
+        },
+        {
+          title: "You can trace every report",
+          body: "The data each helper worked from stays on disk beside the finished report.",
+          href: "#artifacts",
+        },
+        {
+          title: "One helper at a time",
+          body: "A run takes longer, and in exchange my computer does not run out of memory.",
+          href: "#configuration",
+        },
+      ],
+    },
   },
 });
 
@@ -157,16 +227,27 @@ const pipelineSteps = completedSteps([
 ]);
 
 const pipelineFlow = defineMermaidDiagram(String.raw`
-flowchart TD
-    User(["🧑 Company name or ticker"]) --> Lookup["🔎 Ticker lookup<br/>yfinance"]
-    Lookup --> Engine["🧮 Valuation Engine<br/>DCF · PE · ROE · EV/EBITDA · PS · NAV"]
-    Engine --> Agents["🤖 Contextualizer → News → Synthesizer"]
-    Agents --> Snap["💾 JSON snapshots<br/>valuation · analysis · news"]
-    Snap --> Draft["📝 Draft report"]
-    Draft --> Curious["❓ Curious Investor<br/>3 follow-up questions"]
-    Curious --> Sections["✍️ Section Writer ×3"]
-    Sections --> Final["🔍 Final Reviewer<br/>reads all files from disk"]
-    Final --> Report(["📄 reports/TICK/report.md"])
+flowchart TB
+    subgraph Value["1 · Look up and calculate"]
+        direction LR
+        User(["🧑 Company name or ticker"]) --> Lookup["🔎 Ticker lookup<br/>yfinance"]
+        Lookup --> Engine["🧮 Valuation Engine<br/>DCF · PE · ROE · EV/EBITDA · PS · NAV"]
+    end
+
+    subgraph Study["2 · Study and draft"]
+        direction LR
+        Agents["🤖 Contextualizer → News → Synthesizer"] --> Snap["💾 JSON snapshots<br/>valuation · analysis · news"]
+        Snap --> Draft["📝 Draft report"]
+    end
+
+    subgraph Review["3 · Question and review"]
+        direction LR
+        Curious["❓ Curious Investor<br/>3 follow-up questions"] --> Sections["✍️ Section Writer ×3"]
+        Sections --> Final["🔍 Final Reviewer<br/>reads all files from disk"]
+        Final --> Report(["📄 reports/TICK/report.md"])
+    end
+
+    Value --> Study --> Review
 
     classDef input fill:#FFE4B5,stroke:#333,stroke-width:2px,color:#000
     classDef process fill:#90EE90,stroke:#333,stroke-width:2px,color:#064E3B
@@ -208,6 +289,21 @@ const artifacts = [
   },
 ];
 
+const caseStudySteps = [
+  {
+    title: "Equilyze studied Oracle",
+    body: "It ran first and saved its report, along with the valuation figures, the recommendation, and the news it had read.",
+  },
+  {
+    title: "A writing tool took over",
+    body: "Pressroom, another tool of mine, used those files as its source. It outlined and drafted the article, checked it against the figures, and drew the charts.",
+  },
+  {
+    title: "The article was published",
+    body: "The valuation numbers in it are the ones the calculator computed for this run.",
+  },
+];
+
 const caseStudyFlow = defineMermaidDiagram(String.raw`
 flowchart LR
     Run["🧮 Equilyze<br/>evaluates ORCL"] --> Artifacts["🗂️ report.md +<br/>valuation · analysis · news JSON"]
@@ -228,52 +324,65 @@ flowchart LR
 ---
 
 <ProjectLayout project={project}>
-  <ProjectSection id="overview" title="Equity, analyzed">
-
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-      <div class="flex flex-col gap-5 lg:col-span-7">
-        <p class="text-xl leading-relaxed text-base-content md:text-2xl">
-          The name is <em>equity</em> plus <em>analyze</em>, which is pretty
-          much the whole idea. Give Equilyze a company and it runs the valuation
-          engine, checks market signals, reads recent news, and asks a local
-          language model to turn the pieces into an investment report.
-        </p>
-        <p
-          class="max-w-3xl text-base leading-relaxed text-base-content/70 md:text-lg"
-        >
-          The result is one structured report with a company overview,
-          financials, valuation detail, a recommendation, follow-up sections,
-          and a final verdict. Everything runs against an Ollama model on the
-          local machine, so no cloud API keys are needed.
-        </p>
-      </div>
-
-      <Callout
-        variant="information"
-        title="What it is for"
-        class="lg:col-span-5"
-      >
-        <p>
-          Study a company with multiple valuation lenses and current market
-          context without paying for data feeds or shipping financials to a
-          third-party model.
-        </p>
-      </Callout>
-    </div>
-  </ProjectSection>
-
-  <ProjectSection id="how" title="From a ticker to a finished report">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
-      You type a company name or symbol. Equilyze resolves the ticker, runs the
-      valuation engine, then hands the numbers to a chain of agents that add
-      context, research the news, write a recommendation, ask their own
-      follow-up questions, and review the report before saving it.
+  <section slot="inside" id="case-study" class="scroll-mt-24" aria-labelledby="case-study-title">
+    <h2
+      id="case-study-title"
+      class="mb-4 font-display text-3xl font-bold text-base-content md:text-5xl"
+    >
+      Case study, from Oracle analysis to article
+    </h2>
+    <p class="mb-8 max-w-[65ch] text-lg leading-relaxed text-muted">
+      <a
+        href={journal.isOracleStockUndervalued.href}
+        class="font-bold text-brand-text underline-offset-4 hover:underline"
+      >Is Oracle Stock Undervalued?</a> began here. No section of the article
+      was written by hand.
     </p>
-    <MermaidDiagram code={pipelineFlow} />
-  </ProjectSection>
 
-  <ProjectSection id="models" title="Six valuation models, three scenarios each" linkHref="/projects/equity-valuation-engine/" linkLabel="See the valuation engine">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
+    <ol class="mb-8 grid gap-6 lg:grid-cols-3">
+      {
+        caseStudySteps.map((step) => (
+          <li class="min-w-0 rounded-box bg-base-200 p-6 md:p-8">
+            <h3 class="mb-3 font-display text-xl font-semibold text-base-content">
+              {step.title}
+            </h3>
+            <p class="leading-relaxed text-muted">{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <Callout variant="warning" title="Not investment advice" class="mb-8">
+      <p>
+        The article was written by AI from calculated figures. It is not an
+        investor recommendation, and nothing on this page is one.
+      </p>
+    </Callout>
+
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <JournalLinkCard
+        title="Read the article about Oracle"
+        description="The finished result, with the figures and charts that came out of this run."
+        link={journal.isOracleStockUndervalued}
+      />
+      <JournalLinkCard
+        title="See how the three tools connect"
+        description="How a company symbol passes from my calculator to Equilyze and then to the writing tool."
+        link={journal.threeProjectsOnePipeline}
+      />
+    </div>
+  </section>
+
+  <div slot="diagram" id="how" class="scroll-mt-24">
+    <MermaidDiagram code={pipelineFlow} />
+  </div>
+
+  <UnderTheHood
+    id="models"
+    title="Six valuation models, three scenarios each"
+    summary="What each model measures and when it fits"
+  >
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
       Equilyze runs the <strong>Equity Valuation Engine</strong> across six
       valuation models. Each model is estimated under Bear, Base, and Bull
       scenarios. The engine then computes a composite intrinsic value and a
@@ -284,26 +393,34 @@ flowchart LR
       {
         valuationModels.map((model) => (
           <article class="rounded-box border border-base-300 bg-base-100 p-6 text-base-content shadow-sm">
-            <p class="mb-3 font-mono text-sm font-bold text-primary">
+            <p class="mb-3 font-mono text-sm font-bold text-brand-text">
               {model.id}
             </p>
-            <h3 class="mb-3 font-display text-xl font-semibold">
+            <h4 class="mb-3 font-display text-xl font-semibold">
               {model.name}
-            </h3>
-            <p class="mb-4 leading-relaxed text-base-content/70">
+            </h4>
+            <p class="mb-4 leading-relaxed text-muted">
               {model.measures}
             </p>
-            <p class="text-sm font-semibold text-base-content/60">
+            <p class="text-sm font-semibold text-subtle">
               Best when: {model.bestWhen}
             </p>
           </article>
         ))
       }
     </div>
-  </ProjectSection>
 
-  <ProjectSection id="agents" title="Six agents, running one at a time">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
+    <ArrowLink href="/projects/equity-valuation-engine/" class="mt-8">
+      See the valuation engine
+    </ArrowLink>
+  </UnderTheHood>
+
+  <UnderTheHood
+    id="agents"
+    title="Six agents, running one at a time"
+    summary="What each agent reads and writes"
+  >
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
       The valuation numbers feed a sequence of agents. Some gather context and
       news. Others turn that material into sections, ask follow-up questions,
       and check the final report.
@@ -313,22 +430,26 @@ flowchart LR
       {
         agents.map((agent) => (
           <article class="rounded-box border border-base-300 bg-base-200 p-6 text-base-content shadow-sm">
-            <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+            <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-text">
               {agent.label}
             </p>
-            <h3 class="mb-3 font-display text-xl font-semibold">
+            <h4 class="mb-3 font-display text-xl font-semibold">
               {agent.title}
-            </h3>
-            <p class="leading-relaxed text-base-content/70">
+            </h4>
+            <p class="leading-relaxed text-muted">
               {agent.description}
             </p>
           </article>
         ))
       }
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="pipeline" title="How a report is assembled">
+  <UnderTheHood
+    id="pipeline"
+    title="How a report is assembled"
+    summary="The stages of a single run"
+  >
     <Steps
       items={pipelineSteps}
       aria-label="Equilyze report pipeline"
@@ -342,10 +463,14 @@ flowchart LR
         back to the numbers behind it.
       </p>
     </Callout>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="artifacts" title="Every run leaves four artifacts behind">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
+  <UnderTheHood
+    id="artifacts"
+    title="Every run leaves four artifacts behind"
+    summary="The saved files, and how another tool picked them up"
+  >
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
       The report is only the visible output. Under <code>reports/TICK/</code>,
       Equilyze also saves the structured data each agent worked from. Those
       artifacts make the analysis auditable, and they let another tool pick the
@@ -356,13 +481,13 @@ flowchart LR
       {
         artifacts.map((artifact) => (
           <article class="rounded-box border border-base-300 bg-base-100 p-6 text-base-content shadow-sm">
-            <p class="mb-4 break-words font-mono text-sm font-bold text-primary">
+            <p class="mb-4 break-words font-mono text-sm font-bold text-brand-text">
               {artifact.file}
             </p>
-            <h3 class="mb-3 font-display text-lg font-semibold">
+            <h4 class="mb-3 font-display text-lg font-semibold">
               {artifact.title}
-            </h3>
-            <p class="leading-relaxed text-base-content/70">
+            </h4>
+            <p class="leading-relaxed text-muted">
               {artifact.description}
             </p>
           </article>
@@ -375,83 +500,42 @@ flowchart LR
         The final reviewer reads them from disk before signing off, so its
         verdict uses the same data the earlier agents used. Because the files
         are plain JSON and Markdown, another pipeline can take them as input.
-        That is what happens in the case study below.
+        That is what happened in the Oracle case study.
       </p>
     </Callout>
-  </ProjectSection>
 
-  <ProjectSection id="case-study" title="Case study, from Oracle analysis to article" linkHref={journal.isOracleStockUndervalued.href} linkLabel="Read the published article">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
-      <a
-        href={journal.isOracleStockUndervalued.href}
-        class="font-bold text-primary underline-offset-4 hover:underline"
-      >Is Oracle Stock Undervalued?</a> began here. Equilyze evaluated Oracle
-      and produced its report and artifacts. Those files then became the input
-      for <strong>Pressroom</strong>, a nine-agent pipeline that wrote the
-      finished article.
+    <p class="mb-8 mt-10 max-w-4xl text-lg leading-relaxed text-muted">
+      For the Oracle article, those four artifacts were handed to
+      <strong>Pressroom</strong>, a nine-agent pipeline, as source material. Its
+      agents outlined the piece, drafted it, checked it against the JSON,
+      rendered the charts, and published the final <code>.mdx</code>. The
+      structured artifacts are the contract between the two tools.
     </p>
 
     <MermaidDiagram code={caseStudyFlow} />
+  </UnderTheHood>
 
-    <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-      <div class="lg:col-span-7">
-        <p class="mb-5 text-xl leading-relaxed text-base-content">
-          Equilyze ran first and wrote <code>report.md</code>,{" "}
-          <code>valuation_data.json</code>, <code>analysis.json</code>, and{" "}
-          <code>news_data.json</code> for Oracle.
-        </p>
-        <p class="leading-relaxed text-base-content/70 md:text-lg">
-          Those four artifacts were handed to Pressroom as source material. Its
-          agents outlined the piece, drafted it, checked it against the JSON,
-          rendered the charts, and published the final <code>.mdx</code>. The
-          valuation numbers in the article are the ones this engine computed.
-        </p>
-      </div>
-      <Callout
-        variant="note"
-        title="Two tools, one pipeline"
-        class="lg:col-span-5"
-      >
-        <p>
-          Equilyze answers <em>what is this company worth?</em> Pressroom turns
-          that answer into a publishable article. The structured artifacts are
-          the contract between them, so no section was written by hand.
-        </p>
-      </Callout>
-    </div>
-
-    <ArrowLink href={journal.threeProjectsOnePipeline.href} class="mt-8">
-      Read more about the full pipeline
-    </ArrowLink>
-  </ProjectSection>
-
-  <ProjectSection id="configuration" title="Configured for local, memory-aware inference">
-
+  <UnderTheHood
+    id="configuration"
+    title="Configured for local, memory-aware inference"
+    summary="Settings, how the engine is called, and the memory limit"
+  >
     <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
       {
         configuration.map((item) => (
           <article class="rounded-box border border-base-300 bg-base-100 p-6 text-base-content shadow-sm">
-            <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+            <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-text">
               {item.label}
             </p>
-            <h3 class="mb-3 font-display text-xl font-semibold">
+            <h4 class="mb-3 font-display text-xl font-semibold">
               {item.title}
-            </h3>
-            <p class="leading-relaxed text-base-content/70">
+            </h4>
+            <p class="leading-relaxed text-muted">
               {item.description}
             </p>
           </article>
         ))
       }
     </div>
-  </ProjectSection>
-
-  <OutcomeBanner title="Equilyze pairs a six-model valuation engine with a chain of agents to turn a single ticker into a report that shows its work.">
-    <p class="mt-6 max-w-3xl text-lg leading-relaxed opacity-80">
-      Quantitative models set the anchor. Agents add context, challenge the
-      draft, and sign off using the JSON snapshots saved next to every report.
-      The report closes with a disclaimer, because Equilyze studies companies.
-      It does not give advice.
-    </p>
-  </OutcomeBanner>
+  </UnderTheHood>
 </ProjectLayout>

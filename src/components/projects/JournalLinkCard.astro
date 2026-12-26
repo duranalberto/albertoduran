@@ -1,0 +1,32 @@
+---
+/** A point a project page makes, and the publication that explains it. */
+import type { ResolvedJournalLink } from "@appTypes/journal_links";
+import { ui } from "@data/icons";
+import { formatReadTime } from "@utils/format";
+import SVGIcon from "bloomwright-ui/components/primitive/SVGIcon.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  link: ResolvedJournalLink;
+}
+
+const { title, description, link } = Astro.props;
+---
+
+<a
+  href={link.href}
+  class="group flex h-full min-w-0 flex-col rounded-box border border-base-300 bg-base-200 p-6 text-base-content transition-colors duration-200 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+>
+  <h3 class="mb-3 font-display text-xl font-semibold text-balance">{title}</h3>
+  <p class="mb-6 leading-relaxed text-muted">{description}</p>
+  <span class="mt-auto flex items-start gap-3 border-t border-base-300 pt-4 text-sm">
+    <SVGIcon icon={ui.vault} label="" class="mt-0.5 size-5 shrink-0 text-brand-text" />
+    <span class="min-w-0">
+      <span class="block font-semibold underline-offset-4 group-hover:text-brand-text group-hover:underline">
+        {link.title}
+      </span>
+      <span class="block text-muted">{formatReadTime(link.readTime)}</span>
+    </span>
+  </span>
+</a>

@@ -6,9 +6,9 @@ import { defineMermaidDiagram } from "bloomwright-ui/mermaid";
 import { defineJournalLinks } from "@content/define_journal_links";
 import ProjectLayout from "@layouts/ProjectLayout.astro";
 import { defineProjectPage } from "@data/project_page";
-import { completedSteps, stepMarker } from "@utils/steps";
-import ProjectSection from "@components/projects/sections/ProjectSection.astro";
-import OutcomeBanner from "@components/projects/sections/OutcomeBanner.astro";
+import UnderTheHood from "@components/projects/landing/UnderTheHood.astro";
+import { completedSteps } from "@utils/steps";
+import JournalLinkCard from "@components/projects/JournalLinkCard.astro";
 import ArrowLink from "@components/ui/navigation/ArrowLink.astro";
 import { githubRepoUrl } from "@data/identity";
 
@@ -28,7 +28,6 @@ const journal = await defineJournalLinks(
 );
 
 const project = defineProjectPage("/projects/equity-valuation-engine/", {
-  eyebrow: "Finance · Decision Support",
   description:
     "A Python engine I built to evaluate companies more deliberately as I expand my portfolio, with model fit, assumptions, and uncertainty kept beside every estimate.",
   facts: [
@@ -39,12 +38,85 @@ const project = defineProjectPage("/projects/equity-valuation-engine/", {
   ],
   stack: [
     { label: "Python", icon: "python" },
-    { label: "yfinance", icon: "python" },
+    { label: "yfinance", monogram: "yf" },
     { label: "pytest", icon: "pytest" },
   ],
   links: {
     githubUrl: githubRepoUrl("equity-valuation-engine"),
     journalId: "equity_valuation_engine",
+  },
+  landing: {
+    promise:
+      "It values a company under cautious, central and hopeful assumptions, and shows where the answers disagree.",
+    hero: { kind: "visual", visual: "eve-ranges" },
+    problem: {
+      title: "A more disciplined way to invest",
+      body: "I had invested conservatively for years and earned good returns, but I wanted to expand my portfolio without relying on a promising company name or a single familiar ratio. I needed a repeatable way to ask whether a company looked fairly valued or undervalued.",
+      note: "It does not tell me what to buy and it cannot remove the risk of investing. It gives me more information to question before I invest.",
+    },
+    features: [
+      {
+        title: "Several estimates side by side",
+        body: "Each method looks at a different part of a business, such as the cash it produces or what it owns. You see every estimate next to the others. The table shown is sample data.",
+        figure: { kind: "visual", visual: "eve-cli" },
+      },
+      {
+        title: "The disagreement stays visible",
+        body: "A single average can hide a wide gap between estimates. The engine keeps the low, middle and high figures where you can see them. The chart shown is sample data.",
+        figure: { kind: "visual", visual: "eve-ranges" },
+      },
+      {
+        title: "It says when a method does not fit",
+        body: "If a company lacks the information a method needs, that method is skipped and the reason is written down. The figures in the example are a sample.",
+        figure: { kind: "visual", visual: "eve-cli" },
+      },
+    ],
+    steps: [
+      {
+        title: "Name a company",
+        body: "Type its stock market symbol.",
+      },
+      {
+        title: "Gather the figures",
+        body: "It loads public data and notes what is missing.",
+      },
+      {
+        title: "Check each method",
+        body: "Only methods that suit the company are used.",
+      },
+      {
+        title: "Work out three cases",
+        body: "A cautious, a central and a hopeful one.",
+      },
+      {
+        title: "Question the result",
+        body: "Compare the estimates and see why they differ.",
+      },
+    ],
+    proof: [
+      { value: "3", label: "cases: cautious, central and hopeful" },
+      { value: "1", label: "company symbol starts a run" },
+    ],
+    engineering: {
+      body: "The engine is a Python program that you run by typing a command on your own computer. It reads public market data through yfinance and shows the result as tables or as a data file another program can read.",
+      decisions: [
+        {
+          title: "A missing number is not treated as zero",
+          body: "Weak or absent data is recorded with a reason, so you know what the estimate could not use.",
+          href: "#valuation-flow",
+        },
+        {
+          title: "Assumptions are part of the answer",
+          body: "You can see which growth figure was chosen, where it came from and how each case changes it.",
+          href: "#scenarios",
+        },
+        {
+          title: "The market price gets no vote",
+          body: "One method works backwards from the current price. It is shown separately and left out of the combined value.",
+          href: "#models",
+        },
+      ],
+    },
   },
 });
 
@@ -52,20 +124,35 @@ const foundations = [
   {
     title: "Run a valuation before studying the formulas",
     description:
-      "Start with the CLI, learn the output order, and see why a skipped model can be more useful than another per-share estimate.",
-    href: journal.firstValuationRun.href,
+      "Run one company, learn in what order to read the results, and see why a skipped method can tell you more than another estimate.",
+    link: journal.firstValuationRun,
   },
   {
     title: "Choose a model that fits the business",
     description:
-      "Match cash flow, earnings, revenue, dividends, returns, and assets to the question each valuation method can answer.",
-    href: journal.choosingAValuationModel.href,
+      "Match cash, earnings, sales, dividends, returns, and property to the question each valuation method can answer.",
+    link: journal.choosingAValuationModel,
   },
   {
     title: "Check the inputs behind the result",
     description:
-      "Follow provider fields into StockMetrics, inspect selected missing-value reasons, and understand the currency boundary that still needs work.",
-    href: journal.trustingTheInputs.href,
+      "Follow the figures from their source, see why some are missing, and learn what still needs work with different currencies.",
+    link: journal.trustingTheInputs,
+  },
+];
+
+const scenarioCases = [
+  {
+    name: "Bear",
+    description: "The cautious case, with less favourable assumptions.",
+  },
+  {
+    name: "Base",
+    description: "The central case, used to compare one method with another.",
+  },
+  {
+    name: "Bull",
+    description: "The hopeful case, with more favourable assumptions.",
   },
 ];
 
@@ -99,16 +186,24 @@ const valuationSteps = completedSteps([
 ]);
 
 const valuationFlow = defineMermaidDiagram(String.raw`
-flowchart LR
-    Ticker["👤 Ticker input"] --> Source["🌐 yfinance repository"]
-    Source --> Metrics["📦 StockMetrics aggregate"]
-    Metrics --> Diagnostics["📝 Missing-data diagnostics"]
-    Diagnostics --> Gate{"✓ Model suitable?"}
-    Gate -->|yes| Scenarios["📈 Bear, Base, and Bull models"]
-    Gate -->|no| Skipped["⚠️ Skipped with reasons"]
-    Scenarios --> Summary["⚖️ Consolidated valuation summary"]
-    Skipped --> Summary
-    Summary --> Output["📤 CLI tables or JSON"]
+flowchart TB
+    subgraph Collect["1 · Gather the figures"]
+        direction LR
+        Ticker["👤 Ticker input"] --> Source["🌐 yfinance repository"]
+        Source --> Metrics["📦 StockMetrics aggregate"]
+        Metrics --> Diagnostics["📝 Missing-data diagnostics"]
+    end
+
+    subgraph Estimate["2 · Value the company"]
+        direction LR
+        Gate{"✓ Model suitable?"} -->|yes| Scenarios["📈 Bear, Base, and Bull models"]
+        Gate -->|no| Skipped["⚠️ Skipped with reasons"]
+        Scenarios --> Summary["⚖️ Consolidated valuation summary"]
+        Skipped --> Summary
+        Summary --> Output["📤 CLI tables or JSON"]
+    end
+
+    Collect --> Estimate
 
     classDef input fill:#FFE4B5,stroke:#333,stroke-width:2px,color:#000
     classDef process fill:#90EE90,stroke:#333,stroke-width:2px,color:#064E3B
@@ -127,80 +222,74 @@ flowchart LR
 ---
 
 <ProjectLayout project={project}>
-  <ProjectSection id="overview" title="A more disciplined way to invest">
+  <section slot="inside" id="three-cases" aria-labelledby="three-cases-title">
+    <h2
+      id="three-cases-title"
+      class="mb-8 font-display text-3xl font-bold text-base-content md:text-5xl"
+    >
+      What three scenarios mean
+    </h2>
+    <p class="mb-8 max-w-[65ch] text-lg leading-relaxed text-muted">
+      Valuing a company means estimating what one share of it is worth. The
+      estimate depends on guesses about the future, such as how fast the
+      business will grow. So each method is worked out three times, with
+      different guesses.
+    </p>
+    <dl class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      {
+        scenarioCases.map((item) => (
+          <div class="rounded-box bg-base-200 p-6 md:p-8">
+            <dt class="mb-3 font-display text-xl font-semibold text-base-content md:text-2xl">
+              {item.name}
+            </dt>
+            <dd class="leading-relaxed text-muted">{item.description}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="mt-8 max-w-[65ch] text-lg leading-relaxed text-muted">
+      In a made-up sample, one method gives $42 in the Bear case, $58 in the Base
+      case and $74 in the Bull case, while the share sells for $50. None of these
+      is a forecast or a probability. The estimates are for studying a company,
+      and they are not investment advice.
+    </p>
+  </section>
 
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-      <div class="flex flex-col gap-5 lg:col-span-7">
-        <p class="text-xl leading-relaxed text-base-content md:text-2xl">
-          I had invested conservatively for years and earned good returns, but I
-          wanted to expand my portfolio without relying on a promising ticker or
-          a single familiar ratio. I needed a repeatable way to ask whether a
-          company looked fairly valued or undervalued.
-        </p>
-        <p class="max-w-3xl text-base leading-relaxed text-base-content/70 md:text-lg">
-          The engine grew from that need. It turns one ticker into several
-          valuation arguments, records weak or missing data, and checks whether
-          each model belongs in the analysis before it runs. It cannot remove
-          the risk of investing, but making larger decisions without that
-          discipline would leave me with even less to challenge.
-        </p>
-      </div>
-
-      <Callout
-        variant="information"
-        title="What it helps me understand"
-        class="lg:col-span-5"
-      >
-        <p>
-          The engine lets me compare several estimates for one company and see
-          why they differ. It does not tell me what to buy, but it gives me more
-          information to question before I invest.
-        </p>
-      </Callout>
+  <section
+    slot="inside"
+    id="analytical-foundations"
+    class="scroll-mt-24"
+    aria-labelledby="analytical-foundations-title"
+  >
+    <h2
+      id="analytical-foundations-title"
+      class="mb-8 font-display text-3xl font-bold text-base-content md:text-5xl"
+    >
+      Start with the result, then inspect the evidence
+    </h2>
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {
+        foundations.map((item) => (
+          <JournalLinkCard {...item} />
+        ))
+      }
     </div>
-  </ProjectSection>
+  </section>
 
-  <ProjectSection id="valuation-flow" title="From ticker symbol to valuation report">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
+  <div slot="diagram" id="valuation-flow" class="scroll-mt-24">
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
       The pipeline separates data loading, domain modeling, model policy,
       calculation, and presentation. Each layer passes a structured result to
       the next one instead of quietly repeating earlier work.
     </p>
     <MermaidDiagram code={valuationFlow} />
-  </ProjectSection>
+  </div>
 
-  <ProjectSection id="analytical-foundations" title="Start with the result, then inspect the evidence">
-
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      {
-        foundations.map((item, index) => (
-          <a
-            href={item.href}
-            aria-label={`Read ${item.title}`}
-            class="group card card-border h-full bg-base-100 text-base-content shadow-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <article class="card-body gap-5">
-              <span class="font-mono text-sm font-bold text-primary" aria-hidden="true">
-                {stepMarker(index)}
-              </span>
-              <h3 class="card-title font-display text-xl transition-colors group-hover:text-primary">
-                {item.title}
-              </h3>
-              <p class="grow leading-relaxed text-base-content/70">
-                {item.description}
-              </p>
-              <span class="text-sm font-bold text-primary">
-                Read this publication &rarr;
-              </span>
-            </article>
-          </a>
-        ))
-      }
-    </div>
-  </ProjectSection>
-
-  <ProjectSection id="models" title="Different models answer different questions">
-
+  <UnderTheHood
+    id="models"
+    title="Different models answer different questions"
+    summary="The methods, what each one looks at, and why one stays apart"
+  >
     <div class="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
       <p class="text-xl leading-relaxed text-base-content lg:col-span-7">
         Cash flow, earnings, revenue, dividends, returns, and net assets describe
@@ -219,11 +308,11 @@ flowchart LR
       {
         modelFamilies.map((family) => (
           <article class="rounded-box border border-base-300 bg-base-200 p-6 text-base-content shadow-sm">
-            <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+            <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-text">
               {family.label}
             </p>
-            <h3 class="mb-3 font-display text-xl font-semibold">{family.title}</h3>
-            <p class="leading-relaxed text-base-content/70">{family.description}</p>
+            <h4 class="mb-3 font-display text-xl font-semibold">{family.title}</h4>
+            <p class="leading-relaxed text-muted">{family.description}</p>
           </article>
         ))
       }
@@ -237,10 +326,13 @@ flowchart LR
         Compare the other valuation models
       </ArrowLink>
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="scenarios" title="Assumptions remain part of the output">
-
+  <UnderTheHood
+    id="scenarios"
+    title="Assumptions remain part of the output"
+    summary="How growth figures are chosen for each case"
+  >
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center">
       <div>
         <p class="mb-5 text-xl leading-relaxed text-base-content">
@@ -249,32 +341,25 @@ flowchart LR
           values, and builds Bear, Base, and Bull paths for models that need
           projections.
         </p>
-        <p class="leading-relaxed text-base-content/70">
+        <p class="leading-relaxed text-muted">
           Optional weighted blending and sector mean reversion remain explicit.
           When evidence is too thin for the richer path, the system falls back
           and records why.
         </p>
       </div>
-      <a
-        href={journal.assumptionsAndScenarios.href}
-        class="group rounded-box border border-base-300 bg-primary p-8 text-primary-content shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-      >
-        <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] opacity-70">
-          Scenario engine
-        </p>
-        <h3 class="mb-3 font-display text-2xl font-semibold">
-          See how signals become projections
-        </h3>
-        <p class="leading-relaxed opacity-80">
-          See how selection, clamping, scenario adjustments, and mean reversion
-          become a growth path you can inspect.
-        </p>
-        <span class="mt-5 block font-bold">Read the decision path &rarr;</span>
-      </a>
+      <JournalLinkCard
+        title="See how signals become projections"
+        description="See how selection, clamping, scenario adjustments, and mean reversion become a growth path you can inspect."
+        link={journal.assumptionsAndScenarios}
+      />
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="delivery" title="One run, five visible stages">
+  <UnderTheHood
+    id="delivery"
+    title="One run, five visible stages"
+    summary="What you see at the terminal and what other programs get"
+  >
     <Steps
       items={valuationSteps}
       aria-label="Equity valuation lifecycle"
@@ -283,19 +368,19 @@ flowchart LR
 
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
       <div>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           Human-readable at the terminal
-        </h3>
-        <p class="text-lg leading-relaxed text-base-content/70">
+        </h4>
+        <p class="text-lg leading-relaxed text-muted">
           CLI tables make checks, scenarios, and comparisons useful during
           exploration without hiding skipped methods or analytical warnings.
         </p>
       </div>
       <div>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           Structured for the next interface
-        </h3>
-        <p class="text-lg leading-relaxed text-base-content/70">
+        </h4>
+        <p class="text-lg leading-relaxed text-muted">
           Compact JSON carries metrics, checks, reports, skips, and the summary
           as an integration surface rather than scraping values back out of
           terminal text.
@@ -311,17 +396,20 @@ flowchart LR
         Follow the extension contracts
       </ArrowLink>
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="pipeline" title="The foundation of a larger pipeline" linkHref={journal.threeProjectsOnePipeline.href} linkLabel="Read the full story">
-
+  <UnderTheHood
+    id="pipeline"
+    title="The foundation of a larger pipeline"
+    summary="How two other projects build on these numbers"
+  >
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
       <div class="lg:col-span-7">
         <p class="mb-5 text-xl leading-relaxed text-base-content">
-          The engine's structured JSON is not only a CLI output — it is the
-          anchor for two other projects. Equilyze wraps the engine and layers AI
-          agents on top to write investment analysis, and Pressroom then turns
-          that analysis into a finished, published article.
+          The engine's structured JSON also anchors two other projects. Equilyze
+          wraps the engine and layers AI agents on top to write investment
+          analysis, and Pressroom then turns that analysis into a finished,
+          published article.
         </p>
         <ArrowLink href={journal.threeProjectsOnePipeline.href}>
           Read more: how three projects merge into one pipeline
@@ -339,13 +427,5 @@ flowchart LR
         </p>
       </Callout>
     </div>
-  </ProjectSection>
-
-  <OutcomeBanner title="A valuation run that can be questioned, traced, and compared instead of merely quoted.">
-    <p class="mt-6 max-w-3xl text-lg leading-relaxed opacity-80">
-      The estimates are analytical tools, not investment advice. Use them to
-      inspect assumptions, compare models, and find weaknesses in the input
-      data.
-    </p>
-  </OutcomeBanner>
+  </UnderTheHood>
 </ProjectLayout>

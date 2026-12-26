@@ -9,8 +9,8 @@ import { defineJournalLinks } from "@content/define_journal_links";
 import ProjectLayout from "@layouts/ProjectLayout.astro";
 import { defineProjectPage } from "@data/project_page";
 import { completedSteps } from "@utils/steps";
-import ProjectSection from "@components/projects/sections/ProjectSection.astro";
-import OutcomeBanner from "@components/projects/sections/OutcomeBanner.astro";
+import JournalLinkCard from "@components/projects/JournalLinkCard.astro";
+import UnderTheHood from "@components/projects/landing/UnderTheHood.astro";
 import { githubRepoUrl } from "@data/identity";
 import {
   STREAM_VAULT_CATALOG_URL,
@@ -28,7 +28,6 @@ const liveUrl = "https://duranalberto.github.io/stream-vault/";
 const featuredVideoId = "2026-07-12-16-22-18";
 
 const project = defineProjectPage("/projects/serverless-vod/", {
-  eyebrow: "Serverless Video · AWS · Public Player",
   description:
     "My gameplay goes from a Switch capture to a shareable HLS stream through a serverless AWS pipeline, a private manager page, and a public site on GitHub Pages.",
   facts: [
@@ -47,12 +46,92 @@ const project = defineProjectPage("/projects/serverless-vod/", {
     { label: "CloudFront", icon: "aws" },
     { label: "React", icon: "react" },
     { label: "TypeScript", icon: "ts" },
-    { label: "hls.js", icon: "js" },
+    { label: "hls.js", monogram: "hl" },
     { label: "GitHub Pages", icon: "github" },
   ],
   links: {
     githubUrl: repositoryUrl,
     liveUrl,
+  },
+  landing: {
+    promise:
+      "I record matches on my Switch and share them on a website of my own, without a video platform.",
+    hero: {
+      kind: "image",
+      image: streamvaultHome,
+      alt: "StreamVault home page with a welcome panel, game and mode filters, and a grid of six gameplay video cards",
+    },
+    problem: {
+      title: "Share my matches without a video platform",
+      body: "I wanted to share my Switch matches without handing them to a video platform, so I built a small video service of my own. My recordings stay private, and a public website plays the finished videos.",
+      note: "Nothing runs while nobody is uploading or watching. The website and its code are public. The part that prepares the videos, and the page I manage it from, are private.",
+    },
+    features: [
+      {
+        title: "A home for my matches",
+        body: "Every video shows its date, length and tags. Visitors can filter by game and by online or offline play.",
+        figure: {
+          kind: "image",
+          image: streamvaultHome,
+          alt: "Grid of gameplay video cards from Splatoon 3, Mario Kart World and Mario Tennis Fever, each with a Watch link",
+        },
+      },
+      {
+        title: "Each match has its own link",
+        body: "A video opens on its own page with a player, its details and buttons to share it.",
+        figure: {
+          kind: "image",
+          image: streamvaultVideo,
+          alt: "StreamVault video page playing a Splatoon 3 Turf War match with its title, publish date, duration and share buttons",
+        },
+      },
+      {
+        title: "I run it from a private page",
+        body: "After signing in, I can edit a video's title, date and tags, copy its link or remove it. Removing asks me to type the video's ID first.",
+        figure: {
+          kind: "image",
+          image: vodCatalog,
+          offSite: true,
+          alt: "Private manager page with a list of gameplay videos and their links beside an editor with Save and Remove buttons",
+        },
+      },
+    ],
+    steps: [
+      { title: "Record", body: "I capture a match on my Switch." },
+      { title: "Upload", body: "The recording goes into private storage." },
+      {
+        title: "Describe and start",
+        body: "On my manager page I pick the recording, describe it and press start.",
+      },
+      {
+        title: "Prepare and check",
+        body: "The video is converted to suit different connections, then tested the way a browser would open it.",
+      },
+      { title: "Watch", body: "It appears on StreamVault, ready to share." },
+    ],
+    proof: [
+      { value: "0", label: "servers waiting between uploads" },
+    ],
+    engineering: {
+      body: "The processing side runs on AWS. Recordings land in S3, MediaConvert turns them into HLS streams, Lambda and EventBridge move each job along, and CloudFront delivers the result. The viewer side, StreamVault, is a React site on GitHub Pages. The two share one catalog file and no code.",
+      decisions: [
+        {
+          title: "Only I can start or change anything",
+          body: "The manager page needs a sign-in, and a request without a valid one is turned away before any of my code runs.",
+          href: "#control-plane",
+        },
+        {
+          title: "A video is listed only once it plays",
+          body: "A new video reaches the public list after a check confirms a browser can read its files.",
+          href: "#pipeline",
+        },
+        {
+          title: "Nothing sits waiting",
+          body: "A function starts the conversion and exits. A message arrives when the job finishes.",
+          href: "#journey",
+        },
+      ],
+    },
   },
 });
 
@@ -111,86 +190,63 @@ const controlPlaneCards = [
     title: "The token is checked before any Lambda runs",
     description:
       "A Cognito app client with no secret and no self-registration signs the operator in, and the HTTP API's JWT authorizer rejects bad tokens at the door.",
-    href: journal.cognito.href,
+    link: journal.cognito,
   },
   {
     title: "One Lambda, five routes, no new powers",
     description:
       "ManagerApi hands starting and cleaning up videos to the functions that already existed, so every validation rule still lives in one place.",
-    href: journal.managerApi.href,
+    link: journal.managerApi,
   },
   {
     title: "The smallest role in the account",
     description:
       "It lists recordings, reads and writes one catalog object, and invokes two functions. It has no MediaConvert, PassRole, or delete permission.",
-    href: journal.smallestRole.href,
+    link: journal.smallestRole,
   },
 ];
 
 const publications = [
   {
-    eyebrow: "Part one · The pipeline",
-    focus: "S3, MediaConvert, EventBridge, CloudFront, and the IAM behind them.",
+    title: "Part one · The pipeline",
+    description: "S3, MediaConvert, EventBridge, CloudFront, and the IAM behind them.",
     link: journal.partOne,
   },
   {
-    eyebrow: "Part two · The manager and the player",
-    focus: "Cognito, API Gateway, ManagerApi, two rounds of CORS, and StreamVault.",
+    title: "Part two · The manager and the player",
+    description: "Cognito, API Gateway, ManagerApi, two rounds of CORS, and StreamVault.",
     link: journal.partTwo,
   },
 ];
 
 const architectureDiagram = defineMermaidDiagram(String.raw`
 flowchart TB
-    Operator["🧑‍💻 Operator"]
-    Viewer["👤 Viewer"]
-
-    subgraph Admin["Admin plane, local only"]
-        Manager["🖥️ Manager SPA"]
+    subgraph Ask["1 · I sign in and choose a recording"]
+        direction LR
+        Operator["🧑‍💻 Operator"] --> Manager["🖥️ Manager SPA<br/>local only"]
+        Manager -->|sign in| Cognito["🔐 Cognito user pool"]
+        Manager -->|Bearer token| Api["🚪 HTTP API with JWT authorizer"]
+        Api --> MgrFn["⚙️ ManagerApi"]
     end
 
-    subgraph Control["Control plane"]
-        Cognito["🔐 Cognito user pool"]
-        Api["🚪 HTTP API with JWT authorizer"]
-        MgrFn["⚙️ ManagerApi"]
+    subgraph Core["2 · The video is prepared and checked"]
+        direction LR
+        Start["⚙️ StartVideo"] --> Convert["🎞️ MediaConvert"]
+        Input[("📥 S3 recordings")] --> Convert
+        Convert --> Output[("📦 S3 HLS output")]
+        Convert --> Events["📨 EventBridge"]
+        Events --> Finalize["✅ FinalizeVideo with CORS gate"]
+        Finalize -->|publish| Catalog[("📄 catalog.json")]
     end
 
-    subgraph Core["Processing core"]
-        Input[("📥 S3 recordings")]
-        Start["⚙️ StartVideo"]
-        Convert["🎞️ MediaConvert"]
-        Events["📨 EventBridge"]
-        Finalize["✅ FinalizeVideo with CORS gate"]
-        Output[("📦 S3 HLS output")]
+    subgraph Watch["3 · Anyone can watch"]
+        direction LR
+        CF["🌐 CloudFront with CORS function"] --> Vault["📺 StreamVault on GitHub Pages"]
+        Vault --> Viewer["👤 Viewer"]
     end
 
-    Catalog[("📄 catalog.json")]
-
-    subgraph Edge["Playback edge"]
-        CF["🌐 CloudFront with CORS function"]
-    end
-
-    subgraph Public["Public client"]
-        Vault["📺 StreamVault on GitHub Pages"]
-    end
-
-    Operator --> Manager
-    Manager -->|sign in| Cognito
-    Manager -->|Bearer token| Api
-    Api --> MgrFn
-    MgrFn -->|list| Input
-    MgrFn -->|start job| Start
-    MgrFn -->|edit metadata| Catalog
-    Start --> Convert
-    Input --> Convert
-    Convert --> Output
-    Convert --> Events
-    Events --> Finalize
-    Finalize -->|publish| Catalog
-    CF --> Output
-    CF --> Catalog
-    Viewer --> Vault
-    Vault -->|catalog and HLS| CF
+    Ask -->|list recordings, start job, edit metadata| Core
+    Core -->|catalog and HLS files| Watch
 
     classDef person fill:#FFE4B5,stroke:#333,stroke-width:2px,color:#000
     classDef security fill:#E6E6FA,stroke:#333,stroke-width:2px,color:#1E3A8A
@@ -279,81 +335,109 @@ const imageProps = {
 };
 
 const linkClass =
-  "inline-flex font-bold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+  "inline-flex font-bold text-brand-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 ---
 
 <ProjectLayout project={project}>
-  <ProjectSection id="overview" title="From a console capture to a shareable link">
-
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-      <div class="flex flex-col gap-5 lg:col-span-7">
-        <p class="text-xl leading-relaxed text-base-content md:text-2xl">
-          I wanted to share my Switch matches without handing them to a video
-          platform, so I built a small video service of my own. Private
-          recordings go in, adaptive HLS streams come out, and a public site
-          plays them.
-        </p>
-        <p class="max-w-3xl text-base leading-relaxed text-base-content/70 md:text-lg">
-          The product spans two codebases. A serverless AWS workflow does the
-          processing and has its own login-protected manager page. A static
-          React site handles playback. Nothing runs while nobody is uploading or
-          watching.
-        </p>
-      </div>
-
-      <Callout
-        variant="information"
-        title="One public repository"
-        class="my-0 self-start lg:col-span-5"
-      >
-        <p>
-          The repository and live site linked above are StreamVault, the viewer
-          side. The AWS pipeline and the manager page are private, and the two
-          Journal articles at the end of this page explain how they work.
-        </p>
-      </Callout>
-    </div>
-
-    <div class="mt-10 flex flex-col gap-4">
+  <section
+    slot="inside"
+    id="overview"
+    class="scroll-mt-24"
+    aria-labelledby="watch-title"
+  >
+    <h2
+      id="watch-title"
+      class="mb-8 font-display text-3xl font-bold text-base-content md:text-5xl"
+    >
+      Watch a real match
+    </h2>
+    <div class="flex flex-col gap-4">
       <VideoPlayer
         src={streamVaultVideoUrl(featuredVideoId)}
         catalogUrl={STREAM_VAULT_CATALOG_URL}
         title="Splatoon 3 - Splatfest Turf War - 12 July 2026"
       />
-      <p class="max-w-4xl leading-relaxed text-base-content/70">
-        This match was recorded on a Switch, transcoded by MediaConvert,
-        published by the pipeline, and is streamed from CloudFront, the same path
-        every video on StreamVault takes.{" "}
+      <p class="max-w-4xl leading-relaxed text-muted">
+        I recorded this match on a Switch, and it reached this page the same way
+        every video on StreamVault does.{" "}
         <a
           href={`${liveUrl}video/${featuredVideoId}`}
           target="_blank"
           rel="noopener noreferrer"
-          class="font-bold text-primary underline-offset-4 hover:underline"
+          class="font-bold text-brand-text underline-offset-4 hover:underline"
         >
           Watch it on StreamVault &rarr;
         </a>
       </p>
     </div>
-  </ProjectSection>
+  </section>
 
-  <ProjectSection id="two-projects" title="Two projects, one product">
+  <section slot="inside" aria-labelledby="bug-story-title">
+    <h2
+      id="bug-story-title"
+      class="mb-8 font-display text-3xl font-bold text-base-content md:text-5xl"
+    >
+      Some videos played and others didn't
+    </h2>
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+      <div class="flex max-w-[65ch] flex-col gap-5 text-lg leading-relaxed text-muted lg:col-span-7">
+        <p>
+          On the public site, some videos failed for visitors while every test I
+          ran from my computer passed.
+        </p>
+        <p>
+          The service that delivers the videos keeps copies of files. A browser
+          needs each file to arrive with a permission note. My testing tool never
+          asked for one, so when it fetched a file first, the saved copy had no
+          note, and visitors were handed that same copy.
+        </p>
+        <p>
+          Now every file is sent with the note, and a new video is listed only
+          after a check opens it the way a browser would. During the incident the
+          home page still showed its grid, thanks to a spare copy of the video
+          list built into the site.
+        </p>
+      </div>
+      <div class="lg:col-span-5">
+        <JournalLinkCard
+          title="The whole incident"
+          description="How I tracked the problem down and what I changed."
+          link={journal.corsIncident}
+        />
+      </div>
+    </div>
+  </section>
 
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+  <MermaidDiagram slot="diagram" code={architectureDiagram} />
+
+  <UnderTheHood
+    id="architecture"
+    title="Five boundaries around one catalog"
+    summary="The two projects and where each part runs"
+  >
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
+      The system splits into a local admin plane, a control plane in AWS, the
+      processing core, a playback edge, and a public client. Everything added
+      after the first version sits at the edges of the core, and all of it
+      meets at the catalog file.
+    </p>
+
+    <div id="two-projects" class="grid scroll-mt-24 grid-cols-1 gap-6 md:grid-cols-2">
       {
         projects.map((item) => (
           <div class="rounded-box border border-base-300 bg-base-100 p-7 shadow-sm">
-            <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+            <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-text">
               {item.eyebrow}
             </p>
-            <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+            <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
               {item.title}
-            </h3>
-            <p class="mb-5 leading-relaxed text-base-content/70 md:text-lg">
+            </h4>
+            <p class="mb-5 leading-relaxed text-muted md:text-lg">
               {item.description}
             </p>
             <ul class="flex flex-wrap gap-2" aria-label={`${item.title} technologies`}>
               {item.badges.map((badge) => (
-                <li class="badge badge-outline badge-primary">{badge}</li>
+                <li class="badge badge-outline text-brand-text">{badge}</li>
               ))}
             </ul>
           </div>
@@ -369,10 +453,14 @@ const linkClass =
         either side can change on its own schedule.
       </p>
     </Callout>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="journey" title="A recording's path to a viewer">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
+  <UnderTheHood
+    id="journey"
+    title="A recording's path to a viewer"
+    summary="Six steps, and what happens without me"
+  >
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
       Every video follows the same six steps, and only the first three involve me.
     </p>
     <Steps
@@ -383,39 +471,33 @@ const linkClass =
 
     <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
       <div>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           Nothing waits on the transcode
-        </h3>
-        <p class="text-lg leading-relaxed text-base-content/70">
+        </h4>
+        <p class="text-lg leading-relaxed text-muted">
           The Lambda submits a MediaConvert job and exits. EventBridge reports
           when the job finishes, so no function sits idle while a long recording
           is processed.
         </p>
       </div>
       <div>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           Publishing is earned
-        </h3>
-        <p class="text-lg leading-relaxed text-base-content/70">
+        </h4>
+        <p class="text-lg leading-relaxed text-muted">
           A video enters the catalog only after its master playlist exists and a
           browser-style CORS check passes on its playlists and segments.
         </p>
       </div>
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="architecture" title="Five boundaries around one catalog">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
-      The system splits into a local admin plane, a control plane in AWS, the
-      processing core, a playback edge, and a public client. Everything added
-      after the first version sits at the edges of the core, and all of it
-      meets at the catalog file.
-    </p>
-    <MermaidDiagram code={architectureDiagram} />
-  </ProjectSection>
-
-  <ProjectSection id="manager" title="A private door for the operator">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
+  <UnderTheHood
+    id="manager"
+    title="A private door for the operator"
+    summary="The manager page, and what it cannot do"
+  >
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
       The first version ran on <code>aws lambda invoke</code> and hand-written
       JSON. The manager page puts the same actions behind a login, validates
       input, and asks for the video ID typed out before it deletes anything.
@@ -435,29 +517,12 @@ const linkClass =
         </span>
       </MockupBrowser>
 
-      <MockupBrowser url="localhost:5173" aria-label="Manager catalog editor preview">
-        <Picture
-          src={vodCatalog}
-          alt="Catalog list of gameplay videos with playback URLs beside a metadata editor with Save and Remove buttons"
-          widths={[640, 960, 1254]}
-          sizes="(max-width: 1279px) 100vw, 50vw"
-          {...imageProps}
-        />
-        <span slot="caption">
-          Edit titles, dates, and tags, copy playback URLs, or remove a video.
-        </span>
-      </MockupBrowser>
-
-      <MockupBrowser
-        url="localhost:5173"
-        class="xl:col-span-2"
-        aria-label="Manager start video preview"
-      >
+      <MockupBrowser url="localhost:5173" aria-label="Manager start video preview">
         <Picture
           src={vodStart}
           alt="Recordings list from the input bucket with one file selected and the Start Video form filled in"
           widths={[640, 960, 1254]}
-          sizes="100vw"
+          sizes="(max-width: 1279px) 100vw, 50vw"
           {...imageProps}
         />
         <span slot="caption">
@@ -466,14 +531,18 @@ const linkClass =
       </MockupBrowser>
     </div>
 
-    <p class="mt-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
+    <p class="mt-8 max-w-4xl text-lg leading-relaxed text-muted">
       It can't upload files or delete source recordings. That's deliberate, and
       it keeps the page's permissions smaller than the command line it replaced.
     </p>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="control-plane" title="Every request is checked before code runs">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
+  <UnderTheHood
+    id="control-plane"
+    title="Every request is checked before code runs"
+    summary="Sign-in, the API, and the permissions behind it"
+  >
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
       The browser calls the API directly, so the API is public at the network
       level. Cognito and API Gateway decide who gets in before any Lambda starts.
     </p>
@@ -482,25 +551,18 @@ const linkClass =
     <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
       {
         controlPlaneCards.map((card) => (
-          <a
-            href={card.href}
-            class="group rounded-box border border-base-300 bg-base-100 p-6 text-base-content shadow-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <h3 class="mb-3 font-display text-xl font-semibold transition-colors group-hover:text-primary">
-              {card.title}
-            </h3>
-            <p class="mb-5 leading-relaxed text-base-content/70">{card.description}</p>
-            <span class="text-sm font-bold text-primary">
-              Read the implementation detail &rarr;
-            </span>
-          </a>
+          <JournalLinkCard {...card} />
         ))
       }
     </div>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="pipeline" title="Asynchronous from upload to publish">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
+  <UnderTheHood
+    id="pipeline"
+    title="Asynchronous from upload to publish"
+    summary="The life of a conversion job and where videos are stored"
+  >
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
       A job moves through a short lifecycle, and only one path ends with a video
       in the catalog. Failures are logged and leave the catalog untouched.
     </p>
@@ -508,19 +570,19 @@ const linkClass =
 
     <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
       <div>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           Adaptive HLS from one template
-        </h3>
-        <p class="text-lg leading-relaxed text-base-content/70">
+        </h4>
+        <p class="text-lg leading-relaxed text-muted">
           The MediaConvert template produces the master playlist, the
           renditions, and the segments. There is no transcoder code to maintain.
         </p>
       </div>
       <div>
-        <h3 class="mb-4 font-display text-2xl font-semibold text-base-content">
+        <h4 class="mb-4 font-display text-2xl font-semibold text-base-content">
           Private buckets, public edge
-        </h3>
-        <p class="text-lg leading-relaxed text-base-content/70">
+        </h4>
+        <p class="text-lg leading-relaxed text-muted">
           Both buckets stay private. CloudFront reads the output bucket through
           Origin Access Control and is the only public path to a video.
         </p>
@@ -530,10 +592,13 @@ const linkClass =
     <a href={journal.partOne.href} class={`mt-8 ${linkClass}`}>
       See how the pipeline is built &rarr;
     </a>
-  </ProjectSection>
+  </UnderTheHood>
 
-  <ProjectSection id="cors" title="The bug curl couldn't see">
-
+  <UnderTheHood
+    id="cors"
+    title="The bug curl couldn't see"
+    summary="A cache key, a missing header, and the fix"
+  >
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
       <div class="flex flex-col gap-6 lg:col-span-7">
         <p class="text-xl leading-relaxed text-base-content">
@@ -542,136 +607,75 @@ const linkClass =
           key, so whoever requested a file first decided whether the cached copy
           carried CORS headers.
         </p>
-        <MermaidDiagram code={corsDiagram} />
       </div>
 
-      <a
-        href={journal.corsIncident.href}
-        class="group rounded-box bg-primary p-8 text-primary-content shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary lg:col-span-5"
-      >
-        <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] opacity-70">
-          The fix
-        </p>
-        <h3 class="mb-3 font-display text-2xl font-semibold">
-          Make the header constant, then check it before publishing
-        </h3>
-        <p class="leading-relaxed opacity-80">
+      <div class="flex flex-col gap-4 lg:col-span-5">
+        <p class="leading-relaxed text-muted md:text-lg">
           A CloudFront Function now adds CORS headers to every response, cached
           or not. The publishing Lambda requests each new video the way a browser
           would and refuses to list one that a browser couldn't read.
         </p>
-        <span class="mt-5 block font-bold">Read the incident &rarr;</span>
-      </a>
-    </div>
-  </ProjectSection>
-
-  <ProjectSection id="streamvault" title="The public vault">
-
-    <MockupBrowser
-      url="duranalberto.github.io/stream-vault/"
-      class="mb-10"
-      aria-label="StreamVault home page preview"
-    >
-      <Picture
-        src={streamvaultHome}
-        alt="StreamVault home page with a welcome panel, game and mode filters, and a grid of six gameplay video cards"
-        widths={[640, 960, 1280, 1476]}
-        sizes="100vw"
-        {...imageProps}
-      />
-      <span slot="caption">
-        The catalog as a grid, filterable by game and by online or offline play.
-      </span>
-    </MockupBrowser>
-
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-      <div class="flex flex-col gap-5 lg:col-span-4">
-        <p class="leading-relaxed text-base-content/75 md:text-lg">
-          <strong class="text-base-content">Static by design.</strong> React 19,
-          TypeScript, and Chakra UI, with a lazy-loaded player route so Video.js
-          and hls.js only download when someone opens a video.
-        </p>
-        <p class="leading-relaxed text-base-content/75 md:text-lg">
-          <strong class="text-base-content">It doesn't trust the catalog.</strong>
-          A timeout and a strict parser guard every fetch, and a copy bundled at
-          build time kept the grid on screen during the CORS incident.
-        </p>
-        <p class="leading-relaxed text-base-content/75 md:text-lg">
-          <strong class="text-base-content">Hosted on GitHub Pages.</strong> A
-          project base path and a 404 redirect handle deep links, and GitHub
-          Actions deploys every push to main.
-        </p>
-        <div class="flex flex-wrap gap-x-6 gap-y-2">
-          <a href={liveUrl} target="_blank" rel="noopener noreferrer" class={linkClass}>
-            Visit StreamVault &rarr;
-          </a>
-          <a href={repositoryUrl} target="_blank" rel="noopener noreferrer" class={linkClass}>
-            Browse the source &rarr;
-          </a>
-        </div>
-      </div>
-
-      <MockupBrowser
-        url="duranalberto.github.io/stream-vault/video/…"
-        class="lg:col-span-8"
-        aria-label="StreamVault video page preview"
-      >
-        <Picture
-          src={streamvaultVideo}
-          alt="StreamVault video page playing a Splatoon 3 Turf War match with its title, publish date, and duration below"
-          widths={[640, 960, 1280, 1476]}
-          sizes="(max-width: 1023px) 100vw, 66vw"
-          {...imageProps}
+        <JournalLinkCard
+          title="Make the header constant, then check it before publishing"
+          description="The fix, step by step."
+          link={journal.corsIncident}
         />
-        <span slot="caption">
-          Each video gets its own route with metadata and a share bar.
-        </span>
-      </MockupBrowser>
+      </div>
     </div>
-  </ProjectSection>
+    <MermaidDiagram code={corsDiagram} />
+  </UnderTheHood>
 
-  <ProjectSection id="go-deeper" title="Read the full build">
-    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-base-content/75">
-      This page is the overview. The two articles cover the private pipeline and
-      manager in detail, including the decisions and the mistakes.
+  <UnderTheHood
+    id="streamvault"
+    title="The public vault"
+    summary="How the viewer site is built and hosted"
+  >
+    <div class="flex max-w-4xl flex-col gap-5">
+      <p class="leading-relaxed text-muted md:text-lg">
+        <strong class="text-base-content">Static by design.</strong> React 19,
+        TypeScript, and Chakra UI, with a lazy-loaded player route so Video.js
+        and hls.js only download when someone opens a video.
+      </p>
+      <p class="leading-relaxed text-muted md:text-lg">
+        <strong class="text-base-content">It doesn't trust the catalog.</strong>
+        A timeout and a strict parser guard every fetch, and a copy bundled at
+        build time kept the grid on screen during the CORS incident.
+      </p>
+      <p class="leading-relaxed text-muted md:text-lg">
+        <strong class="text-base-content">Hosted on GitHub Pages.</strong> A
+        project base path and a 404 redirect handle deep links, and GitHub
+        Actions deploys every push to main.
+      </p>
+      <p class="leading-relaxed text-muted md:text-lg">
+        <strong class="text-base-content">One path for every video.</strong>
+        The match on this page was transcoded by MediaConvert, published by the
+        pipeline, and is streamed from CloudFront.
+      </p>
+      <div class="flex flex-wrap gap-x-6 gap-y-2">
+        <a href={liveUrl} target="_blank" rel="noopener noreferrer" class={linkClass}>
+          Visit StreamVault &rarr;
+        </a>
+        <a href={repositoryUrl} target="_blank" rel="noopener noreferrer" class={linkClass}>
+          Browse the source &rarr;
+        </a>
+      </div>
+    </div>
+  </UnderTheHood>
+
+  <div id="go-deeper" class="mt-12 scroll-mt-24">
+    <h3 class="mb-3 font-display text-2xl font-semibold text-base-content md:text-3xl">
+      Read the full build
+    </h3>
+    <p class="mb-8 max-w-4xl text-lg leading-relaxed text-muted">
+      The two articles cover the private pipeline and manager in detail,
+      including the decisions and the mistakes.
     </p>
-
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
       {
         publications.map((publication) => (
-          <a
-            href={publication.link.href}
-            class="group flex flex-col rounded-box border border-base-300 bg-base-100 p-7 text-base-content shadow-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">
-              {publication.eyebrow}
-            </p>
-            <h3 class="mb-3 font-display text-2xl font-semibold transition-colors group-hover:text-primary">
-              {publication.link.title}
-            </h3>
-            <p class="mb-4 leading-relaxed text-base-content/70">
-              {publication.link.description}
-            </p>
-            <p class="mb-5 grow text-sm leading-relaxed text-base-content/60">
-              {publication.focus}
-            </p>
-            <p class="flex items-center justify-between gap-4 text-sm">
-              <span class="text-base-content/60">
-                {publication.link.readTime} min read
-              </span>
-              <span class="font-bold text-primary">Read the article &rarr;</span>
-            </p>
-          </a>
+          <JournalLinkCard {...publication} />
         ))
       }
     </div>
-  </ProjectSection>
-
-  <OutcomeBanner title="A private pipeline and a public player that meet at one JSON file.">
-    <p class="mt-6 max-w-3xl text-lg leading-relaxed opacity-80">
-      Recordings stay private, playback stays public, and nothing runs between
-      uploads. Each side can change on its own schedule as long as the catalog
-      keeps its shape.
-    </p>
-  </OutcomeBanner>
+  </div>
 </ProjectLayout>

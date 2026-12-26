@@ -1,17 +1,28 @@
 ---
 import type { ProjectPageConfig } from "@appTypes/project";
 import ProjectHero from "@components/projects/ProjectHero.astro";
+import Engineering from "@components/projects/landing/Engineering.astro";
+import Features from "@components/projects/landing/Features.astro";
+import HowItWorks from "@components/projects/landing/HowItWorks.astro";
+import NextStep from "@components/projects/landing/NextStep.astro";
+import ProblemSection from "@components/projects/landing/ProblemSection.astro";
+import Tour from "@components/projects/landing/Tour.astro";
 import ProjectVaultSection from "@components/projects/ProjectVaultSection.astro";
 import { defineJournalLinks } from "@content/define_journal_links";
 import {
   assertProjectJournalLink,
   buildSiteManifest,
+  projectHost,
 } from "@data/project_page";
 import { vaultsManifest } from "@content/processors/thejournal";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { breadcrumbJsonLd, projectJsonLd } from "@utils/seo";
 import FlexShell from "@layouts/FlexShell.astro";
 
+/**
+ * Slots: default (the collapsed technical sections), `inside` (after "How it
+ * works") and `diagram` (in "How it is built").
+ */
 interface Props {
   project: ProjectPageConfig;
 }
@@ -40,6 +51,15 @@ const siteManifest = buildSiteManifest({
   description: project.metaDescription ?? project.description,
 });
 const path = Astro.url.pathname;
+
+const { landing, facts, stack } = project;
+const accentStyle = landing.accent
+  ? `--project-accent: light-dark(${landing.accent.light}, ${landing.accent.dark})`
+  : undefined;
+const host = projectHost(project);
+const hasEngineering = Boolean(
+  landing.engineering || facts?.length || stack?.length,
+);
 ---
 
 <BaseLayout
@@ -65,9 +85,36 @@ const path = Astro.url.pathname;
 >
   <ProjectHero slot="hero" project={project} journalHref={journalHref} />
 
-  <FlexShell class="flex flex-col gap-20 md:gap-28 lg:gap-32">
-    <slot />
-    {vault && <ProjectVaultSection vault={vault} />}
+  <FlexShell class="project-page flex flex-col gap-20 md:gap-28 lg:gap-32">
+    <div class="contents" style={accentStyle}>
+      <ProblemSection {...landing.problem} />
+      <Features features={landing.features} host={host} />
+      <HowItWorks steps={landing.steps} />
+      <slot name="inside" />
+      {landing.tour && <Tour tour={landing.tour} host={host} />}
+      {hasEngineering && (
+        <Engineering project={project}>
+          <slot name="diagram" />
+        </Engineering>
+      )}
+      {Astro.slots.has("default") && (
+        <section aria-labelledby="project-hood-title">
+          <h2
+            id="project-hood-title"
+            class="mb-4 font-display text-3xl font-bold text-base-content md:text-5xl"
+          >
+            Under the hood
+          </h2>
+          <p class="mb-8 max-w-[65ch] text-lg leading-relaxed text-muted">
+            Each part, explained in detail. Open the ones you want to know
+            more about.
+          </p>
+          <slot />
+        </section>
+      )}
+      {vault && <ProjectVaultSection vault={vault} />}
+      <NextStep project={project} journalHref={journalHref} />
+    </div>
   </FlexShell>
 </BaseLayout>
 

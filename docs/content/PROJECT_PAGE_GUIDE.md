@@ -8,89 +8,146 @@ The implementation is static-first. Each route is a hand-authored Astro page
 using `ProjectLayout.astro`; project pages do not introduce a second content
 collection or require browser JavaScript.
 
+Every page tells a plain-language story first, shows how it is built, and folds
+the long technical sections away. The `landing` object holds that story and is
+required.
+
 ## Create a project page
 
-Create `src/pages/projects/<slug>.astro` and pass one typed configuration object
-to the shared layout:
+Create `src/pages/projects/<slug>.astro`. Build the configuration with
+`defineProjectPage` and pass it to the shared layout. The route must already be
+in `projectCatalog`, which supplies the title and cover image:
 
 ```astro
 ---
-import type { ProjectPageConfig } from "@appTypes/project";
-import projectCover from "@assets/projects/example/cover.png";
-import SectionHeader from "@components/ui/display/SectionHeader.astro";
+import UnderTheHood from "@components/projects/landing/UnderTheHood.astro";
+import { defineProjectPage } from "@data/project_page";
 import ProjectLayout from "@layouts/ProjectLayout.astro";
 
-const project: ProjectPageConfig = {
-  title: "Example project",
-  eyebrow: "Developer Tooling",
+const project = defineProjectPage("/projects/example/", {
   description:
     "A short hook that explains what the project does and why it is worth exploring.",
-  image: projectCover,
-  imageAlt: "The Example project dashboard showing a completed build",
   facts: [
     { label: "Role", value: "Design & Engineering" },
-    { label: "Stack", value: "Astro · TypeScript" },
     { label: "Status", value: "Active" },
   ],
+  stack: [{ label: "Astro", icon: "astro" }],
   links: {
     githubUrl: "https://github.com/example/project",
     liveUrl: "https://example.com",
     journalId: "example_project",
   },
-};
+  landing: {
+    // The plain-language story. See Landing pages.
+  },
+});
 ---
 
 <ProjectLayout project={project}>
-  <section id="overview" aria-labelledby="overview-title">
-    <SectionHeader id="overview-title" title="Why this project exists" />
+  <UnderTheHood id="architecture" title="How the parts fit" summary="What runs where">
     <!-- Project-specific Astro markup -->
-  </section>
+  </UnderTheHood>
 </ProjectLayout>
 ```
 
-`albertoduran.astro` is the complete reference implementation. Copy its page
-shape when a project needs more than the minimal example above.
+`ravnary.astro` is the reference page.
 
 ## Configuration contract
 
-| Field             | Required | Purpose                                                                                                       |
-| :---------------- | :------- | :------------------------------------------------------------------------------------------------------------ |
-| `title`           | Yes      | Hero heading, document title, and site label.                                                                 |
-| `description`     | Yes      | Hero hook and SEO/social description.                                                                         |
-| `image`           | Yes      | Imported local `ImageMetadata` used by the hero and social metadata.                                          |
-| `imageAlt`        | Yes      | Meaningful description of the showcase image. Use an empty string only when the image is entirely decorative. |
-| `eyebrow`         | No       | Short project category. Defaults to `Project Showcase`.                                                       |
-| `facts`           | No       | Up to four compact `{ label, value }` facts. Omit the collection when it adds no useful context.              |
-| `links.githubUrl` | No       | Full external URL for the source repository.                                                                  |
-| `links.liveUrl`   | No       | Full external URL for the running project.                                                                    |
-| `links.journalId` | No       | Existing standalone publication ID or vault-root ID from the Journal manifest.                                |
+| Field             | Required | Purpose                                                                                     |
+| :---------------- | :------- | :------------------------------------------------------------------------------------------ |
+| `title`           | No       | Overrides the catalog title. Used for the heading, document title, and site label.          |
+| `description`     | Yes      | SEO and social description.                         |
+| `metaDescription` | Derived  | `defineProjectPage` uses `description` if it fits a search snippet, else the catalog tagline. |
+| `facts`           | No       | Up to four compact `{ label, value }` facts.                                                |
+| `stack`           | No       | `{ label, icon?, monogram? }` entries for the "Built with" grid.                            |
+| `landing`         | Yes      | The plain-language story. See Landing pages.                                                |
+| `links.githubUrl` | No       | Full external URL for the source repository.                                                |
+| `links.liveUrl`   | No       | Full external URL for the running project.                                                  |
+| `links.journalId` | No       | Existing standalone publication ID or vault-root ID from the Journal manifest.              |
+
+The cover `image` and `imageAlt` come from the catalog entry, so the card and the
+page cannot drift apart.
 
 The layout renders only the supplied facts and actions. External actions open in
 a new tab with `noopener noreferrer`; Journal actions stay within the site.
 
 Journal references are validated during the build. A missing ID or a vault
-child ID fails with an actionable error. A standalone publication adds only the
-hero action. A vault root also adds the grouped vault section after the custom
+child ID fails with an actionable error. A standalone publication adds only its
+action links. A vault root also adds the grouped vault section after the custom
 body.
 
-## Journal deep-dive CTA
+## Landing pages
 
-When `links.journalId` is present, the hero renders the shared
-`ProjectJournalCTA` rather than a generic button. Its visible language is fixed:
+`landing` is typed as `ProjectLanding` in `src/types/project.ts`.
 
-- Context label: `Technical deep dive`.
-- Main action: `See how this project works`.
-- Supporting promise: `Architecture, decisions, and implementation details`.
+| Field      | Limit                              | Content                                  |
+| :--------- | :--------------------------------- | :--------------------------------------- |
+| `promise`  | One sentence, 120 characters       | What the reader gets.                    |
+| `hero`     | One figure                         | The main product image.                  |
+| `phone`    | Optional                           | A phone screenshot over the hero image.  |
+| `problem`  | `{ title, body, note? }`           | Who has the problem and what it costs.   |
+| `features` | Exactly three                      | `{ title, body, figure }` each.          |
+| `steps`    | Three to five                      | `{ title, body }`, with no diagram.      |
+| `proof`    | One to three                       | `{ label, value }` figures, in the hero. |
+| `tour`     | Optional                           | More screens, `{ title, body, figure }`. |
+| `engineering` | Optional                        | `{ body, decisions }` for How it is built. |
+| `accent`   | Optional `{ light, dark }` colours | Colour of the large numerals.            |
 
-Keep this wording and visual hierarchy on future project pages. It explains the
-destination to readers who do not already know what “The Journal” or a “vault”
-means. The CTA uses a full-width primary surface, a book-like icon, and a
-directional arrow so it reads as the main route into technical detail. It stays
-an internal link and must not open a new tab.
+A figure is `{ kind: "image", image, alt }` or `{ kind: "visual", visual }` for a
+code-drawn visual. The frame is 16:10 and keeps the top of a tall screenshot;
+`position: "bottom"` keeps the other end. The build fails when the promise, steps, or proof break their
+limits.
 
-Do not replace it with labels such as “Explore the Journal,” “Open vault,” or
-“Learn more”; those labels describe the site structure or remain too vague
-rather than telling the reader what they will learn.
+The layout renders this order:
+
+1. Hero: title, promise, actions, `proof`, and the `hero` figure on a red block.
+2. Problem.
+3. What it does: the three features.
+4. How it works: the numbered steps, then the page's `inside` slot.
+5. A look around: the `tour`.
+6. How it is built: `stack`, `facts`, the page's `diagram` slot, and three
+   decisions that link to the section explaining them.
+7. Under the hood: the long technical sections, each closed.
+8. Technical deep dives, when `journalId` is a vault root.
+9. The closing red block with the actions again.
+
+Live projects get a browser bar with their host over each screenshot. Set
+`offSite: true` on a figure whose screen is not on that site.
+
+Collapsed content is easy to miss. Anything a visitor should not miss goes in
+steps 1 to 6; Under the hood holds only the long explanations.
+
+The first available of live site, article, and repository is the filled button.
+
+### Under the hood
+
+Put each long technical section in the page slot, inside `UnderTheHood` from
+`@components/projects/landing/UnderTheHood.astro`:
+
+```astro
+<UnderTheHood id="architecture" title="How it is built" summary="What runs where">
+  <!-- Diagrams and technical copy -->
+</UnderTheHood>
+```
+
+Each block is a native `<details>`. Keep its `id` stable, because a link to that
+id, or to anything inside it, opens the block. Do not use `built-with` again.
+
+### Copy rules
+
+- Write everything above How it is built in plain language, for a reader with no
+  technical background. How it is built may name technologies, but its decisions
+  still say what the reader gains.
+- Use only facts already verified on the page. Never invent figures.
+- The owner approves new copy before merge.
+
+## Journal actions
+
+When `links.journalId` is present, the page shows an internal link labelled
+`Technical details`, with an accessible name that says it explains how the
+project works in The Journal. It is outlined beside a live site link. On a
+landing page without one, it is the filled button. It must not open a new tab.
 
 ## Linking to the Journal
 
@@ -139,7 +196,8 @@ publication itself, never a project page.
 
 ## Body composition
 
-The body is intentionally a normal Astro slot. Choose sections that explain the
+The body is intentionally a normal Astro slot. On a landing page it holds only
+the Under the hood blocks. Choose sections that explain the
 project instead of forcing every project into the same content schema. Treat the
 page as a sales narrative backed by technical evidence, not as shortened
 documentation. It should be extensive in breadth: cover the important product
@@ -168,8 +226,8 @@ Use this sequence when the project supports it:
    as accessibility, resilience, performance, or continuity—and the pipeline
    that makes those qualities dependable. Use `Steps` only for a meaningful
    sequence.
-6. **Outcome:** finish the authored body with a compact themed summary before
-   the layout appends the vault for optional deep reading.
+6. **Outcome:** say what came of it in the open copy. The layout adds the vault
+   and the closing band.
 
 Avoid repeating the same claim in several sections. “More extensive” means a
 wider and more useful project picture, not longer paragraphs or exhaustive
@@ -192,6 +250,12 @@ publications, sections, tags, reading time, documentation coverage, or similar
 content inventory as an outcome. The vault demonstrates depth through its
 linked material; it does not need a scorecard.
 
+Keep a diagram under about 1,250px wide, so its labels show at full size (14px)
+on a desktop. Split a long chain into two or three numbered `subgraph` stages,
+each with `direction LR`, and connect the stages rather than the steps inside
+them: a link to an inner step makes Mermaid ignore the stage's direction. On a
+phone the diagram keeps 85% of its size and scrolls sideways in its frame.
+
 Keep Mermaid source in the Astro page with `defineMermaidDiagram(String.raw...)`
 and render it with `MermaidDiagram`. The build integration discovers those static
 definitions, prepares the same themed SVG assets used by Journal Mermaid fences,
@@ -199,18 +263,18 @@ and keeps the established open and expand controls. When a justified ECharts
 figure is present, default to static SVG and opt into hydration only when
 interaction materially helps.
 
-Use one `h1` only; the layout owns it. Give every body section an `h2`, stable
-`id`, and matching `aria-labelledby`. Use `SectionHeader` for ordinary section
-headings and keep the final vault section under layout control.
+Use one `h1` only; the layout owns it. Keep the final vault section under layout control.
 
 ## Visual and accessibility rules
 
-- Import local images from `src/assets`; do not use raw public paths for hero
-  media. The layout generates optimized AVIF/WebP output.
+- Import local images from `src/assets`; do not use raw public paths for
+  project media. The layout generates optimized AVIF/WebP output.
 - Write image alternative text for what the image contributes, not its file
   name. Do not repeat the project title without describing the visual.
 - Use DaisyUI semantic colors and theme-aware Tailwind classes. Never hardcode
-  hex colors or Tailwind gray scales.
+  hex colors or Tailwind gray scales. The landing `accent` is the one per-page
+  colour and needs AA contrast in both themes.
+- Follow the visual rules in `docs/components/UI_STYLE_GUIDE.md`.
 - Pair semantic surfaces and content tokens, especially `bg-primary` with
   `text-primary-content`.
 - Keep generous spacing, readable line lengths, and responsive single-column
@@ -222,19 +286,19 @@ headings and keep the final vault section under layout control.
 ## Vault behavior
 
 The layout reads the existing Journal manifest; it never duplicates or rewrites
-Journal content. The vault root is linked from the hero and omitted from the
-list below. Direct publications appear in a root group. Nested sections retain
-their manifest order and path, and each section list begins with its index page
-followed by its direct child publications.
+Journal content. The section opens with the vault root and a Start reading
+button. Publications directly under the root get a card each. Every nested
+section gets a panel: its title links to its index page, and its publications
+are listed below in manifest order.
 
 Treat this final section as an invitation to investigate, not a measure of the
 project. The authored landing-page body should already explain the project's
 scope and strongest selling points. The vault then lets interested readers
 choose where to go deeper without forcing that detail into the main narrative.
 
-Every row uses the shared `List` component and includes the publication title,
-read-time and tags when available, its manifest description, and an internal
-`Read page` action.
+To point from a section to the publication that explains it, use
+`@components/projects/JournalLinkCard.astro`. It names the publication and its
+reading time under the point being made.
 
 ## List the project
 
@@ -254,7 +318,7 @@ Run the focused quality checks from the repository root:
 
 ```bash
 npm run check
-npm test -- tests/unit/project-pages.test.ts
+npm test -- tests/unit/project-pages.test.ts tests/unit/project-page.test.ts
 npm run test:e2e
 ```
 

@@ -1,5 +1,6 @@
 import { projectStack } from "@data/icons";
 import { featuredProjects, projectCatalog } from "@data/projects";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("project page routing", () => {
@@ -40,5 +41,30 @@ describe("project page routing", () => {
         }
       }
     }
+  });
+
+  it("never shows a language's logo for a tool written in it", () => {
+    const pages = "src/pages/projects";
+    const sources = [
+      "src/data/projects.ts",
+      ...readdirSync(pages).map((file) => `${pages}/${file}`),
+    ].map((file) => readFileSync(file, "utf8"));
+    const entries = sources.flatMap((source) => [
+      ...source.matchAll(/\{ label: "([^"]+)", icon: "(\w+)" \}/g),
+    ]);
+    expect(entries.length).toBeGreaterThan(50);
+
+    // asyncio is part of Python itself.
+    const owners: Record<string, string[]> = {
+      python: ["Python", "asyncio"],
+      ts: ["TypeScript"],
+      js: ["JavaScript"],
+      go: ["Go"],
+      markdown: ["Markdown"],
+    };
+    const wrong = entries
+      .filter(([, label, icon]) => owners[icon!]?.includes(label!) === false)
+      .map(([, label, icon]) => `${label} shows the ${icon} logo`);
+    expect(wrong).toEqual([]);
   });
 });

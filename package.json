@@ -15,6 +15,7 @@
     "postbuild": "node scripts/check-build-output.mjs",
     "build:test": "ALBERTODURAN_TEST_MODE=true MERMAID_RENDERER_FIXTURE=true astro build",
     "check:bundle": "node scripts/check-bundle-size.mjs",
+    "check:journal": "node scripts/check-journal-source.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check && tsc -p tests/e2e/tsconfig.json",

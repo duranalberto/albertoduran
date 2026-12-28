@@ -119,8 +119,8 @@ astro dev --json 2>&1 | tee server.log
 ## Development Rules
 
 - Keep the site static-first and use client JavaScript only for progressive enhancement.
-- Follow `docs/content/THEJOURNAL_PUBLICATION_GUIDE.md` when publishing or restructuring entries in `src/thejournal/`.
-- AI agents must not modify content under `src/thejournal/` unless explicitly asked to change journal content.
+- Edit journal articles in the private `albertoduran-journal` repo, as described under "Where Articles Are Edited" in `docs/content/THEJOURNAL_PUBLICATION_GUIDE.md`.
+- AI agents must not edit journal articles under `src/thejournal/` in this repo.
 - Preserve the Astro view-transition experience for internal navigation.
 - Keep TypeScript strict and avoid `any` unless the tradeoff is documented.
 - Prefer existing components, theme tokens, and DaisyUI conventions before adding new styling patterns.

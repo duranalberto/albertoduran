@@ -28,10 +28,10 @@ components, and fall back to component imports only when a publication needs
 Astro's image pipeline, named slots, custom icons, or build-time ECharts option
 functions.
 
-AI assistants must not modify files under `src/thejournal/` unless the user
-explicitly asks for journal content changes. A request to update docs, code,
-tests, styling, processors, or publication policy is not permission to rewrite
-existing journal entries unless the user names that content work directly.
+AI assistants must not edit journal articles under `src/thejournal/`. Make
+journal content changes in the private `albertoduran-journal` repo, as described
+under "Where Articles Are Edited" in the publication guide. The site's own files
+listed there change only when the user explicitly asks.
 
 If `.agents/context/` contains user-provided files, review them as local
 reference material before planning or implementing changes. Treat that directory

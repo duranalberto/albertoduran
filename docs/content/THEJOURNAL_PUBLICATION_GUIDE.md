@@ -8,6 +8,35 @@ other people, not used as private notes, maintainer scratchpads, or source-only
 checklists. A good publication should teach a reader something useful about a
 project, design decision, workflow, or lesson.
 
+## Where Articles Are Edited
+
+Journal articles are written and revised in the private `albertoduran-journal`
+repo. The files in `src/thejournal/` are its published output, and the writing
+rules in this guide apply to the source there.
+
+1. Edit the article in the `albertoduran-journal` repo.
+2. Run `uv run publications preview <id>` to review it.
+3. Run `uv run publications publish <id>`. It commits the article to a branch of
+   this site, and the commit message ends with `Content revision: <sha>`.
+4. Merge that branch.
+
+These files in `src/thejournal/` belong to the site and are edited here:
+
+- `.markdownlint.json`
+- `dummy_gallery.mdx`
+- `my_first_publication.mdx`
+- `test.mdx`
+
+Images in `src/assets/thejournal/` are shared with the site's own pages. When an
+image was changed in the site, `publish` stops instead of overwriting it.
+
+`npm run check:journal` compares your branch with `origin/main`, and CI runs the
+same check. It flags commits and uncommitted files that change an article
+without the `Content revision:` line. To fix a flagged change, make it in the
+`albertoduran-journal` repo and publish it. If a commit here has to stay, copy
+the edit there, commit it, and add `Content revision: <that commit>` on its own
+line in this commit's message.
+
 ## Source of Truth
 
 The executable publishing rules live in `src/content/processors/`.

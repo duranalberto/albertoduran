@@ -47,7 +47,7 @@ not for every documentation or journal-content edit.
 | Change type                                    | Required coverage                                                                                                                                                                                    |
 | :--------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Documentation-only changes                     | No automated tests required unless the docs include generated examples or command output that should be validated.                                                                                    |
-| Journal content-only changes under `src/thejournal/` | Content validation with `npm run check` or a focused build/route check when frontmatter, images, Mermaid, vault shape, or generated paths are affected. Avoid the full unit and E2E suites by default. |
+| Journal content-only changes under `src/thejournal/` | Content validation with `npm run check` or a focused build/route check when frontmatter, images, Mermaid, vault shape, or generated paths are affected. Avoid the full unit and E2E suites by default. Articles are edited in the `albertoduran-journal` repo; `npm run check:journal` flags direct edits. |
 | Content manifest, journal routing, vault logic | Vitest tests for manifest shape, required images, draft filtering, sorting, child inheritance, and previous/next links.                                                                              |
 | Mermaid rendering or SVG handling              | Vitest tests for HAST utilities, prepared registry lookup, asset emission, and theme transforms; Playwright check for rendered diagram shell behavior. Follow `docs/components/MERMAID_RENDERING.md` for release cache/version checks. |
 | Runtime browser behavior                       | Playwright tests against production preview.                                                                                                                                                         |
@@ -85,6 +85,10 @@ Playwright currently covers:
 5. `npm run test:e2e`
 
 The Playwright HTML report is uploaded as a CI artifact when available.
+
+A separate `Journal source` job runs `scripts/check-journal-source.mjs` on the
+pushed or proposed commits. See "Where Articles Are Edited" in
+`docs/content/THEJOURNAL_PUBLICATION_GUIDE.md`.
 
 ## Lighthouse Baseline
 

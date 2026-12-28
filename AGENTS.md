@@ -11,7 +11,7 @@
 
 ## Non-Negotiable Rules
 
-1. **Do not touch `src/thejournal/` unless explicitly asked:** Requests to update code, docs, tests, styling, processors, or publication policy are not permission to edit existing journal entries.
+1. **Do not edit journal articles in `src/thejournal/`:** Even when asked for a content change, make it in the private `albertoduran-journal` repo (see "Where Articles Are Edited" in `docs/content/THEJOURNAL_PUBLICATION_GUIDE.md`). The site's own files listed there change only when explicitly asked.
 2. **Code fences over Astro component imports:** Inside MDX journal content, default to `mermaid`, `echart`, and `daisyui` code fences (`docs/components/MARKDOWN_MDX_CODE_FENCES.md`). Fall back to Astro component imports only for Astro's image pipeline, named slots, custom icons, or build-time ECharts option functions.
 3. **Static-first & view transitions:** Keep `output: "static"` in `astro.config.mjs`. Avoid SSR assumptions. Prefer solutions that need no JavaScript. JavaScript is allowed when it improves the page and a working no-JavaScript version exists. Where none is possible, show a `<noscript>` notice that says what is missing and links to the closest alternative (`NoScriptNotice.astro`). Preserve Astro view transitions (`BaseLayout.astro`).
 4. **Task sizing, TDD & verification:** Classify first (`Trivial` → direct check only; `Standard` → Red-Green-Refactor TDD via `tdd-workflow`; `Complex` → gated 4-Agent Pipeline via `dev-pipeline`). Pick the smallest meaningful check instead of the full suite (`docs/engineering/TESTING_STRATEGY.md`), state exact checks run, and never weaken or skip assertions to force a pass.
@@ -50,7 +50,7 @@ Do **not** read `docs/` in bulk. Read only the guide matching your task (skip `d
 | `docs/components/MARKDOWN_MDX_CODE_FENCES.md` | changes Bloomwright fence extraction or MDX component authoring |
 | `docs/components/MERMAID_RENDERING.md` | touches `src/mermaid/`, Mermaid caches, or diagram shell styling |
 | `docs/components/ECHARTS_MDX_CHARTS.md` | works on `echart` code fences or ECharts option handling |
-| `docs/content/THEJOURNAL_PUBLICATION_GUIDE.md` | creates, revises, or restructures entries in `src/thejournal/` |
+| `docs/content/THEJOURNAL_PUBLICATION_GUIDE.md` | publishes, revises, or restructures journal entries |
 | `docs/content/PROJECT_PAGE_GUIDE.md` | adds or updates `/projects/<slug>/` showcase pages |
 | `docs/ai/AI_SKILLS.md` | updates or audits project-local skills in `.agents/skills/` |
 

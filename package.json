@@ -58,12 +58,5 @@
   },
   "allowScripts": {
     "fsevents@2.3.3": true
-  },
-  "overrides": {
-    "bloomwright-mdx": {
-      "@astrojs/markdown-satteri": "$@astrojs/markdown-satteri",
-      "@astrojs/mdx": "$@astrojs/mdx",
-      "satteri": "$satteri"
-    }
   }
 }

@@ -63,7 +63,7 @@ export default defineConfig({
     }),
     // bloomwright-ui owns Mermaid SVG creation end-to-end (pre-scan → render via
     // the caller pipeline → cache in .astro/ → emit _app/mermaid). Cache/store
-    // omitted → built-in disk adapter (.astro/, RENDERER_VERSION v4.9), coherent
+    // omitted → built-in disk adapter (.astro/, RENDERER_VERSION v4.11), coherent
     // with MermaidDiagram.astro's default store.
     mermaidRenderer({
       render: mermaidRenderPipeline,

@@ -41,8 +41,9 @@ Client-side scripts are loaded only where they improve the experience:
 
 Mermaid rendering has release-specific cache and CSS cascade requirements. The render engine now
 lives in `bloomwright-ui`; the app owns only the injected render backend at
-`src/mermaid/render-pipeline.ts`. See `docs/components/MERMAID_RENDERING.md` before changing the
-render pipeline, theme output, diagram shell runtime, or diagram styles.
+`src/mermaid/`, which draws diagrams in a headless Chromium during the build.
+See `docs/components/MERMAID_RENDERING.md` before changing the render pipeline,
+theme output, diagram shell runtime, or diagram styles.
 
 ### View Transitions
 

@@ -52,8 +52,7 @@ function withDeadline<T>(
  *
  * Body reads also get a deadline. On Cloudflare's build machines some response
  * bodies stop arriving and never settle, and the request's AbortSignal does not
- * end them. Rejecting lets the caller fall back: for the Mermaid prepass, a
- * failed production-cache download just renders that diagram again.
+ * end them. Rejecting lets the caller fall back or fail visibly.
  */
 export function trackFetch({
   bodyTimeoutMs = 30_000,

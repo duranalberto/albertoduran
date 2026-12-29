@@ -68,29 +68,75 @@ extraction. Ownership is now split:
 - `RENDERER_VERSION` lives in `bloomwright-ui/src/mermaid/constants.ts`. Bump it
   there (and update the git ref here) whenever a change can alter emitted
   Mermaid SVG or CSS bytes for the same diagram source.
-- `src/mermaid/render-pipeline.ts` is this app's render backend (Cloudflare
-  Worker, then mermaid.ink, then a placeholder SVG). `src/content/processors/publishable.ts`
-  decides which documents are rendered.
+- The app's render backend draws every diagram during the build, in a headless
+  Chromium on the build machine (see below).
+  `src/content/processors/publishable.ts` decides which documents are rendered.
+- A build with any undrawn diagram fails: `src/integrations/require-diagrams.ts`
+  throws after the Mermaid prepass, before pages are generated, and lists the
+  diagram ids. The `[mermaid:chromium]` lines in the log give each reason. The
+  build also fails at the end if a drawn diagram has no light or dark file in
+  `dist/_app/mermaid/`, which means bloomwright-ui could not transform its SVG.
+  `astro dev` and fixture builds (`MERMAID_RENDERER_FIXTURE=true`) never start a
+  browser.
 - `tests/e2e/site.spec.ts` checks static SVG rendering, expanded popovers,
   no-JS visibility, and theme-specific open-link URLs.
+
+## How Diagrams Are Drawn
+
+- `src/mermaid/browser-renderer.ts` starts one browser and one page for the
+  build, loads the `mermaid` npm package into it, and renders each diagram once
+  per theme (`securityLevel: "strict"`, 20s per render). A diagram that fails is
+  reported alone. `closeAfterPrepass()` closes the browser.
+- `src/mermaid/chromium-setup.ts` installs Playwright's headless shell when it is
+  missing, into Playwright's cache (`~/Library/Caches/ms-playwright` on macOS,
+  `~/.cache/ms-playwright` on Linux). On macOS nothing else is needed.
+- On Linux (Cloudflare Workers Builds, Ubuntu 24.04, no root) it also fetches
+  the Chromium libraries `ldd` reports missing, and `fonts-noto-color-emoji`
+  when there is no emoji font. `apt-get download` and `dpkg-deb -x` unpack them
+  into a temp dir that is removed after drawing; nothing is installed. The
+  package names are Ubuntu 24.04's, so a new build image can need a new list.
+- The three downloads (browser, `apt-get update`, `apt-get download`) get 3
+  attempts each, 5s and 15s apart. The whole setup must finish within 8 minutes.
+
+Mermaid sizes boxes from measured text, so the browser needs the same fonts and
+metrics as the reader:
+
+- **Inter**, the site's text font, is embedded from `@fontsource/inter`. The SVG
+  files do not embed it, so a reader without Inter sees a fallback font.
+- **An emoji font**: without one, emoji measure too narrow and labels clip.
+- **`--font-render-hinting=none`**: Linux hinting otherwise rounds glyph widths.
+
+The build log counts these diagrams as `Worker: N`. That label is
+bloomwright-ui's name for the SVG transform they go through.
+
+### Cache versions and upgrades
+
+Asset URLs are immutable. Bump `cacheVersion` in `astro.config.mjs` whenever the
+same source can produce different SVG: the render settings or launch flags, or
+a new `mermaid`, `@fontsource/inter` or Playwright (Chromium) version.
+
+To upgrade Mermaid, run
+`npm install --save-dev --save-exact mermaid@<version>`, bump `cacheVersion`,
+then run `npm run build` and compare the diagrams by eye.
 
 ## Release Checklist
 
 For any change touching these files, treat it as a Mermaid rendering release:
 
-- `src/mermaid/render-pipeline.ts`
+- `src/mermaid/`
+- `src/integrations/require-diagrams.ts`
 - `src/content/processors/publishable.ts`
 - the `bloomwright-ui` git ref in `package.json` (its `src/mermaid/**`,
   `runtime/mermaid-diagram-shell.ts` and `styles/render/_mermaid-diagram.css`,
   which `src/styles/global.css` imports)
 - Mermaid theme palette or DaisyUI theme tokens used by Mermaid
-- Cloudflare Worker Mermaid renderer behavior or Mermaid package/version
+- the `mermaid`, `@fontsource/inter` or `@playwright/test` version
 
 Before merging:
 
 1. If emitted SVG, standalone SVG CSS, theme merging, background injection, or
    foreignObject handling changes, bump
-   `RENDERER_VERSION`.
+   `RENDERER_VERSION`. For changes to this app's renderer, bump `cacheVersion`.
 2. Keep Mermaid rendering asset-first. The page should reference generated SVG
    files instead of embedding large inline SVG payloads.
 3. Run:

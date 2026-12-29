@@ -11,15 +11,19 @@ import {
 import { mermaidRenderer } from "bloomwright-ui/mermaid-renderer";
 import { LIGHT_PALETTE, DARK_PALETTE } from "bloomwright-ui/mermaid";
 import { collectPublishableDocuments } from "./src/content/processors/publishable.ts";
-import { createMermaidRenderPipeline } from "./src/mermaid/render-pipeline.ts";
+import {
+  closeAfterPrepass,
+  createBrowserRenderPipeline,
+} from "./src/mermaid/browser-renderer.ts";
 import { buildKeepAlive } from "./src/integrations/build-keepalive.ts";
 import { track, trackedCache } from "./src/integrations/pending-work.ts";
+import { requireDiagrams } from "./src/integrations/require-diagrams.ts";
 import { createDiskCacheStore } from "bloomwright-ui/cache";
 
 // Caller-owned Mermaid render pipeline. build:test sets
 // MERMAID_RENDERER_FIXTURE=true → omit `render` so bloomwright-ui's
-// mermaidRenderer() emits deterministic offline fixtures. Otherwise resolve the
-// Worker/ink pipeline from .env + shell env (shell precedence).
+// mermaidRenderer() emits deterministic offline fixtures. Otherwise the build
+// draws the diagrams itself, in a headless Chromium.
 const mermaidEnv = loadEnv(process.env.NODE_ENV ?? "production", process.cwd(), "");
 const readEnv = (key) => process.env[key] ?? mermaidEnv[key];
 // Tracked so a stalled build can report which render call it is waiting on.
@@ -27,16 +31,16 @@ function trackedRender(render) {
   return (diagrams, themes) =>
     track(`mermaid render (${diagrams.length} diagram(s))`, render(diagrams, themes));
 }
-const mermaidRenderPipeline =
+// Fails the build if any diagram is left undrawn.
+const diagramGate = requireDiagrams();
+const browserRenderer =
   readEnv("MERMAID_RENDERER_FIXTURE") === "true"
     ? undefined
-    : trackedRender(
-        createMermaidRenderPipeline({
-          url: readEnv("MERMAID_RENDERER_URL"),
-          apiKey: readEnv("MERMAID_RENDERER_API_KEY"),
-          disableWorker: readEnv("MERMAID_DISABLE_WORKER") === "true",
-        }),
-      );
+    : createBrowserRenderPipeline({
+        onSuccess: diagramGate.onSuccess,
+        onFailure: diagramGate.onFailure,
+      });
+const mermaidRenderPipeline = browserRenderer && trackedRender(browserRenderer);
 const mermaidThemes = new Map([
   ["light", LIGHT_PALETTE],
   ["dark", DARK_PALETTE],
@@ -71,11 +75,17 @@ export default defineConfig({
       // The default disk store, tracked for buildKeepAlive()'s stall report.
       cache: trackedCache(createDiskCacheStore),
       selectSources: collectPublishableDocuments,
-      remoteCache: readEnv("MERMAID_DISABLE_REMOTE_CACHE") !== "true",
-      // The 22s inter-chunk pause rate-limits the real Worker. Fixtures render
-      // offline, so build:test skips it (~110s for 85 diagrams).
-      batching: mermaidRenderPipeline ? undefined : { interChunkDelayMs: 0 },
+      // Drawing takes seconds, so published SVGs are not reused.
+      remoteCache: false,
+      // Asset URLs are immutable: the browser's SVGs get their own.
+      cacheVersion: browserRenderer ? "chromium-1" : undefined,
+      // Rendering is local (or a fixture), so there is no rate limit.
+      batching: { interChunkDelayMs: 0 },
     }),
+    // Before diagramGate, so a failing build does not leave the browser open.
+    closeAfterPrepass(browserRenderer),
+    // After mermaidRenderer(), so its build:start sees every failure.
+    diagramGate.integration,
     mdx(),
   ],
 

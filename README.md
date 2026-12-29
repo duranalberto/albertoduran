@@ -5,7 +5,7 @@ A high-performance personal portfolio and publishing site built with Astro 7, Ta
 ## Tech Stack
 
 - **Framework:** Astro `^7.2.2` with MDX support (Rust compiler, Sätteri markdown, Vite 8 / Rolldown, oxc minifier)
-- **Rendering pipeline:** Bloomwright — `bloomwright-mdx` extracts fenced blocks (DaisyUI components, ECharts, Mermaid) into markup at build time; `bloomwright-ui` renders Mermaid diagrams to cached SVG.
+- **Rendering pipeline:** Bloomwright — `bloomwright-mdx` extracts fenced blocks (DaisyUI components, ECharts, Mermaid) into markup at build time; `bloomwright-ui` caches and publishes the Mermaid SVGs, which the app draws in a headless Chromium.
 - **Styling:** Tailwind CSS `^4.3.3` and DaisyUI `^5.7.17`
 - **Charts & diagrams:** ECharts `6` and Mermaid, authored as MDX code fences
 - **Runtime:** Node 22 in the devcontainer and GitHub Actions
@@ -28,7 +28,7 @@ A high-performance personal portfolio and publishing site built with Astro 7, Ta
 │  ├─ content/              # Build-time content processors
 │  ├─ data/                 # Site, profile, and icon data
 │  ├─ layouts/              # Shared Astro layouts
-│  ├─ mermaid/              # Mermaid render pipeline (Worker / offline fixtures)
+│  ├─ mermaid/              # Mermaid rendering in a headless Chromium
 │  ├─ pages/                # File-based routes
 │  ├─ runtime/              # Browser-side progressive enhancement
 │  ├─ styles/               # Global CSS, themes, utilities, and page styles

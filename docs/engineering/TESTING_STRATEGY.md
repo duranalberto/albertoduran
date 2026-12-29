@@ -35,7 +35,7 @@ npm run preview
 `build:test` sets deterministic fixture flags:
 
 - `ALBERTODURAN_TEST_MODE=true` makes the Atlas content loader use local data instead of ESPN.
-- `MERMAID_RENDERER_FIXTURE=true` makes Mermaid use local SVG fixtures instead of remote renderers.
+- `MERMAID_RENDERER_FIXTURE=true` makes Mermaid use local SVG fixtures instead of drawing in a headless Chromium.
 
 ## Required Tests by Change Type
 
@@ -62,7 +62,7 @@ Vitest currently covers:
 - Navigation path normalization and journal publication detection.
 - Ribbon SVG dimensions, ID scoping, and reference rewriting.
 - Atlas loader normal schedule data, zero-record standings fallback, missing match behavior, failed fetch handling, and deterministic test mode.
-- The app-owned Mermaid seams: the injected `render-pipeline.ts` provider chain (Worker → mermaid.ink → placeholder) and the `publishable.ts` content selection. The HAST sanitation, registry lookup, asset emission, ID/reference rewriting, foreignObject cleanup, and theme merging now live in `bloomwright-ui`'s own suite.
+- The app-owned Mermaid seams: the render backend in `src/mermaid/` (Chromium setup and rendering, with a fake browser and fake child processes) and the `publishable.ts` content selection. The HAST sanitation, registry lookup, asset emission, ID/reference rewriting, foreignObject cleanup, and theme merging now live in `bloomwright-ui`'s own suite.
 - Journal manifest build rules: standalone/vault image requirements, draft standalone and draft index subtree filtering, nested vault grouping, child image inheritance, sorted traversal, previous/next links, read time, and path context lookup.
 
 Playwright currently covers:

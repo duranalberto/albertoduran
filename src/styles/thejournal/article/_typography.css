@@ -1,14 +1,8 @@
-/* =========================================================
-   JOURNAL PROSE TYPOGRAPHY (Standalone & Isolated)
-   Replaces @tailwindcss/typography entirely.
-   Font: Montserrat publication face via --font-reading token.
-   ========================================================= */
+/* Journal prose typography, used instead of @tailwindcss/typography. */
 @layer typography {
   .prose-journal {
     color: var(--color-base-content);
     font-family: var(--font-reading);
-    /* Montserrat is a tighter sans-serif: reduce letter-spacing and
-       word-spacing vs the previous Lora serif values */
     line-height: 1.85;
     letter-spacing: 0.01em;
     word-spacing: 0.03em;
@@ -27,20 +21,6 @@
       font-size: 1.125rem;
     }
   }
-
-  /* ── Max-width constraint on the article element itself ───────────────── */
-  /*
-   * FIXED: The previous rule targeted `.prose-container` which does not exist
-   * anywhere in the component tree. The max-width constraint was silently
-   * never applied. The article renders as <article class="prose-journal …">
-   * so the constraint belongs on `.prose-journal` direct children that are
-   * block-level prose nodes, not on a wrapper class.
-   *
-   * The w-full + max-w-4xl on Article.astro handles the outer container.
-   * Inner prose elements (p, lists, headings) are naturally constrained by
-   * the parent's width; no additional max-width rule is required here.
-   * Removing the dead selector eliminates confusing dead CSS.
-   */
 
   /* ── Headings ────────────────────────────────────────────────────────────── */
   .prose-journal
@@ -115,8 +95,7 @@
     );
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.2em;
-    /* FIXED: transition:all animates layout properties and color-scheme.
-       Scope to only the properties that visually change on hover. */
+    /* Transition only the properties that change on hover. */
     transition:
       color 150ms ease,
       text-decoration-color 150ms ease;

@@ -224,7 +224,7 @@ test("Mermaid diagrams render inline SVG without JavaScript", async ({
   // The SVG is inlined into the static HTML, so the diagram is present and
   // its label text is readable/selectable even with JavaScript disabled.
   // Note: e2e builds run with MERMAID_RENDERER_FIXTURE=true, whose fixture SVGs
-  // render labels as <text> (production Worker SVGs use <foreignObject>).
+  // render labels as <text> (production SVGs use <foreignObject>).
   const diagramSvg = page
     .locator(".mermaid-diagram-container .mermaid-diagram-image > svg")
     .first();

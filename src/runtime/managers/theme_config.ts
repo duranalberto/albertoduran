@@ -1,7 +1,7 @@
 /**
  * Theme settings shared by the pre-paint inline script in BaseLayout and the
- * runtime theme manager. Plain values only, so they can be passed through
- * `define:vars`.
+ * runtime theme manager. The exported constants are plain values, so they pass
+ * through `define:vars`.
  */
 
 export type Theme = "light" | "dark";

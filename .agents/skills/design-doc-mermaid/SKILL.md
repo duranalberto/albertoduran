@@ -33,17 +33,11 @@ Keep this skill project-agnostic. Updates may refine diagram quality, templates,
 | Architecture | `references/guides/diagrams/architecture-diagrams.md` | System architecture, component design, high-level structure | "Show system components", "Document microservices", "Architecture overview" |
 | Sequence | `references/guides/diagrams/sequence-diagrams.md` | API interactions, service communication, request/response flows | "Show API call sequence", "Document auth flow", "Service interactions" |
 
-### Code-to-Diagram Guide & Examples
+### Code-to-Diagram Guide
 
 | Resource | Path | Provides |
 | :--- | :--- | :--- |
 | **Master Guide** | `references/guides/code-to-diagram/README.md` | Complete workflow for analyzing any codebase and extracting diagrams |
-| **Spring Boot** | `examples/spring-boot/README.md` | Controller→Service→Repository architecture, deployment, sequence, activity |
-| **FastAPI** | `examples/fastapi/README.md` | Python async patterns, Pydantic models, DI, cloud deployment |
-| **React** | `examples/react/README.md` | Component hierarchy, state management, data flow, build pipeline |
-| **Python ETL** | `examples/python-etl/README.md` | Data pipeline, transformation steps, error handling, scheduling |
-| **Node/Express** | `examples/node-webapp/README.md` | Middleware chain, route handlers, async patterns, deployment |
-| **Java Web App** | `examples/java-webapp/README.md` | Traditional MVC, servlet containers, WAR deployment |
 
 ### Design Document Templates (`assets/`)
 
@@ -71,7 +65,6 @@ Keep this skill project-agnostic. Updates may refine diagram quality, templates,
 | "deployment", "infrastructure", "cloud", "k8s" | `references/guides/diagrams/deployment-diagrams.md` |
 | "architecture", "system design", "components" | `references/guides/diagrams/architecture-diagrams.md` + design template |
 | "API", "sequence", "interactions", "flow" | `references/guides/diagrams/sequence-diagrams.md` (or `references/mermaid-diagram-guide.md`) |
-| "Spring Boot" / "FastAPI" / "React" / "ETL" / "Node" / "Java" code | Matching `examples/<framework>/README.md` + relevant diagram guide(s) |
 | "symbols", "unicode", "emoji" | `references/guides/unicode-symbols/guide.md` |
 | "syntax error", "diagram won't render", "troubleshoot" | `references/guides/troubleshooting.md` |
 | "extract diagrams" / "convert to image" | `scripts/extract_mermaid.py` / `scripts/mermaid_to_image.py` (CLI flags in `references/skill-reference.md`) |
@@ -107,7 +100,7 @@ Use semantic Unicode symbols for clarity (full guide: `references/guides/unicode
 2. **Unicode Enhancement:** Always use semantic symbols for clarity.
 3. **High Contrast:** Never skip the `color:` property in `classDef` styles.
 4. **Validate Early:** Use scripts to catch syntax errors before adding to Markdown.
-5. **Template Reuse:** Leverage existing templates and framework examples.
+5. **Template Reuse:** Leverage existing templates.
 6. **Load On-Demand:** Read only guides needed for the specific request.
 7. **Token Efficiency:** Use hierarchical loading instead of reading everything upfront.
 

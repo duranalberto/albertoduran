@@ -20,8 +20,8 @@ function containsToken(corpus: string, token: string): boolean {
 }
 
 /**
- * The Atlas section is parked, not dead: it will be reactivated later, so the
- * refactor phases must leave it intact. These checks fail if it is removed.
+ * The Atlas section is parked, not dead: it will be reactivated later, so it
+ * must stay intact. These checks fail if it is removed.
  */
 describe("Atlas preservation", () => {
   const atlasFiles = [

@@ -105,9 +105,8 @@ class VideoPlayerShell extends HTMLElement {
       return;
     }
 
-    // Browsers without MSE support (e.g. Safari) play HLS natively and don't
-    // expose per-rendition switching, so a manual quality control here would
-    // stay disabled forever. Hide it instead of showing a dead control.
+    // Without hls.js (not loaded or unsupported), fall back to native HLS. It
+    // offers no rendition switching, so hide the quality control.
     qualityControl.hidden = true;
 
     if (video.canPlayType("application/vnd.apple.mpegurl")) {

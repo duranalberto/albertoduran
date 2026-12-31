@@ -1,4 +1,4 @@
-# Tier 1 native runtime pin (standards/dev-environments.md).
+# Tier 1 native runtime pin.
 # Install pinned tools for this directory with: mise install
 # Matches .nvmrc (Node 22); Linux Playwright E2E runs in GitHub Actions CI.
 

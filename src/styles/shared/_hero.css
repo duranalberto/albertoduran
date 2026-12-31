@@ -1,8 +1,4 @@
-/* =========================================================
-   SHARED HERO LAYOUT
-   Consistent spacing and typography scale shared across
-   IndexHero, ProfileHero, and JournalHero.
-   ========================================================= */
+/* Spacing and type scale shared by every PageHero. */
 
 .hero-section {
   min-block-size: 24rem;

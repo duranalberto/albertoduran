@@ -1,8 +1,5 @@
-/* =========================================================
-   EXPERIENCE TIMELINE
-   Profile page: widen the daisyUI vertical timeline's end column so
-   the achievement lists get more room than the dates from md up.
-   ========================================================= */
+/* From md up, the achievement lists get more room than the dates in daisyUI's
+   vertical timeline. */
 
 @media (width >= theme(--breakpoint-md)) {
   .experience-timeline.timeline-vertical.timeline-snap-icon > li {

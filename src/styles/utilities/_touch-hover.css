@@ -1,9 +1,5 @@
-/* =========================================================
-   TOUCH / HOVER HARDENING
-   Prevents sticky hover states on touch devices. On iOS/Android,
-   :hover persists after tap unless explicitly reset. These rules
-   revert hover-applied visual effects when no fine pointer is present.
-   ========================================================= */
+/* Touch devices keep :hover after a tap, so revert hover effects when there is
+   no hover pointer. */
 
 @media (hover: none) {
   a:hover:not(:active):not([data-state]),

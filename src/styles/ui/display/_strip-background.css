@@ -1,9 +1,5 @@
-/* =========================================================
-   STRIP BACKGROUND
-   Wall of tech-stack logos (ui/display/StripBackground.astro).
-   Two full-height lanes are masked to alternate rows and
-   scroll in opposite directions.
-   ========================================================= */
+/* Logo wall (StripBackground): two full-height lanes, masked to alternate rows,
+   scroll in opposite directions. */
 
 .ribbon-viewport {
   contain: strict;

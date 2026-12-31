@@ -34,14 +34,14 @@ This master guide explains how to analyze source code and configuration files to
 
 ### Supported Frameworks
 
-| Framework | Language | Architecture Style | Example Guide |
-|-----------|----------|-------------------|---------------|
-| **Spring Boot** | Java | Annotation-driven, layered | [Spring Boot Guide](../../examples/spring-boot/README.md) |
-| **FastAPI** | Python | Async, dependency injection | [FastAPI Guide](../../examples/fastapi/README.md) |
-| **React** | JavaScript/TypeScript | Component-based, state management | [React Guide](../../examples/react/README.md) |
-| **Express.js** | JavaScript/TypeScript | Middleware chain, routes | [Node.js Guide](../../examples/node-webapp/README.md) |
-| **Java Servlet** | Java | MVC Model 2, filters | [Java Servlet Guide](../../examples/java-webapp/README.md) |
-| **Python ETL** | Python | Data pipelines, transformations | [Python ETL Guide](../../examples/python-etl/README.md) |
+| Framework | Language | Architecture Style |
+|-----------|----------|-------------------|
+| **Spring Boot** | Java | Annotation-driven, layered |
+| **FastAPI** | Python | Async, dependency injection |
+| **React** | JavaScript/TypeScript | Component-based, state management |
+| **Express.js** | JavaScript/TypeScript | Middleware chain, routes |
+| **Java Servlet** | Java | MVC Model 2, filters |
+| **Python ETL** | Python | Data pipelines, transformations |
 
 ---
 
@@ -81,7 +81,7 @@ grep -r "express()\|app.use" .
 | **Configuration files** | Infrastructure layout | Deployment | [Deployment Guide](../diagrams/deployment-diagrams.md) |
 | **Method calls** | Request/response flow | Sequence | [Sequence Guide](../diagrams/sequence-diagrams.md) |
 | **Business logic** | Process flow | Activity | [Activity Guide](../diagrams/activity-diagrams.md) |
-| **Database entities** | Data relationships | ER Diagram | See examples |
+| **Database entities** | Data relationships | ER Diagram | |
 
 ### Step 3: Extract Key Information
 
@@ -217,8 +217,6 @@ sequenceDiagram
     Controller-->>-Client: 200 OK + JSON
 ```
 
-**Full Guide:** [Spring Boot Examples](../../examples/spring-boot/README.md)
-
 ---
 
 ### FastAPI → Diagrams
@@ -283,8 +281,6 @@ sequenceDiagram
     DB-->>-Endpoint: Contact (with ID)
     Endpoint-->>-Client: 201 Created + JSON
 ```
-
-**Full Guide:** [FastAPI Examples](../../examples/fastapi/README.md)
 
 ---
 
@@ -353,8 +349,6 @@ sequenceDiagram
     Component->>User: Render ContactTable
 ```
 
-**Full Guide:** [React Examples](../../examples/react/README.md)
-
 ---
 
 ### Express.js → Diagrams
@@ -412,8 +406,6 @@ flowchart TD
     Success --> End
 ```
 
-**Full Guide:** [Node.js/Express Examples](../../examples/node-webapp/README.md)
-
 ---
 
 ### Java Servlet → Diagrams
@@ -468,8 +460,6 @@ graph TB
     FilterChain --> AuthFilter
     AuthFilter --> ContactServlet
 ```
-
-**Full Guide:** [Java Servlet Examples](../../examples/java-webapp/README.md)
 
 ---
 
@@ -540,8 +530,6 @@ flowchart LR
     Success --> End2([Pipeline Success])
 ```
 
-**Full Guide:** [Python ETL Examples](../../examples/python-etl/README.md)
-
 ---
 
 ## Diagram Type Mapping
@@ -554,7 +542,7 @@ flowchart LR
 | Configuration files (YAML, XML, JSON) | Deployment diagram | [Deployment](../diagrams/deployment-diagrams.md) |
 | Method calls between classes | Sequence diagram | [Sequence](../diagrams/sequence-diagrams.md) |
 | Conditional logic, loops | Activity diagram | [Activity](../diagrams/activity-diagrams.md) |
-| Database entity annotations | ER diagram | See framework examples |
+| Database entity annotations | ER diagram | |
 | Message queue publishers/consumers | Event-driven architecture | [Architecture](../diagrams/architecture-diagrams.md) |
 
 ### Decision Tree
@@ -667,10 +655,10 @@ Don't try to diagram everything at once:
 3. **Then:** Component diagram for key containers
 4. **Finally:** Sequence diagrams for critical flows
 
-### 2. **Use Framework Examples as Templates**
+### 2. **Reuse Diagram Patterns**
 
 Don't reinvent patterns. If you're analyzing a Spring Boot app:
-1. Load [Spring Boot Guide](../../examples/spring-boot/README.md)
+1. Load the diagram guide for the relevant type
 2. Find similar code patterns
 3. Adapt the Mermaid template to your specific code
 
@@ -857,12 +845,6 @@ flowchart TD
 - [Deployment Diagrams Guide](../diagrams/deployment-diagrams.md)
 - [Sequence Diagrams Guide](../diagrams/sequence-diagrams.md)
 - [Unicode Symbols Reference](../unicode-symbols/guide.md)
-- [Spring Boot Examples](../../examples/spring-boot/README.md)
-- [FastAPI Examples](../../examples/fastapi/README.md)
-- [React Examples](../../examples/react/README.md)
-- [Node.js Examples](../../examples/node-webapp/README.md)
-- [Java Servlet Examples](../../examples/java-webapp/README.md)
-- [Python ETL Examples](../../examples/python-etl/README.md)
 
 ---
 

@@ -1,9 +1,4 @@
-/* =========================================================
-   PROJECT MEDIA
-   Screenshot switcher shared by the featured project cards
-   (index, profile) and the projects catalog, plus the
-   code-drawn visuals for projects without a UI.
-   ========================================================= */
+/* Screenshot switcher (ProjectMedia) and the code-drawn project visuals. */
 
 @layer components {
   .project-media-browser {

@@ -1,7 +1,4 @@
-/* =========================================================
-   JS / NO-JS STATES
-   Elements with .js-only are hidden until JS adds class to <html>.
-   ========================================================= */
+/* .js-only elements are hidden until JS removes the no-js class from <html>. */
 
 .js-only {
   display: none !important;

@@ -2,8 +2,7 @@
  * Keeps Node's event loop alive from `astro:build:start` to `astro:build:done`.
  *
  * Node exits with code 0 as soon as nothing holds the event loop open, even
- * while a promise is still pending. On Cloudflare's build machines the Mermaid
- * prepass has left a promise in that state, so the build "succeeded" with no
+ * while a promise is still pending, so a stalled build can "succeed" with no
  * `dist/`. This timer keeps the process alive so a stall fails visibly.
  *
  * While the build runs, fetch and the diagram cache are tracked (see

@@ -1,8 +1,6 @@
 /**
- * project-media.ts
- *
  * Small slide switcher for project screenshots. The first slide is rendered
- * visible at build time, so without JavaScript the component is a still image.
+ * visible at build time; without JavaScript the slides form a swipeable strip.
  * Dots, arrows, horizontal swipes, and arrow keys change slides; cards with
  * `data-autocycle` also flip through slides while their card is hovered.
  */

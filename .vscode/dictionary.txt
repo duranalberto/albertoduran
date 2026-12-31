@@ -4,7 +4,6 @@ ceneval
 centro
 cooldowns
 daisyui
-datails
 divec
 duranalberto
 egel

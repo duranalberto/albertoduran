@@ -1,18 +1,7 @@
 # UI Implementation & Component Guide
 
-## Enforcement Directive
-
-This document is the authoritative source of truth for UI implementation in this project.
-
-1. **Strict Adherence:** Strictly follow all rules, constraints, and architectural principles defined here.
-2. **Aesthetic Priority:** Maintain a **clean and minimalistic** style in all UI generations.
-3. **Token Priority:** Prioritize design token usage, DaisyUI conventions, and structural integrity.
-4. **No Silent Overrides:** Break rules _only_ if explicitly and intentionally instructed. If instructed to override:
-   - State the overridden rule.
-   - Explain the architectural impact.
-   - Confirm intent, then proceed.
-
----
+Follow these rules unless a request explicitly overrides one. When it does, name
+the rule and its impact, and confirm before proceeding.
 
 The look itself (character, colour roles, type scale, shapes, do's and don'ts) is recorded in [`DESIGN.md`](../../DESIGN.md). This guide covers how to build it.
 
@@ -113,7 +102,8 @@ Custom CSS helpers must complement the framework, not compete with it.
 - Scope them to theme token alignment.
 - Avoid shorthand properties that override multiple CSS behaviors at once.
 - Always pair custom helpers with Tailwind directional utilities, never override them.
-- CSS custom classes must live in the appropriate imported partial under `src/styles/`; do not add rules directly to `src/styles/global.css`.
+- App CSS classes live in the appropriate imported partial under `src/styles/`; do not add rules directly to `src/styles/global.css`.
+- Styles for package components (callouts, lists, mockups, chat, steps, charts, diagrams, code blocks, panels) live in `bloomwright-ui`. `global.css` imports `bloomwright-ui/styles.css` before the app partials, so app rules win ties, and registers the package with `@source` so Tailwind keeps its classes.
 
 ### Component-Level Overrides
 
@@ -125,31 +115,15 @@ If a component requires structural layout changes:
 
 ---
 
-## What Must Be Avoided
+## Before Merging
 
-- **Clutter:** Crowding elements without sufficient whitespace padding.
-- **Hardcoded Values:** Hex colors or non-theme structural values; prefer theme variables.
-- **Inaccessibility:** Missing `aria-labels` or poor contrast ratios (e.g., using `text-base-content` on `bg-primary`).
-- **Poor Responsive Design:** Missing breakpoint rules or failing to cap widths with `--breakpoint-2xl` and `mx-auto`.
+- [ ] Colors are token-based and correctly paired (`primary` with `primary-content`); red text is `text-brand-text`, faded text `text-muted` or `text-subtle`.
+- [ ] Both themes pass the visual check.
+- [ ] Layouts work from phone width up, using Tailwind and DaisyUI breakpoints.
+- [ ] Interactive elements are keyboard accessible (`:focus-visible`) and named.
+- [ ] Structural overrides are component-scoped.
 
----
-
-## PR Checklist
-
-- [ ] Is the design clean, minimalistic, and utilizing adequate whitespace?
-- [ ] Are HTML tags styled directly using the correct class ordering convention?
-- [ ] Are colors correctly paired for contrast (e.g., `primary` + `primary-content`)?
-- [ ] Is red text `text-brand-text`, and faded text `text-muted` or `text-subtle`?
-- [ ] Does the visual check pass seamlessly in both Light and Dark themes?
-- [ ] Are structural overrides strictly component-scoped and not leaking globally?
-- [ ] Is the design fully responsive and using Tailwind and DaisyUI breakpoints?
-- [ ] Are interactive elements keyboard accessible (`:focus-visible`)?
-
----
-
-## Enforcement Philosophy
-
-The design system must be theme-driven, consistent, and predictable. If a new design requirement conflicts with these rules, **update the theme tokens**—not the individual components.
+If a new requirement conflicts with these rules, update the theme tokens, not the individual components.
 
 ---
 

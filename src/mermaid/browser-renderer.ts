@@ -293,10 +293,7 @@ export function createBrowserRenderPipeline({
 
     return {
       results,
-      // The service picks bloomwright-ui's SVG transform. CloudflareWorker is
-      // the one for SVGs whose CSS is scoped to a per-render id and that keep
-      // classDef colours, which is what Mermaid itself emits here; the
-      // MermaidInk transform expects the fixed `mermaid-svg` id.
+      // `CloudflareWorker` names the transform for Mermaid's own id-scoped SVGs.
       service:
         drawn.length > 0
           ? RenderService.CloudflareWorker

@@ -41,9 +41,6 @@ coverage/
 playwright-report/
 test-results/
 
-# Other files
-.cache/mermaid
-
 # Local agent/developer context (keep tracked README.md, ignore local scratch)
 .agents/context/*
 !.agents/context/README.md

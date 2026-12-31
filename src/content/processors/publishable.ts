@@ -9,11 +9,8 @@
  * only PUBLISHED entries (drafts + draft-index-scoped entries are skipped) using
  * the same `thejournal-manifest` publish model as the site's content pipeline.
  *
- * This logic previously lived inside src/integrations/{mermaid,echarts}/
- * integration.ts (identical in both). It is relocated here so it survives the
- * deletion of those local integrations during the migration, and so a single
- * function feeds BOTH integrations. `SourceDocument` ({ filePath, content }) is
- * bloomwright-ui's content-selection contract.
+ * `SourceDocument` ({ filePath, content }) is bloomwright-ui's
+ * content-selection contract.
  */
 import { parseFrontmatter } from "@astrojs/internal-helpers/frontmatter";
 import type { SourceDocument } from "bloomwright-ui/mermaid";

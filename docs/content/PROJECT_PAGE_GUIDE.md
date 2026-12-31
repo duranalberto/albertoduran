@@ -52,19 +52,26 @@ const project = defineProjectPage("/projects/example/", {
 
 `ravnary.astro` is the reference page.
 
+### List the project
+
+The `projectCatalog` entry in `src/data/projects.ts` has the page route as its
+`href`, and makes the page reachable from the projects index and project cards.
+To show it on the home and profile pages as well, add the route to
+`featuredRoutes` in the same file.
+
 ## Configuration contract
 
-| Field             | Required | Purpose                                                                                     |
-| :---------------- | :------- | :------------------------------------------------------------------------------------------ |
-| `title`           | No       | Overrides the catalog title. Used for the heading, document title, and site label.          |
-| `description`     | Yes      | SEO and social description.                         |
+| Field             | Required | Purpose                                                                                       |
+| :---------------- | :------- | :-------------------------------------------------------------------------------------------- |
+| `title`           | No       | Overrides the catalog title. Used for the heading, document title, and site label.            |
+| `description`     | Yes      | SEO and social description.                                                                   |
 | `metaDescription` | Derived  | `defineProjectPage` uses `description` if it fits a search snippet, else the catalog tagline. |
-| `facts`           | No       | Up to four compact `{ label, value }` facts.                                                |
-| `stack`           | No       | `{ label, icon?, monogram? }` entries for the "Built with" grid.                            |
-| `landing`         | Yes      | The plain-language story. See Landing pages.                                                |
-| `links.githubUrl` | No       | Full external URL for the source repository.                                                |
-| `links.liveUrl`   | No       | Full external URL for the running project.                                                  |
-| `links.journalId` | No       | Existing standalone publication ID or vault-root ID from the Journal manifest.              |
+| `facts`           | No       | Up to four compact `{ label, value }` facts.                                                  |
+| `stack`           | No       | `{ label, icon?, monogram? }` entries for the "Built with" grid.                              |
+| `landing`         | Yes      | The plain-language story. See Landing pages.                                                  |
+| `links.githubUrl` | No       | Full external URL for the source repository.                                                  |
+| `links.liveUrl`   | No       | Full external URL for the running project.                                                    |
+| `links.journalId` | No       | Existing standalone publication ID or vault-root ID from the Journal manifest.                |
 
 The cover `image` and `imageAlt` come from the catalog entry, so the card and the
 page cannot drift apart.
@@ -81,18 +88,18 @@ body.
 
 `landing` is typed as `ProjectLanding` in `src/types/project.ts`.
 
-| Field      | Limit                              | Content                                  |
-| :--------- | :--------------------------------- | :--------------------------------------- |
-| `promise`  | One sentence, 120 characters       | What the reader gets.                    |
-| `hero`     | One figure                         | The main product image.                  |
-| `phone`    | Optional                           | A phone screenshot over the hero image.  |
-| `problem`  | `{ title, body, note? }`           | Who has the problem and what it costs.   |
-| `features` | Exactly three                      | `{ title, body, figure }` each.          |
-| `steps`    | Three to five                      | `{ title, body }`, with no diagram.      |
-| `proof`    | One to three                       | `{ label, value }` figures, in the hero. |
-| `tour`     | Optional                           | More screens, `{ title, body, figure }`. |
-| `engineering` | Optional                        | `{ body, decisions }` for How it is built. |
-| `accent`   | Optional `{ light, dark }` colours | Colour of the large numerals.            |
+| Field         | Limit                              | Content                                    |
+| :------------ | :--------------------------------- | :----------------------------------------- |
+| `promise`     | One sentence, 120 characters       | What the reader gets.                      |
+| `hero`        | One figure                         | The main product image.                    |
+| `phone`       | Optional                           | A phone screenshot over the hero image.    |
+| `problem`     | `{ title, body, note? }`           | Who has the problem and what it costs.     |
+| `features`    | Exactly three                      | `{ title, body, figure }` each.            |
+| `steps`       | Three to five                      | `{ title, body }`, with no diagram.        |
+| `proof`       | One to three                       | `{ label, value }` figures, in the hero.   |
+| `tour`        | Optional                           | More screens, `{ title, body, figure }`.   |
+| `engineering` | Optional                           | `{ body, decisions }` for How it is built. |
+| `accent`      | Optional `{ light, dark }` colours | Colour of the large numerals.              |
 
 A figure is `{ kind: "image", image, alt }` or `{ kind: "visual", visual }` for a
 code-drawn visual. The frame is 16:10 and keeps the top of a tall screenshot;
@@ -146,8 +153,8 @@ id, or to anything inside it, opens the block. Do not use `built-with` again.
 
 When `links.journalId` is present, the page shows an internal link labelled
 `Technical details`, with an accessible name that says it explains how the
-project works in The Journal. It is outlined beside a live site link. On a
-landing page without one, it is the filled button. It must not open a new tab.
+project works in The Journal. It is outlined beside a live site link. Without
+one, it is the filled button. It must not open a new tab.
 
 ## Linking to the Journal
 
@@ -196,74 +203,34 @@ publication itself, never a project page.
 
 ## Body composition
 
-The body is intentionally a normal Astro slot. On a landing page it holds only
-the Under the hood blocks. Choose sections that explain the
-project instead of forcing every project into the same content schema. Treat the
-page as a sales narrative backed by technical evidence, not as shortened
-documentation. It should be extensive in breadth: cover the important product
-surfaces, capabilities, differentiators, and outcomes, but keep each explanation
-short enough to preserve momentum.
+The body is a normal Astro slot that holds the Under the hood blocks. Choose
+sections that explain the project instead of forcing one schema on every project.
 
-Review the related Journal publications before writing. Extract the topics that
-best communicate why the project matters, translate each one into a
-reader-facing benefit, and link the summary to the publication that supports
-it. The landing page creates the broad mental model; the Journal owns the full
-implementation detail.
+Review the related Journal publications first. Turn the topics that show why the
+project matters into reader-facing benefits, and link each to the publication that
+supports it. The landing page gives the broad picture; the Journal owns the
+implementation detail. Do not repeat a claim across sections.
 
-Use this sequence when the project supports it:
+## Evidence and visualization
 
-1. **Problem and promise:** explain why the project exists and what the reader
-   or user receives. Pair the editorial overview with one focused `Callout`.
-2. **Product surfaces and capabilities:** show the important ways people use
-   the project. Use concise cards or lists so the page communicates range
-   without becoming a feature manual.
-3. **System model:** use one Mermaid diagram when relationships, boundaries, or
-   sequence are easier to understand visually than as prose.
-4. **Consequential decisions:** select the architecture and implementation
-   choices that produce a visible benefit. Explain the effect, then link to the
-   supporting technical publication.
-5. **Experience and delivery:** cover the qualities readers or users feel—such
-   as accessibility, resilience, performance, or continuity—and the pipeline
-   that makes those qualities dependable. Use `Steps` only for a meaningful
-   sequence.
-6. **Outcome:** say what came of it in the open copy. The layout adds the vault
-   and the closing band.
-
-Avoid repeating the same claim in several sections. “More extensive” means a
-wider and more useful project picture, not longer paragraphs or exhaustive
-implementation notes.
-
-## Evidence and visualization mindset
-
-Display components provide visual rhythm, but each one must have a job:
-`Callout` captures a consequence readers could miss, `Steps` explains ordered
-delivery, and Mermaid explains relationships. Do not add a component only to
-make the page longer.
-
-Use ECharts only when the project has genuine quantitative evidence that exists
-independently of its documentation, such as measured performance, adoption,
-reliability, or business results. State exactly what the chart measures and
-never invent numbers. If no meaningful project data exists, omit the chart.
-
-The size of a Journal vault is never project evidence. Do not count or chart
-publications, sections, tags, reading time, documentation coverage, or similar
-content inventory as an outcome. The vault demonstrates depth through its
-linked material; it does not need a scorecard.
-
-Keep a diagram under about 1,250px wide, so its labels show at full size (14px)
-on a desktop. Split a long chain into two or three numbered `subgraph` stages,
-each with `direction LR`, and connect the stages rather than the steps inside
-them: a link to an inner step makes Mermaid ignore the stage's direction. On a
-phone the diagram keeps 85% of its size and scrolls sideways in its frame.
-
-Keep Mermaid source in the Astro page with `defineMermaidDiagram(String.raw...)`
-and render it with `MermaidDiagram`. The build integration discovers those static
-definitions, prepares the same themed SVG assets used by Journal Mermaid fences,
-and keeps the established open and expand controls. When a justified ECharts
-figure is present, default to static SVG and opt into hydration only when
-interaction materially helps.
-
-Use one `h1` only; the layout owns it. Keep the final vault section under layout control.
+- Each display component has a job: `Callout` for a consequence readers could
+  miss, `Steps` for ordered delivery, Mermaid for relationships. Do not add one to
+  make the page longer.
+- Use ECharts only for quantitative evidence that exists independently of the
+  documentation, such as measured performance, adoption or reliability. Say what
+  the chart measures and never invent numbers.
+- The size of a Journal vault is not evidence. Do not count or chart
+  publications, tags, reading time or coverage.
+- Keep a diagram under about 1,250px wide, so its labels show at full size on a
+  desktop. Split a long chain into two or three numbered `subgraph` stages, each
+  with `direction LR`, and connect the stages rather than the steps inside them: a
+  link to an inner step makes Mermaid ignore the stage's direction. On a phone the
+  diagram keeps 85% of its size and scrolls sideways in its frame.
+- Keep Mermaid source in the page with `defineMermaidDiagram(String.raw...)` and
+  render it with `MermaidDiagram` (see
+  [Mermaid Rendering](../components/MERMAID_RENDERING.md)). Charts default to
+  static SVG; hydrate only when interaction helps.
+- Use one `h1`; the layout owns it, as it owns the final vault section.
 
 ## Visual and accessibility rules
 
@@ -274,7 +241,7 @@ Use one `h1` only; the layout owns it. Keep the final vault section under layout
 - Use DaisyUI semantic colors and theme-aware Tailwind classes. Never hardcode
   hex colors or Tailwind gray scales. The landing `accent` is the one per-page
   colour and needs AA contrast in both themes.
-- Follow the visual rules in `docs/components/UI_STYLE_GUIDE.md`.
+- Follow the visual rules in [the UI style guide](../components/UI_STYLE_GUIDE.md).
 - Pair semantic surfaces and content tokens, especially `bg-primary` with
   `text-primary-content`.
 - Keep generous spacing, readable line lengths, and responsive single-column
@@ -299,18 +266,6 @@ choose where to go deeper without forcing that detail into the main narrative.
 To point from a section to the publication that explains it, use
 `@components/projects/JournalLinkCard.astro`. It names the publication and its
 reading time under the point being made.
-
-## List the project
-
-A landing page becomes reachable from the projects index and project cards once
-it has an entry in `projectCatalog` (`src/data/projects.ts`) whose `href` is the
-page route. To show it on the home and profile pages as well, add that route to
-`featuredRoutes` in the same file.
-
-Journal cards never link to a landing page: they always open the publication at
-`/thejournal/<id>/`. The landing page points at its vault through
-`links.journalId`, which `ProjectLayout` resolves at build time, so a missing
-or renamed vault fails the build.
 
 ## Verification
 

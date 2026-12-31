@@ -1,9 +1,3 @@
-/* =========================================================
-   MISC UTILITIES
-   Small single-purpose helpers that don't belong to a
-   specific component or layout concern.
-   ========================================================= */
-
 @media (hover: none) {
   .touch-manipulation {
     -webkit-tap-highlight-color: transparent;

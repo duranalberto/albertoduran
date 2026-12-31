@@ -136,7 +136,6 @@ const desktopWebp = await getImage({
 
     <atlas-schedule class="flex flex-col gap-8 xl:gap-10 w-full xl:w-[65%] min-w-0">
       <div id="match-content" class="flex flex-col gap-8 xl:gap-10 w-full min-w-0">
-        <!-- Stats Cards: Standing, Record, Points -->
         <GlassPanel as="section" class="flex flex-col w-full overflow-hidden">
           <div class="flex flex-col gap-0 w-full">
             <div
@@ -175,7 +174,6 @@ const desktopWebp = await getImage({
           </div>
         </GlassPanel>
 
-        <!-- Match Details: Teams, Date, Stadium -->
         <GlassPanel
           as="section"
           class="flex flex-col xl:flex-row w-full overflow-hidden"
@@ -255,8 +253,6 @@ const desktopWebp = await getImage({
 
 <script>
   /**
-   * atlas-schedule-client.ts
-   *
    * Enhances the match date display for users NOT in Mexico City timezone.
    * The date is pre-rendered at build time in Mexico City time as a fallback.
    * This script only runs if JavaScript is available and converts the display

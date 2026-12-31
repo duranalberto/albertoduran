@@ -1,8 +1,5 @@
-/* =========================================================
-   NO JAVASCRIPT
-   The pre-paint script sets data-theme. Without it, daisyUI follows the
-   system preference, and rules keyed on [data-theme] need these fallbacks.
-   ========================================================= */
+/* No JavaScript: the pre-paint script sets data-theme, so without it daisyUI
+   follows the system preference and [data-theme] rules need these fallbacks. */
 
 /* Copying a heading link needs the clipboard API. */
 .no-js .anchor-trigger {

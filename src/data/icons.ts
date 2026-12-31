@@ -29,7 +29,7 @@ function readIconSvg(name: string): string {
   }
 }
 
-/** A logo drawn from `src/assets/icons/<name>.svg` on a 128 x 128 grid. */
+/** A logo from `src/assets/icons/<name>.svg`, shown in a 128 x 128 viewBox. */
 function fileIcon(name: string, text: string): Icon {
   return { text, viewBox: "0 0 128 128", content: readIconSvg(name) };
 }

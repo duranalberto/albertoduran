@@ -1,40 +1,8 @@
-/* =========================================================
-   JOURNAL LAYOUT
-   Shell, sidebar, and stacking context for thejournal pages.
-   ========================================================= */
-
-/* ──────────────────────────────────────────────────────────
-   PROJECT-WIDE Z-INDEX ARCHITECTURE
-   ──────────────────────────────────────────────────────────
-   This project has a deliberate three-tier stacking model:
-
-   TIER 1 — Normal document stacking contexts
-     10   .journal-sidebar   (sticky, this file)
-     30   .dock-wrapper      (fixed, _dock.css)
-     50   <header>           (sticky + backdrop-filter, Header.astro)
-
-   TIER 2 — <main> stacking context trap
-     BaseLayout's <main transition:name="page-main"> has the CSS property
-     `view-transition-name: page-main` (compiled by Astro). The View
-     Transitions spec requires this to create a stacking context. Since
-     <main> has no explicit z-index its context sits at auto (~0). The
-     header at z-index:50 always paints on top of everything inside <main>.
-     No z-index value assigned to a child of <main> can escape this.
-
-     RULE: never place an overlay/modal as a descendant of <main> expecting
-     a z-index value to beat the header. Use the native Popover API or
-     <dialog>.showModal() instead.
-
-   TIER 3 — Top layer (rendered above all CSS stacking contexts)
-     • DaisyUI .modal-toggle  — vault + OTP modals ([...slug].astro)
-       ↳ Safe because they render via <Fragment slot="overlays">, which is
-         a direct child of <body>, outside <main>'s stacking context.
-     • Native popover         — diagram expanded view (MermaidDiagramWrapper.astro)
-       ↳ Safe because popover="auto" promotes the element to the browser
-         top layer regardless of its position in the DOM tree. No slot
-         teleportation required.
-
-   ────────────────────────────────────────────────────────── */
+/* Stacking order. The --z-* tokens are in themes/_tailwind-theme.css; the rail
+   and dock sit under the sticky header. <main> has a view-transition-name, which
+   makes it a stacking context, so no z-index inside it can rise above the
+   header. Put overlays in the "overlays" slot, outside <main>, or in the top
+   layer (popover or <dialog>.showModal()). */
 
 /* Registered as lengths so the browser can animate them. */
 @property --rail-left {

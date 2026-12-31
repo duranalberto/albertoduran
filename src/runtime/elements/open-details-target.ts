@@ -1,6 +1,4 @@
 /**
- * open-details-target.ts
- *
  * A link to a collapsed section, or to anything inside one, opens it first.
  */
 import { firstRun } from "@runtime/once";

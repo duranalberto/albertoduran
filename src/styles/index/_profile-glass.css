@@ -1,8 +1,4 @@
-/* =========================================================
-   PROFILE GLASS
-   Home "My Professional Profile" (index/ProfileView.astro):
-   glass cards over the moving logo wall.
-   ========================================================= */
+/* Home profile band (ProfileView): glass cards over the moving logo wall. */
 
 /* The cards sit one surface step above the band in both themes. */
 .profile-band {

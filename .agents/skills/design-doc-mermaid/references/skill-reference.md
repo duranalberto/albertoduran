@@ -12,7 +12,7 @@ flowchart TD
     Analyze -->|"infrastructure, deployment, cloud"| Deploy[Load Deployment Diagram Guide<br/>references/guides/diagrams/deployment-diagrams.md]
     Analyze -->|"system architecture, components"| Arch[Load Architecture Guide<br/>references/guides/diagrams/architecture-diagrams.md]
     Analyze -->|"API flow, interactions"| Sequence[Load Sequence Diagram Guide<br/>references/guides/diagrams/sequence-diagrams.md]
-    Analyze -->|"code to diagram"| CodeToDiag[Load Code-to-Diagram Guide<br/>references/guides/code-to-diagram/ + examples/]
+    Analyze -->|"code to diagram"| CodeToDiag[Load Code-to-Diagram Guide<br/>references/guides/code-to-diagram/]
     Analyze -->|"design document, full docs"| DesignDoc[Load Design Document Template<br/>assets/*-design-template.md]
     Analyze -->|"unicode symbols, icons"| Unicode[Load Unicode Symbols Guide<br/>references/guides/unicode-symbols/guide.md]
     Analyze -->|"extract, validate, convert"| Scripts[Use Python Scripts<br/>scripts/extract_mermaid.py<br/>scripts/mermaid_to_image.py]
@@ -212,7 +212,6 @@ echo "graph TD; A-->B" | python3 scripts/mermaid_to_image.py - output.png
 ```text
 1. Analyze: Spring Boot, code provided → CODE-TO-DIAGRAM + SPRING BOOT
 2. Load guides:
-   - examples/spring-boot/README.md
    - references/guides/diagrams/architecture-diagrams.md (for structure)
    - references/guides/diagrams/sequence-diagrams.md (for method calls)
    - references/guides/diagrams/activity-diagrams.md (for business logic)
@@ -233,7 +232,6 @@ echo "graph TD; A-->B" | python3 scripts/mermaid_to_image.py - output.png
 1. Analyze: infrastructure, GCP, Cloud Run → DEPLOYMENT DIAGRAM
 2. Load guides:
    - references/guides/diagrams/deployment-diagrams.md
-   - examples/spring-boot/ or examples/fastapi/ (if code provided)
 3. Check for IaC files (Pulumi, Terraform, docker-compose)
 4. Generate deployment diagram with:
    - Cloud Run services with specs
@@ -264,7 +262,6 @@ graph TB
 ```text
 design-doc-mermaid/
 ├── SKILL.md                          # Main orchestrator
-├── README.md                         # User documentation
 ├── references/
 │   ├── skill-reference.md            # Detailed examples, CLI commands & workflows
 │   ├── mermaid-diagram-guide.md      # Legacy general Mermaid syntax guide
@@ -284,17 +281,10 @@ design-doc-mermaid/
 │   ├── feature-design-template.md
 │   ├── database-design-template.md
 │   └── system-design-template.md
-├── scripts/                          # Python utilities
-│   ├── extract_mermaid.py            # Extract & validate diagrams
-│   ├── mermaid_to_image.py           # Convert to PNG/SVG
-│   └── resilient_diagram.py          # Resilient generation & validation
-└── examples/                         # Language-specific patterns
-    ├── spring-boot/
-    ├── fastapi/
-    ├── react/
-    ├── python-etl/
-    ├── node-webapp/
-    └── java-webapp/
+└── scripts/                          # Python utilities
+    ├── extract_mermaid.py            # Extract & validate diagrams
+    ├── mermaid_to_image.py           # Convert to PNG/SVG
+    └── resilient_diagram.py          # Resilient generation & validation
 ```
 
 ## Learning Path
@@ -302,11 +292,10 @@ design-doc-mermaid/
 **New to Mermaid?**
 1. Read `references/guides/unicode-symbols/guide.md` for symbol meanings
 2. Read `references/guides/diagrams/activity-diagrams.md` for basic patterns
-3. Try examples in `examples/spring-boot/` or `examples/fastapi/`
-4. Use `scripts/extract_mermaid.py --validate` to check your work
+3. Use `scripts/extract_mermaid.py --validate` to check your work
 
 **Need to document code?**
-1. Identify your framework → Load relevant `examples/{framework}/`
+1. Identify the diagram type → Load its guide from `references/guides/diagrams/`
 2. Match code pattern to diagram type
 3. Use templates from guide
 4. Validate with scripts

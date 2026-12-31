@@ -57,7 +57,7 @@ describe("trackFetch", () => {
     expect(globalThis.fetch).toBe(original);
   });
 
-  it("rejects a body read that never finishes, so the caller can fall back", async () => {
+  it("rejects a body read that never finishes", async () => {
     vi.useFakeTimers();
     const response = {
       status: 200,

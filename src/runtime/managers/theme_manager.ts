@@ -1,9 +1,6 @@
 /**
- * theme_manager.ts
- *
- * Single source of truth for all theme management.
- * Imported once as a module script in BaseLayout — Astro deduplicates
- * module scripts so this never runs more than once per page.
+ * Applies, stores and toggles the theme after first paint. BaseLayout imports it
+ * as a module script, so it runs once per window.
  */
 
 import {

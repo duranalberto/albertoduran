@@ -5,9 +5,12 @@ code fences in `.md` and `.mdx` files. This is useful when an article should sta
 mostly Markdown, when a `.md` file cannot import Astro components, or when a
 generated document should not carry MDX imports.
 
-Use the Astro component guides when an author needs slots, imported image
-metadata, custom icons, or richer MDX composition. Use these fences when the
-content can be represented as Mermaid source or strict JSON.
+Use these fences when the content can be written as Mermaid source or strict
+JSON. For slots, imported images, custom icons or nested MDX, use the Astro form:
+[display components](./DISPLAY_COMPONENTS.md) or
+[`EChart.astro`](./ECHARTS_MDX_CHARTS.md). The fence plugins live in the
+`bloomwright-mdx` package (`node_modules/bloomwright-mdx/src/`), and the
+rendering code in `bloomwright-ui`.
 
 ## Supported fences
 
@@ -28,38 +31,21 @@ same in both file types.
 
 ## Build behavior
 
-Mermaid and ECharts are static-first. The build prepares diagram and chart
-assets before Markdown rendering and leaves readable output in the article when
-JavaScript is disabled. ECharts hydration is opt-in per chart.
+Mermaid and ECharts are static-first: the article stays readable with JavaScript
+disabled, and ECharts hydration is opt-in per chart. Mermaid diagrams are drawn
+before pages are rendered (see [Mermaid Rendering](./MERMAID_RENDERING.md)).
+Charts render while their Markdown is compiled.
 
-For journal entries under `src/thejournal/`, production builds prepare Mermaid
-and ECharts output only for publishable entries. Draft entries still render
-during local development, but draft-only Mermaid and ECharts fences do not need
-to produce production assets.
+For journal entries under `src/thejournal/`, builds prepare Mermaid and ECharts
+output only for publishable entries. Drafts get no route, in `astro dev` or in a
+build; `uv run publications preview <id>` in `albertoduran-journal` shows them.
 
-## LaTeX math
+## Dollar signs and math
 
-The Markdown processor supports LaTeX-style math only when an author asks for it
-with double-dollar display math:
-
-```md
-$$
-x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
-$$
-```
-
-Single-dollar inline math is disabled in `astro.config.mjs` with
-`math.singleDollarTextMath: false`. This is intentional because finance
-and valuation articles use currency values like `$144.60` and `$237.53`; with
-automatic single-dollar math enabled, prose between two prices can be parsed as
-`language-math math-inline` code.
-
-Authoring rules:
-
-- Use `$$ ... $$` for explicit display math.
-- Do not use `$ ... $` for inline math; it remains plain text.
-- Write normal currency values as `$144.60`; escaping the dollar sign is not
-  required while `math.singleDollarTextMath` stays disabled.
+A single `$` stays plain text (`math.singleDollarTextMath: false` in
+`astro.config.mjs`), so write currency values such as `$144.60` without escaping.
+The Markdown processor has its math feature enabled, but the site installs no
+math stylesheet.
 
 ## Mermaid fences
 
@@ -131,8 +117,8 @@ rendering behavior, and either a supported chart preset or a raw ECharts option.
 ````
 
 The fence uses the same rendering pipeline as
-`@components/ui/mdx/EChart.astro`: build-time SVG rendering is the default, and
-browser interactivity is optional.
+`bloomwright-ui/components/render/EChart.astro`: build-time SVG rendering is the
+default, and browser interactivity is optional.
 
 ### ECharts base definition
 
@@ -382,8 +368,9 @@ Each `ListItem` supports:
 `{ "kind": "image", "src": "/path.png", "alt": "Description" }`.
 
 `status` requires `label` and accepts the same color names as `chat-bubble`.
-`action` requires `label` and `href`; `external: true` adds
-`target="_blank"` and `rel="noopener noreferrer"`.
+`action` requires `label` and `href` and accepts `ariaLabel`; `external: true`
+adds `target="_blank"` and `rel="noopener noreferrer"`. `media`, `status` and
+`action` also accept `class`.
 
 ### `mockup-browser`
 
@@ -485,15 +472,3 @@ Use Astro/MDX component syntax when the document needs:
 - Custom icons, named slots with rich MDX, or nested components.
 - Raw ECharts options with functions used only at build time.
 - UI behavior beyond static publication markup.
-
-The component reference docs remain the source for Astro syntax:
-
-- `docs/components/ECHARTS_MDX_CHARTS.md`
-- `docs/components/CALLOUT.md`
-- `docs/components/CHAT.md`
-- `docs/components/LIST.md`
-- `docs/components/MOCKUP_BROWSER.md`
-- `docs/components/MOCKUP_PHONE.md`
-- `docs/components/MOCKUP_WINDOW.md`
-- `docs/components/STEPS.md`
-- `docs/components/MERMAID_RENDERING.md`

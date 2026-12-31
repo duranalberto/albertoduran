@@ -1,12 +1,11 @@
-/* Overlay titles ship at 10.4px and 50% opacity, below the 12px minimum. Remove
-   this once bloomwright-ui fixes them. */
+/* bloomwright-ui ships overlay titles at 10.4px, below the 12px minimum. */
 .ui-panel-title {
   font-size: 0.75rem;
   color: var(--text-subtle-color);
 }
 
-/* Diagram action bar: bloomwright-ui ships 10px labels at 40% opacity, which
-   fail AA. Remove this once the package fixes them. */
+/* bloomwright-ui ships diagram action labels at 10.4px, below the 12px
+   minimum. */
 .ui-panel-action {
   font-size: 0.75rem;
   color: var(--text-subtle-color);

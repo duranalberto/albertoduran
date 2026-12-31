@@ -1,6 +1,4 @@
 /**
- * on-this-page.ts
- *
  * Scroll-based "On This Page" active link tracker. <on-this-page> wraps the
  * tracked nav; connecting starts tracking and disconnecting (including an
  * Astro client-side page swap) tears it down.

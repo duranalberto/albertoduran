@@ -1,8 +1,4 @@
-/* =========================================================
-   JOURNAL DOCK
-   Mobile-only bottom bar for Vault Explorer and On This Page.
-   Uses DaisyUI join + btn (ghost) with standard base-200 theming.
-   ========================================================= */
+/* Bottom bar for Vault Explorer and On This Page, below the rails breakpoint. */
 
 .dock-wrapper {
   position: fixed;

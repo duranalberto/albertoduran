@@ -1,8 +1,3 @@
-/* =========================================================
-   JOURNAL NAV ITEMS
-   OnThisPage link states, then the vault tree.
-   ========================================================= */
-
 .nav-item[data-state="active"],
 .nav-item[data-state="touched"] {
   color: var(--color-base-content);

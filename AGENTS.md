@@ -6,7 +6,7 @@
 ## Mission & Core Boundaries
 
 - **Purpose:** Static-first personal portfolio, profile, and MDX journal for `albertoduran.com` (Astro 7, Tailwind CSS 4, DaisyUI 5, Cloudflare Workers Assets via `wrangler.json`).
-- **Core layout:** `src/pages/` (file-based routes, `trailingSlash: "always"`), `src/layouts/`, `src/components/`, `src/content/processors/` (journal manifest), `src/mermaid/` (app-owned Mermaid render backend), `src/runtime/` (progressive enhancement JS), `src/thejournal/` (MDX publications & vaults), `src/styles/`, `scripts/`.
+- **Core layout:** `src/pages/` (file-based routes, `trailingSlash: "always"`), `src/layouts/`, `src/components/`, `src/content/processors/` (journal manifest), `src/mermaid/` (app-owned Mermaid render backend), `src/integrations/` (build guards), `src/runtime/` (progressive enhancement JS), `src/thejournal/` (MDX publications & vaults), `src/styles/`, `scripts/`.
 - **Bloomwright boundary:** Dependency direction is strictly one-way (`albertoduran` → `bloomwright-mdx` → `bloomwright-ui`). Never introduce reverse or package → host-app imports. Both packages read no ambient env; `albertoduran` injects render pipelines, caches, and themes.
 
 ## Non-Negotiable Rules
@@ -36,7 +36,7 @@ npm run test:e2e     # build:test + bundle check + Playwright (non-@visual)
 
 ## Task → Doc Routing (Read Selectively)
 
-Do **not** read `docs/` in bulk. Read only the guide matching your task (skip `docs/archive/` unless investigating history):
+Do **not** read `docs/` in bulk. Read only the guide matching your task:
 
 | Read | When the task |
 | :--- | :--- |
@@ -57,5 +57,5 @@ Do **not** read `docs/` in bulk. Read only the guide matching your task (skip `d
 ## Context Discipline
 
 - Search selectively (`rg`/`fd`), batch reads, bound line ranges, and keep test output concise (`vitest run --reporter=dot`, Playwright `--reporter=line`).
-- Never read whole: `node_modules/`, `dist/`, `.astro/`, `.pipeline/`, `coverage/`, `playwright-report/`, `test-results/`, `package-lock.json`, `src/assets/` media/fonts, `docs/archive/`, or `.agents/context/archive/`.
-- Activate project skills on demand: `mdx-blog-writer` (journal drafting/MDX formatting) and `design-doc-mermaid` (Mermaid diagrams).
+- Never read whole: `node_modules/`, `dist/`, `.astro/`, `.pipeline/`, `coverage/`, `playwright-report/`, `test-results/`, `package-lock.json`, `src/assets/` media/fonts, or `.agents/context/archive/`.
+- Activate project skills on demand: `mdx-blog-writer` (MDX drafting for the `albertoduran-journal` repo; never for editing `src/thejournal/` here) and `design-doc-mermaid` (Mermaid diagrams).

@@ -50,9 +50,9 @@ function withDeadline<T>(
  * Wrap the global fetch so each request is tracked until its headers arrive,
  * and each body read until it completes. Returns a function that restores it.
  *
- * Body reads also get a deadline. On Cloudflare's build machines some response
- * bodies stop arriving and never settle, and the request's AbortSignal does not
- * end them. Rejecting lets the caller fall back or fail visibly.
+ * Body reads also get a deadline. On Cloudflare's build machines a response body
+ * can stop arriving and never settle, and the request's AbortSignal does not end
+ * it. Rejecting makes the build fail visibly.
  */
 export function trackFetch({
   bodyTimeoutMs = 30_000,

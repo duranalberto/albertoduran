@@ -66,9 +66,8 @@ test("home leads with the work and closes on the glass profile", async ({
   await expect.poll(running).toBe(0);
 });
 
-// Skipped: the home Atlas note currently renders as a static inline article
-// (see src/components/index/AtlasNote.astro), not an interactive modal. Re-enable
-// when the modal trigger + dialog are reintroduced.
+// Skipped: the home page mounts the Atlas note in an overlay, but its trigger
+// lives in src/components/index/AtlasStats.astro, which no page renders.
 test.skip("home Atlas note modal opens and closes", async ({ page }) => {
   const problems = collectConsoleProblems(page);
 
@@ -164,8 +163,7 @@ test.skip("home Atlas note modal opens and closes", async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-// Skipped: see note above — the Atlas note is a static inline article for now.
-// Re-enable alongside the modal when it returns.
+// Skipped for the same reason as the test above.
 test.skip("home Atlas note modal works without JavaScript", async ({
   browser,
 }) => {

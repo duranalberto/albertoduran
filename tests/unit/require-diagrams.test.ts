@@ -18,7 +18,7 @@ describe("requireDiagrams", () => {
   it.each(HOOKS)("fails %s when a diagram could not be drawn", (hook) => {
     const gate = requireDiagrams();
     gate.onFailure(["a1", "b2"], "first outage");
-    gate.onFailure(["c3", "a1"], "mermaid.ink 503");
+    gate.onFailure(["c3", "a1"], "render timed out");
 
     let message = "";
     try {
@@ -29,7 +29,7 @@ describe("requireDiagrams", () => {
 
     expect(message).toContain("3 Mermaid diagram(s) could not be drawn");
     expect(message).toContain("a1, b2, c3");
-    expect(message).toContain("Last reason: mermaid.ink 503");
+    expect(message).toContain("Last reason: render timed out");
     expect(message).not.toContain("first outage");
     expect(message).toContain("Rerun the build to retry them");
   });
@@ -102,7 +102,7 @@ describe("requireDiagrams published assets", () => {
   it("reports an undrawn diagram first", () => {
     const gate = requireDiagrams();
     gate.onSuccess(["a1"]);
-    gate.onFailure(["b2"], "mermaid.ink 503");
+    gate.onFailure(["b2"], "render timed out");
 
     expect(() => done(gate)).toThrow("could not be drawn: b2");
   });

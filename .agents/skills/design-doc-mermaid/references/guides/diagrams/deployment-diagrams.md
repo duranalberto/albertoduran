@@ -603,7 +603,7 @@ graph TB
 
 ## Integration with Code
 
-See language-specific examples for generating deployment diagrams from:
+Deployment diagrams can be generated from:
 
 - **Pulumi**: Python, TypeScript, Go IaC code
 - **Terraform**: HCL configuration files
@@ -611,11 +611,8 @@ See language-specific examples for generating deployment diagrams from:
 - **Kubernetes**: YAML manifests and Helm charts
 - **CDK**: CloudFormation templates
 
-Examples: `examples/spring-boot/`, `examples/fastapi/`, etc.
-
 ---
 
 **Next Steps:**
 - See `activity-diagrams.md` for workflow visualization
 - See `code-to-diagram/` for IaC-to-diagram examples
-- See language-specific examples for framework-specific patterns

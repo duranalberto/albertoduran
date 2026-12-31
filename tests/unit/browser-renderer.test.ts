@@ -112,7 +112,7 @@ describe("createBrowserRenderPipeline", () => {
     expect(onFailure).not.toHaveBeenCalled();
   });
 
-  it("uses the render service's Mermaid settings", async () => {
+  it("initializes Mermaid with strict security and the site theme", async () => {
     await create()([diagram("a")], themes);
 
     expect(renders[0]!.config).toMatchObject({

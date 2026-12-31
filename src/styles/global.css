@@ -1,22 +1,5 @@
-/* =========================================================
-   GLOBAL CSS — ROOT ENTRY POINT
-   This file is the single entry point imported by BaseLayout.
-   It orchestrates all partials in dependency order.
-   Do not add rules directly here — use the appropriate partial.
-
-   Load order:
-     1. Framework (Tailwind, bloomwright-ui source scan)
-     2. DaisyUI components
-     3. Theme tokens (Tailwind @theme, DaisyUI themes)
-     4. Base (normalization, transitions)
-     5. Utilities (js states, touch, misc)
-     6. bloomwright-ui component styles (package stylesheet)
-     7. Shared (profile timeline, hero)
-     8. Layout (page, parallax)
-     9. App UI components (strip background, project media, code font)
-    10. Page: index
-    11. Page: thejournal
-   ========================================================= */
+/* Entry point imported by BaseLayout. It only imports partials, in dependency
+   order; add rules to a partial. */
 
 /* ─── 1. FRAMEWORK ─────────────────────────────────────── */
 @import "tailwindcss";

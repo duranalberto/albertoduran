@@ -1,9 +1,3 @@
-/* =========================================================
-   DAISYUI THEMES
-   Custom dark and light theme token definitions.
-   All colors use OKLCH for perceptual uniformity.
-   ========================================================= */
-
 @plugin "daisyui/theme" {
   name: "dark";
   prefersdark: true;

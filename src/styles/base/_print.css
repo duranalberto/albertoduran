@@ -1,7 +1,4 @@
-/* =========================================================
-   PRINT
-   Paper has no summary to click, so collapsed sections print open.
-   ========================================================= */
+/* Paper has no summary to click, so collapsed sections print open. */
 
 @media print {
   details::details-content {

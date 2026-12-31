@@ -1,11 +1,4 @@
-/* =========================================================
-   INDEX HERO PANEL
-   Personal "Right now + Interests" column for IndexHero.
-   No card: from xl a hairline rule separates it from the text column,
-   and it reuses the hero's eyebrow, line icons and display type.
-   All colors via DaisyUI semantic tokens. Nothing animates: the
-   text is readable from the first paint.
-   ========================================================= */
+/* IndexHeroPanel. Nothing animates: the text is readable from the first paint. */
 
 .hero-panel {
   display: flex;
@@ -21,7 +14,6 @@
   }
 }
 
-/* Same treatment as the hero's "Software Engineer" eyebrow. */
 .hero-panel-eyebrow {
   display: flex;
   align-items: center;

@@ -3,7 +3,7 @@ title: "What extraction actually cost"
 description: "The counterweight to the extraction story: duplicated CSS (since retired), git-ref versioning, source-shipped compilation, and two build-only bugs."
 tags: ["bloomwright", "css", "architecture"]
 pubDate: 2026-08-03
-updatePubDate: 2026-09-30
+updatePubDate: 2026-12-31
 order: 60
 ---
 
@@ -44,7 +44,7 @@ That directive tells Tailwind to scan the package source alongside the app sourc
 
 ## Versioning through git references
 
-Both packages are consumed as `github:duranalberto/bloomwright-ui` and `github:duranalberto/bloomwright-mdx`. There is no semver range, no published release, and no changelog gate. The lockfile pins a commit hash, so a build is reproducible, but moving to newer package code means updating that pin by hand and hoping the diff is compatible.
+Both packages are consumed as `git+https://github.com/duranalberto/bloomwright-ui.git` and `git+https://github.com/duranalberto/bloomwright-mdx.git`. There is no semver range, no published release, and no changelog gate. The lockfile pins a commit hash, so a build is reproducible, but moving to newer package code means updating that pin by hand and hoping the diff is compatible.
 
 That is a deliberate trade. During active co-development, semver ceremony would slow every change to a crawl, and these packages have exactly one serious consumer. The cost is that the safety net semver provides, a package promising not to break you within a major version, does not exist here. It stands as an accepted gap rather than a solved problem.
 
@@ -74,7 +74,7 @@ Both fixes are present in the installed package now. The lesson is the expensive
 
 Neither package ships built output. They export raw `.astro` and `.ts` files, and the consuming build compiles them. For this project that is a feature, because it means no build step to maintain in either package and no stale `dist` to forget to rebuild. It also means the app inherits the packages' source at face value, and has to agree with them on tooling.
 
-That agreement is a real coupling. The app and both packages have to line up on Astro, TypeScript, Tailwind, and DaisyUI versions closely enough that source written for one compiles under the other. The package manifests encode this as peer dependencies, `astro ^7`, `daisyui ^5.5`, `echarts ^6.1`, `tailwindcss ^4.3` for the render core, so a mismatch surfaces at install rather than at runtime. The cost is that a major bump in any of those is not a local decision anymore. It has to move across all four repositories together, or the source-shipped compilation breaks.
+That agreement is a real coupling. The app and both packages have to line up on Astro, TypeScript, Tailwind, and DaisyUI versions closely enough that source written for one compiles under the other. The package manifests encode this as peer dependencies, `astro ^7`, `daisyui ^5.5`, `echarts ^6.1`, `tailwindcss ^4.3` for the render core, so a mismatch surfaces at install rather than at runtime. The cost is that a major bump in any of those is not a local decision anymore. It has to move across all three repositories together, or the source-shipped compilation breaks.
 
 There is also no cross-repository integration gate. Each package has its own checks, `guard:leaf` and a test suite for the render core, `guard:host` and a test suite for the mdx layer, and both pass in isolation. Nothing runs the three together except the app's real build. That is the same lesson the two bugs taught, stated as a standing gap. The only proof that a package change works with this site is building this site, and that gate lives here, not in the packages.
 
@@ -82,6 +82,6 @@ There is also no cross-repository integration gate. Each package has its own che
 
 ## Documentation that can now disagree
 
-The last cost is the one you are reading. Before extraction, one repository held the code and its story. Now there are four, and four sets of docs that can contradict each other. This vault describes how albertoduran consumes the packages, each package has its own spec, and the render Worker has a third. Nothing keeps them synchronized except attention.
+The last cost is the one you are reading. Before extraction, one repository held the code and its story. Now there are three, and three sets of docs that can contradict each other. This vault describes how albertoduran consumes the packages, and each package has its own spec. Nothing keeps them synchronized except attention.
 
 That is the counterweight to the reuse the rest of this section celebrates. Extraction did not create the complexity, it relocated and multiplied the surfaces where a claim can go stale. Writing it down, dated and specific, is the cheapest defense I have against a story drifting away from the code it describes.

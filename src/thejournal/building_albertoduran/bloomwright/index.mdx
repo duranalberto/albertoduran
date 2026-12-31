@@ -3,6 +3,7 @@ title: "The packages behind the site"
 description: "Why albertoduran stopped owning its UI kit and render engines, and how it now consumes them as two versioned packages."
 tags: ["bloomwright", "architecture", "astro"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 10
 ---
 
@@ -57,7 +58,7 @@ That gradient is why the extraction is legible. A reader can point at any file a
 
 ## How this project consumes them
 
-The wiring lives in two files. `package.json` records both packages as `github:duranalberto/bloomwright-ui` and `github:duranalberto/bloomwright-mdx`, so the lockfile pins a commit rather than a semver range. `astro.config.mjs` registers the integrations and imports components and palettes from the package exports.
+The wiring lives in two files. `package.json` records both packages as `git+https://github.com/duranalberto/bloomwright-ui.git` and `git+https://github.com/duranalberto/bloomwright-mdx.git`, so the lockfile pins a commit rather than a semver range. `astro.config.mjs` registers the integrations and imports components and palettes from the package exports.
 
 ```js
 // astro.config.mjs

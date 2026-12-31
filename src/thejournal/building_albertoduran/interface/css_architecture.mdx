@@ -3,7 +3,7 @@ title: "The ordered stylesheet"
 description: "One global stylesheet imported in eleven numbered stages, the DaisyUI parts it opts into, and how the duplicated partials from the extraction were retired."
 tags: ["css", "daisyui", "bloomwright"]
 pubDate: 2026-08-03
-updatePubDate: 2026-09-30
+updatePubDate: 2026-12-31
 order: 20
 ---
 
@@ -19,12 +19,12 @@ The stylesheet reads top to bottom as a deliberate sequence, each stage commente
 1. FRAMEWORK        Tailwind + @source for the package
 2. DAISYUI          the @plugin include list
 3. THEME TOKENS     Tailwind theme + DaisyUI OKLCH themes
-4. BASE             normalize, transitions
-5. UTILITIES        js-states, gpu, touch-hover, misc
+4. BASE             normalize, transitions, no-js, print
+5. UTILITIES        js-states, touch-hover, misc
 6. BLOOMWRIGHT-UI   the package stylesheet
 7. SHARED           profile timeline, hero
 8. LAYOUT           page, parallax
-9. UI               ribbon, project media, code font
+9. UI               strip background, project media, diagram, code font
 10. INDEX           homepage-specific partials
 11. THEJOURNAL      article layout, nav, dock, header, typography
 ```
@@ -41,7 +41,7 @@ Stage one carries a line that only exists because of extraction. Tailwind scans 
 @source "../../node_modules/bloomwright-ui/src";
 ```
 
-Stage two is the DaisyUI plugin, and its include list is explicit. The site opts into nineteen DaisyUI parts, from `button`, `card` and `navbar` through `mockup`, `steps`, `chat`, `list`, `modal`, `table` and `input`, which covers what the app and the kit's components use and nothing more. Keeping that list explicit means the site pulls in the DaisyUI it uses rather than the whole library.
+Stage two is the DaisyUI plugin, and its include list is explicit. The site opts into a fixed set of DaisyUI parts, from `button`, `card` and `navbar` through `mockup`, `steps`, `chat`, `list`, `modal`, `table` and `input`, which covers what the app and the kit's components use and nothing more. Keeping that list explicit means the site pulls in the DaisyUI it uses rather than the whole library.
 
 ---
 

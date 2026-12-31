@@ -3,6 +3,7 @@ title: "Satteri, the component map, and highlighting"
 description: "The Markdown processor, why the fence integration registers before mdx, how Markdown elements become components, and how code gets two themes."
 tags: ["mdx", "astro", "bloomwright"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 50
 ---
 
@@ -58,7 +59,7 @@ An author writes ordinary Markdown, a heading, a table, a fenced block, and the 
 
 ## Two themes in one render
 
-Code is highlighted at build time with Shiki, configured for two themes at once. The light theme is `one-light` and the dark theme is `one-dark-pro`, with light as the default, and a transformer tags each line with its number for styling.
+Code is highlighted at build time with Shiki, configured for two themes at once. The light theme is `github-light-high-contrast` and the dark theme is `one-dark-pro`, with light as the default, and a transformer tags each line with its number for styling.
 
 Rendering both themes into the markup is what lets a reader switch light and dark without the code re-highlighting in the browser. The highlighted output for both themes is already present, and the theme switch is pure CSS choosing which one to show. That is the same static-baseline principle the rendering section applies to diagrams, applied here to syntax highlighting. The work happens once, during the build, and the browser only chooses.
 

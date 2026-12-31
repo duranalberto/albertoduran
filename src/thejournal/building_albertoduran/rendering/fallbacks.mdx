@@ -1,56 +1,65 @@
 ---
-title: "When the renderer is unreachable"
-description: "The provider chain that keeps a render outage from ever crashing a build, and the fixture mode that keeps tests offline."
+title: "When a diagram cannot be drawn"
+description: "Why a missing diagram now stops the build, what gets retried first, and the fixture mode that keeps the tests offline."
 tags: ["mermaid", "cloudflare", "testing"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-29
 order: 50
 ---
 
-A build that depends on a network service has a new way to fail, and a diagram render is not worth failing a build over. So the app's render pipeline never bets everything on one renderer. It tries the Cloudflare Worker, and if that is unreachable it tries a public renderer, and if that fails too it emits a placeholder so the build finishes anyway. A missing diagram is a visible flaw on one page. A crashed build blocks every page, so the pipeline is built to always produce something.
+An earlier version of this page said a diagram was not worth failing a build over. The site tried a Cloudflare Worker, then the public mermaid.ink service, and if both failed it published a box reading "Diagram unavailable" where the diagram should have been. I no longer agree with that. The build now retries what can be retried, and it stops if any diagram is still missing.
 
 ---
 
-## A chain, not a single call
+## Why the build stops
 
-The render function walks an ordered list of providers and returns the first one that succeeds. The Cloudflare Worker comes first because it is fast, batched, and consistent. The mermaid.ink public service comes second as a slower safety net. A placeholder generator comes last and cannot fail.
+The old rule compared a page with one gap to a site that would not deploy, and picked the gap. That comparison was wrong for a static site. When a build fails, nothing is published, and the version readers already have stays up with all of its diagrams. When a build passes with placeholders, a complete version can be replaced by an incomplete one, and the only sign of it is a line in a build log.
+
+Stopping is the safer result, and it is easier to notice.
+
+---
+
+## What gets retried
+
+The parts that depend on someone else's server are retried. That means the browser download, the package list, and the packages themselves. Each gets three attempts, with a wait of 5 seconds and then 15 between them. The whole setup has to finish within eight minutes, so a slow mirror cannot use up the time the rest of the build needs.
+
+Drawing is not retried. The browser is local, and the same text gives the same result, so a diagram that fails usually has a mistake in it. Each render gets 20 seconds. If one takes longer, its page is thrown away and the next diagram gets a fresh one, so a single bad diagram cannot take the others down with it.
+
+---
+
+## Two checks before anything ships
+
+The renderer records which diagrams were drawn and which were not. An integration called `require-diagrams` reads that record at two points in the build.
 
 ```mermaid
-flowchart LR
-    W["⚙️ Cloudflare Worker"] -->|fails| I["🌐 mermaid.ink"]
-    I -->|fails| P["🔲 placeholder SVG"]
-    W -->|ok| Done["✅ SVG"]
-    I -->|ok| Done
+flowchart TD
+    D["🎨 draw every diagram"] --> C1{"all drawn?"}
+    C1 -->|no| F["🛑 fail and name them"]
+    C1 -->|yes| B["📄 build the pages"]
+    B --> C2{"light and dark<br/>files written?"}
+    C2 -->|no| F
+    C2 -->|yes| P["✅ ready to deploy"]
 
-    classDef primary fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
-    classDef backup fill:#FFD700,stroke:#333,stroke-width:2px,color:black
-    classDef last fill:#FFB6C1,stroke:#333,stroke-width:2px,color:darkred
-    class W,Done primary
-    class I backup
-    class P last
+    classDef ok fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
+    classDef check fill:#FFD700,stroke:#333,stroke-width:2px,color:black
+    classDef bad fill:#FFB6C1,stroke:#333,stroke-width:2px,color:darkred
+    class D,B,P ok
+    class C1,C2 check
+    class F bad
 ```
 
-Each provider decides for itself whether it is enabled. The Worker turns itself off when no URL is configured or when a flag disables it, so a build with no Worker credentials falls straight through to the public service without erroring. A provider that throws is logged and skipped, and the chain moves on.
+The first check runs before any page is built, so a broken diagram fails the build early. Every diagram has been tried by then, and the error lists all the failures at once with the last reason. The second runs at the end and looks for the light and dark file of each drawn diagram. It exists because a diagram can be drawn correctly and still be lost later, if the SVG transform cannot process it.
 
 ---
 
-## mermaid.ink, the careful fallback
+## The placeholder is still there
 
-The public renderer needs more care than the Worker, because it is a shared service with no batching. The app talks to it one diagram at a time, and serializes those requests through a promise chain so they never overlap. Each successful fetch is followed by a 1.2 second pause before the next one starts, which keeps the site from hammering a service it does not own.
-
-The request itself is a compressed URL. The pipeline builds a Mermaid config, prepends it to the diagram code as an init block, deflates the whole payload at maximum compression, and encodes it as base64url into a `pako:` URL. When the service returns a 503, the pipeline retries up to four times with exponential backoff, doubling the wait on each attempt. Any other error, or a fifth failure, gives up and lets the chain fall through. It is slow and deliberate, which is the right posture toward a free public dependency.
+`bloomwright-ui` expects an answer for every diagram, so the renderer still fills each gap with the "Diagram unavailable" box and reports the failure separately. The difference is what happens next. The box used to be the end of the story, and now the check stops the build before the box can reach a page.
 
 ---
 
-## The placeholder that cannot fail
+## Fixture mode never starts a browser
 
-If both renderers are exhausted, the pipeline returns a small inline SVG for every diagram and theme. It is a bordered box reading "Diagram unavailable," and it exists for one reason. It guarantees the render function always returns a result, so the build never throws at the point where a diagram would go. The build completes, the page ships, and the missing diagram is an obvious visual gap rather than a broken deployment.
+The tests take a different path. When the deterministic build sets its fixture flag, the app passes no render function to the integration, and `bloomwright-ui` uses its own offline fixtures. No browser is downloaded and nothing is drawn.
 
-The result also records which provider produced it. A batch carries the identity of the service that rendered it, so the build can tell whether its diagrams came from the Worker, the public fallback, or the placeholder. That provenance is how a degraded build announces itself instead of hiding.
-
----
-
-## Fixture mode short-circuits the whole chain
-
-There is a fourth path that is not a fallback at all. When the deterministic build sets its fixture flag, the app passes no render function to the integration. With no caller renderer, `bloomwright-ui` falls back to its own offline fixtures, and none of the providers above ever run. No Worker, no mermaid.ink, no network.
-
-That is what makes the test suite trustworthy. The unit tests and the browser tests build production output without ever touching an external service, so a render outage on someone else's infrastructure can never turn a passing suite red. The same seam that lets a real Worker render in production lets the tests stay hermetic, which is what keeps a passing suite honest.
+That keeps the test build fast and independent of any download server. It also means the fixture build says nothing about whether the real diagrams can be drawn. Unit tests cover the setup and the renderer with a fake browser, and the production build is what proves the real one works.

@@ -3,10 +3,11 @@ title: "The Mermaid pipeline, scan to emit"
 description: "The build integration that finds diagrams, batches them, checks a cache, renders the misses, and writes themed SVG assets."
 tags: ["mermaid", "astro", "performance"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 20
 ---
 
-A Mermaid diagram on this site travels through five stages before it becomes a file, and only one of them ever touches the network. The `mermaidRenderer()` integration from `bloomwright-ui` owns the whole trip. It scans sources for diagrams, batches them, checks a disk cache, renders whatever is missing, and emits the results as themed SVG. Understanding those stages explains a surprising fact about a typical rebuild, which is that it renders nothing at all.
+A Mermaid diagram on this site travels through five stages before it becomes a file, and only one of them ever needs a browser. The `mermaidRenderer()` integration from `bloomwright-ui` owns the whole trip. It scans sources for diagrams, batches them, checks a disk cache, renders whatever is missing, and emits the results as themed SVG. Understanding those stages explains a surprising fact about a typical rebuild, which is that on my machine it renders nothing at all.
 
 ---
 
@@ -34,7 +35,7 @@ Each stage has one responsibility, and the boundaries between them are where the
 
 ## Pre-scan respects what publishes
 
-Pre-scan walks the sources and finds both `mermaid` fences and `defineMermaidDiagram()` calls, but it does not decide which ones matter. It hands the full set to the app's `selectSources` function, which returns only the publishable documents. A draft article's diagrams never survive that filter, so they never reach the batch, the cache, or the network.
+Pre-scan walks the sources and finds both `mermaid` fences and `defineMermaidDiagram()` calls, but it does not decide which ones matter. It hands the full set to the app's `selectSources` function, which returns only the publishable documents. A draft article's diagrams never survive that filter, so they never reach the batch, the cache, or the browser.
 
 This is the first place the publish rule earns its keep. Content policy and render policy agree because they run the same function. An unpublished diagram costs nothing, because the pipeline never learns it exists past the filter.
 
@@ -42,17 +43,17 @@ This is the first place the publish rule earns its keep. Content policy and rend
 
 ## Addressing decides cache hits
 
-Every surviving diagram is keyed before anything renders. The key combines the diagram code with a renderer version, currently pinned at `v4.9`, through a `buildCacheKey(code, version)` call. The emitted asset path follows from that key, landing at `/_app/mermaid/{stableId}-{cacheKey}.svg` with a `-dark` sibling for the dark theme.
+Every surviving diagram is keyed before anything renders. The key combines the diagram code with a version, through a `buildCacheKey(code, version)` call. That version covers everything else that can change the picture: the package's renderer version, currently `v4.11`, the theme palettes, and a suffix the app sets for its own renderer. The emitted asset path follows from that key, landing at `/_app/mermaid/{stableId}-{cacheKey}.svg` with a `-dark` sibling for the dark theme.
 
-That scheme has one consequence worth stating plainly. A diagram whose code has not changed produces the same key, hits the cache, and skips the network entirely. So a normal rebuild, where the prose changed but the diagrams did not, renders zero diagrams. The Worker stays idle, and the build is fast because the expensive step almost never runs. Change the renderer and the version changes with it, so every old key misses and every diagram re-renders, with no cache to clear by hand.
+That scheme has one consequence worth stating plainly. A diagram whose code has not changed produces the same key, hits the cache, and skips the browser entirely. So a normal local rebuild, where the prose changed but the diagrams did not, renders zero diagrams. A Cloudflare build starts with an empty diagram cache and draws every one of them, which takes seconds. Change the renderer and the version changes with it, so every old key misses and every diagram re-renders, with no cache to clear by hand.
 
 ---
 
-## Batching protects the renderer
+## Batching without the wait
 
-The misses that survive the cache are not fired off all at once. The pipeline groups them into chunks and spaces the chunks out in time. The defaults live in the package, a chunk size of fifteen diagrams with a long delay between chunks, because the downstream renderer has limits and a build that ignored them would be rejected or throttled.
+The misses that survive the cache are grouped into chunks of fifteen, and each chunk becomes one call to the app's render function. By default the package also waits 22 seconds between chunks.
 
-Keeping that policy inside `bloomwright-ui` is deliberate. The renderer's batch limits are the renderer's concern, so the package owns the batching and the app owns only the render call. If a build has fifty new diagrams, the pipeline paces them rather than dumping them, which is the difference between a slow success and a fast failure.
+A browser on the same machine has no rate limit, so the app sets the pause to zero. The package keeps the default because another site may still draw through a service that needs it.
 
 ---
 

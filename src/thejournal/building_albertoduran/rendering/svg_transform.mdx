@@ -1,8 +1,9 @@
 ---
 title: "Making a raw SVG safe and themeable"
-description: "The HAST pass that strips scripts, rewrites ids, scopes CSS, and merges light and dark into one asset, plus the palette that survives the network."
+description: "The HAST pass that strips scripts, rewrites ids, scopes CSS, and merges light and dark into one asset, plus the palette that feeds it."
 tags: ["mermaid", "css", "architecture"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 60
 ---
 
@@ -22,13 +23,13 @@ The transform parses the raw SVG string into a HAST tree and rewrites it into so
 
 The transform runs a sequence of focused steps, each a small named function in `bloomwright-ui`'s HAST helpers.
 
+- **Scope and merge CSS.** The renderer's own scope prefix is stripped, then each theme's CSS is re-scoped to the diagram's final id and the themes are merged into a single style block.
 - **Strip scripts.** `stripScripts` removes any script element, so an embedded SVG can never execute code in the article.
 - **Sanitize style attributes.** Inline style attributes are cleaned so nothing smuggles behavior back in.
-- **Rewrite ids.** `updateHastIds` rewrites the SVG's internal ids and every reference to them, so two diagrams on one page cannot claim the same id.
 - **Collapse foreign-object line breaks.** `collapseForeignObjectLineBreaks` cleans up the line-wrapping markup Mermaid emits inside `foreignObject`, which otherwise renders inconsistently.
-- **Scope and merge CSS.** The renderer's own scope prefix is stripped, then each theme's CSS is re-scoped and the themes are merged into a single style block.
+- **Rewrite ids.** `updateHastIds` rewrites the SVG's internal ids and every reference to them, so two diagrams on one page cannot claim the same id.
 
-The order matters. Scripts go before anything trusts the tree, ids are rewritten before CSS references them, and CSS scoping happens last because it depends on the ids being final.
+The order matters. CSS is scoped first, against the id the diagram will end up with. The cleanup passes then run over the base tree, and the id rewrite comes last, bringing the SVG's own ids in line with the ones the CSS already uses.
 
 ---
 
@@ -51,18 +52,18 @@ flowchart TD
     class Merge c
 ```
 
-The payoff is that a theme switch is pure CSS. The reader flips the theme, the `data-theme` attribute changes on the page, and the already-loaded SVG restyles itself. No second asset loads, and no JavaScript redraws the diagram. The public fallback renderer needs an extra step here, because it returns inline colors rather than a clean style block, so the transform hoists those inline colors into CSS before scoping them the same way.
+The payoff is that a theme switch is pure CSS. The reader flips the theme, the `data-theme` attribute changes on the page, and the already-loaded SVG restyles itself. No second asset loads, and no JavaScript redraws the diagram.
 
 ---
 
-## A palette that survives the network
+## A palette Mermaid can read
 
-Theming starts long before the transform, with a palette that has to cross a network boundary to reach the Worker. That constraint shapes its type. A `MermaidPalette` is all hex strings, because Mermaid only accepts hex and because hex serializes cleanly into JSON. It names the surfaces, the brand and semantic colors, the borders, and the subtle backgrounds a diagram uses, and nothing in it is a live object or a CSS variable.
+Theming starts long before the transform, with a palette that has to reach Mermaid inside a browser page. That constraint shapes its type. A `MermaidPalette` is all hex strings, because Mermaid only accepts hex and because plain strings pass easily from the build to the page. It names the surfaces, the brand and semantic colors, the borders, and the subtle backgrounds a diagram uses, and nothing in it is a live object or a CSS variable.
 
-From a palette, `generateMermaidTheme` builds the `themeVariables` the renderer needs, choosing readable text colors by measuring contrast against each background rather than trusting the palette blindly. The app keeps two palettes, light and dark, and passes both to the renderer, which is why one render call can return both themes. The palette is serializable by design, so the same values that style a diagram in the build can travel to a Worker and come back as SVG that matches the site.
+From a palette, `generateMermaidTheme` builds the `themeVariables` the renderer needs, choosing readable text colors by measuring contrast against each background rather than trusting the palette blindly. The app keeps two palettes, light and dark, and passes both to the renderer, which is why one render call can return both themes.
 
 ---
 
 ## The emitted assets
 
-The transform's output is written as standalone SVG files under `_app/mermaid/`, one per theme, named by the diagram's stable id and cache key. Those files are the durable artifacts. They are what the cache stores, what the component references, and what a reader's browser actually loads. Everything upstream, the Worker call, the fallbacks, the HAST passes, exists to produce these two small files per diagram, which then sit in the build output like any other static asset.
+The transform's output reaches the reader two ways. The component writes the SVG inline into the page, which is what the browser draws. The build also writes standalone files under `_app/mermaid/`, one light and one dark, named by the diagram's stable id and cache key, and those back the link that opens a diagram on its own. Everything upstream, from the browser render to the HAST passes, exists to produce that SVG.

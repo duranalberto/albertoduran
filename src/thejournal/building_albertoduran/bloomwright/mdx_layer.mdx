@@ -3,6 +3,7 @@ title: "bloomwright-mdx, extraction and glue"
 description: "The integration that turns code fences into rendered output, why it registers before mdx, and why it no longer renders Mermaid itself."
 tags: ["bloomwright", "mdx", "astro"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 40
 ---
 
@@ -54,7 +55,7 @@ flowchart LR
     class Renderer c
 ```
 
-The other two fences did not move. `daisyui` and `echart` still resolve synchronously during Markdown compilation, emitting a `Fragment` with rendered HTML on the spot, because they need no network and no cache. Only Mermaid did, so only Mermaid left.
+The other two fences did not move. `daisyui` and `echart` still resolve synchronously during Markdown compilation, emitting a `Fragment` with rendered HTML on the spot, because they need no browser and no cache. Only Mermaid did, so only Mermaid left.
 
 ---
 
@@ -62,9 +63,9 @@ The other two fences did not move. `daisyui` and `echart` still resolve synchron
 
 The `daisyui` and `echart` fences do their work during Markdown compilation, and it helps to see the shape of that work. Each fence plugin parses the fence body into a definition, hands the definition to `bloomwright-ui` to produce markup, and swaps the fence node for a `Fragment` carrying that markup as raw HTML. It happens inline, in one pass, because neither fence needs anything a compiler cannot supply on the spot.
 
-Inside the package this is split into small files per fence. The `daisyui` plugin pairs a `definition.ts` that reads the fence with a `markup.ts` that renders it, and the `echart` plugin follows the same split. The plugin is the thin adapter between Satteri's HAST tree and the render core's pure functions. That is why the package can claim to be glue. It moves data from a fence node into a `bloomwright-ui` function and back into the tree, and it holds no rendering logic of its own.
+Inside the package this is split into small files per fence. The `daisyui` plugin pairs a `definition.ts` that reads the fence with a `markup.ts` that renders it, while the `echart` plugin needs only its own file, because chart definitions and markup live in `bloomwright-ui`. The plugin is the thin adapter between Satteri's HAST tree and the render core's pure functions. That is why the package can claim to be glue. It moves data from a fence node into a `bloomwright-ui` function and back into the tree, and it holds no rendering logic of its own.
 
-The Mermaid fence is the odd one out, and now you can see why. It cannot resolve synchronously because rendering a diagram means a network call and a cache. So instead of emitting HTML, it emits a `MermaidDiagram` component and lets `bloomwright-ui`'s renderer fill it later. Same adapter role, different timing, which is the whole reason Mermaid creation had to leave.
+The Mermaid fence is the odd one out, and now you can see why. It cannot resolve synchronously because rendering a diagram means a browser and a cache. So instead of emitting HTML, it emits a `MermaidDiagram` component and lets `bloomwright-ui`'s renderer fill it later. Same adapter role, different timing, which is the whole reason Mermaid creation had to leave.
 
 ---
 
@@ -78,7 +79,7 @@ The reason they exist here rather than in the render core is subtle. They are ex
 
 ## guard:host, the mirror invariant
 
-`bloomwright-ui` has `guard:leaf`. `bloomwright-mdx` has `guard:host`, the mirror. Where the render core is forbidden from importing anything above it, the mdx layer is checked so it stays extraction and glue rather than quietly reabsorbing render logic. The two guards describe the boundary from both sides, which is why neither package can drift into the other's job without a check failing in CI.
+`bloomwright-ui` has `guard:leaf`. `bloomwright-mdx` has `guard:host`, the mirror. It checks that the mdx layer imports nothing from the host app and reads no environment variables, so the package stays reusable. The two guards describe the boundary from both sides. Both are npm scripts that are run by hand, since neither package has a CI workflow.
 
 This is also why `bloomwright-mdx` lists `bloomwright-ui` as a peer dependency rather than bundling it. The mdx layer drives the render core, so the consumer installs one shared copy of `bloomwright-ui` that both the app and the mdx layer use.
 

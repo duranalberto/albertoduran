@@ -3,6 +3,7 @@ title: "Project pages and the profile"
 description: "The surfaces outside the journal: project landing pages that act as vault front doors, and the recruiter-facing profile built from typed data."
 tags: ["astro", "architecture", "content"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 60
 ---
 
@@ -17,7 +18,7 @@ A project like this one has two faces. There is the journal vault, the long-form
 ```ts
 // src/pages/projects/albertoduran.astro
 links: {
-  githubUrl: "https://github.com/duranalberto/albertoduran",
+  githubUrl: githubRepoUrl("albertoduran"),
   journalId: "building_albertoduran",
 },
 ```

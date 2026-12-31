@@ -3,10 +3,11 @@ title: "Nothing renders in the reader's browser"
 description: "How the site turns diagrams and charts into static SVG at build time, and the rule that decides which tool draws what."
 tags: ["mermaid", "echarts", "architecture"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 10
 ---
 
-Open the network tab on any article here and you will not find a diagram library or a charting bundle loading. Both are gone before the page ships. A Mermaid flowchart arrives as an SVG file, an ECharts figure arrives as an SVG figure, and the reader's browser draws neither. This section is about where that work moved to, why it moved there, and how two very different rendering paths end up producing the same kind of static asset.
+Open the network tab on any article here and you will not find a diagram library or a charting bundle loading. Both are gone before the page ships. A Mermaid flowchart arrives as SVG written into the page, an ECharts figure arrives as an SVG figure, and the reader's browser draws neither. This section is about where that work moved to, why it moved there, and how two very different rendering paths end up producing the same kind of static asset.
 
 ---
 
@@ -35,7 +36,7 @@ flowchart LR
     class A1,A2 out
 ```
 
-The two paths differ in one large way. ECharts renders locally, inside the Node build, because a chart is data and a chart library can draw it without a browser. Mermaid cannot, so its path reaches out to an external service. That difference shapes almost everything in the pages that follow.
+The two paths differ in one large way. ECharts renders locally, inside the Node build, because a chart is data and a chart library can draw it without a browser. Mermaid cannot, because it sizes every box by measuring real text, so its path starts a headless browser during the build. That difference shapes almost everything in the pages that follow.
 
 ---
 
@@ -54,9 +55,9 @@ Most pages in this vault have structure and no measured values, which is why the
 The rest of `rendering/` follows both paths to the end.
 
 - `mermaid_pipeline` traces the build integration that scans, batches, caches, and emits diagrams.
-- `why_a_worker` argues the decision to render Mermaid outside the build at all.
-- `render_service` documents the Cloudflare Worker end to end.
-- `fallbacks` covers what happens when the Worker is unreachable, down to the placeholder that keeps a build alive.
+- `why_a_worker` explains why a separate Cloudflare Worker used to draw the diagrams, and why the build does it now.
+- `render_service` follows that drawing step end to end.
+- `fallbacks` covers what happens when a diagram cannot be drawn, and why that stops the build.
 - `svg_transform` explains the HAST pass that makes a raw SVG safe and themeable.
 - `echarts` covers the local server-side rendering path and its hydration modes.
 - `chart_gallery` shows the published chart catalog, rendered in a real article.

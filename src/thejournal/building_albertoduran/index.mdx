@@ -5,6 +5,7 @@ image: "../../assets/thejournal/stock/01.avif"
 github: "albertoduran"
 tags: ["astro", "architecture", "bloomwright", "cloudflare"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 10
 ---
 
@@ -12,28 +13,25 @@ I started albertoduran.com after I was laid off. Applying for work kept exposing
 
 ---
 
-## One site became four repositories
+## One site became three repositories
 
 The first version was a personal site. It grew into a portfolio, a set of project case studies, and a place for writing about technology and work. That growth created an engineering problem. Articles, diagrams, charts, navigation, and profile pages all had to stay readable without turning every visit into a client-rendered application.
 
-The interesting part is what happened next. The pieces that solved that problem were project-shaped but generically useful, so a second project would have meant copy-paste. I pulled them out into their own packages. The site is now four repositories instead of one, and three of them hold most of the engineering worth reading about.
+The interesting part is what happened next. The pieces that solved that problem were project-shaped but generically useful, so a second project would have meant copy-paste. I pulled them out into their own packages. The site is now three repositories instead of one, and the two packages hold much of the engineering worth reading about.
 
 ```mermaid
 flowchart LR
     App["🌐 albertoduran<br/>the site"] --> MDX["📝 bloomwright-mdx<br/>fence extraction"]
     App --> UI["🧱 bloomwright-ui<br/>render core + UI kit"]
     MDX --> UI
-    App -. "HTTP, build time only" .-> Worker["⚙️ mermaid worker<br/>browser rendering"]
 
     classDef app fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
     classDef pkg fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
-    classDef ext fill:#FFE4B5,stroke:#333,stroke-width:2px,color:black
     class App app
     class MDX,UI pkg
-    class Worker ext
 ```
 
-The dependency arrows only point one way. The site depends on both packages, `bloomwright-mdx` depends on `bloomwright-ui`, and nothing points back toward the site. That rule is the whole reason the extraction holds together, and the `bloomwright/` section explains what each repository is allowed to know about the others. The fourth repository is different in kind. It is a Cloudflare Worker that renders diagrams in a real browser, and the site talks to it over HTTP only at build time.
+The dependency arrows only point one way. The site depends on both packages, `bloomwright-mdx` depends on `bloomwright-ui`, and nothing points back toward the site. That rule is the whole reason the extraction holds together, and the `bloomwright/` section explains what each repository is allowed to know about the others. There used to be a fourth repository, a Cloudflare Worker that drew the diagrams in a managed browser. The build does that itself now, and `rendering/why_a_worker` explains the change.
 
 ---
 
@@ -41,7 +39,7 @@ The dependency arrows only point one way. The site depends on both packages, `bl
 
 Astro compiles the whole site to files before anyone visits. MDX becomes HTML, folders become publication policy, Mermaid fences become themed SVG, ECharts options become static figures, and images become responsive assets. Cloudflare serves the finished `dist` directory, and nothing assembles a page at request time.
 
-Static output is an organizing constraint more than a performance boast. It removes request-time assembly and gives every route a readable baseline before a single line of JavaScript runs. The repository records no Lighthouse or Web Vitals numbers, and the build enforces a raw per-file JavaScript budget, so the honest claim is that the site is built to be fast rather than measured fast. Naming that plainly matters more than a tidy story.
+Static output is an organizing constraint more than a performance boast. It removes request-time assembly and gives every route a readable baseline before a single line of JavaScript runs. The repository records a Lighthouse baseline for a few pages on a local preview, and the tests check asset size budgets, so the honest claim is that the site is built to be fast, with a snapshot and a budget behind it rather than field measurements. Naming that plainly matters more than a tidy story.
 
 ---
 
@@ -55,15 +53,15 @@ That pipeline holds one clean rule in place. The schema owns content, the manife
 
 ## Nothing renders in the reader's browser
 
-Open the network tab on any article and there is no diagram library and no charting bundle. Both are gone before the page ships. A Mermaid flowchart arrives as a themed SVG file, an ECharts figure arrives as a static SVG, and the reader's browser draws neither. The work of turning source into pixels happens during the build, so a slow phone loads a picture instead of running a layout engine.
+Open the network tab on any article and there is no diagram library and no charting bundle. Both are gone before the page ships. A Mermaid flowchart arrives as themed SVG inside the page, an ECharts figure arrives as a static SVG, and the reader's browser draws neither. The work of turning source into pixels happens during the build, so a slow phone loads a picture instead of running a layout engine.
 
-Keeping the reader's browser out of that work is a deliberate constraint, and it shapes the whole rendering path, from how a chart is hashed and cached to how a diagram survives a render outage. The `rendering/` section follows all of it.
+Keeping the reader's browser out of that work is a deliberate constraint, and it shapes the whole rendering path, from how a chart is hashed and cached to what happens when a diagram cannot be drawn. The `rendering/` section follows all of it.
 
 ---
 
 ## The browser adds the finishing touches
 
-A few things only the browser can know. The reader's theme, viewport, scroll position, focus, and local timezone are facts the build never has, and small scripts own exactly those. They hold the theme across navigations, track the heading being read, open overlays, expand a finished diagram, wake a chart, and localize a match time.
+A few things only the browser can know. The reader's theme, viewport, scroll position, focus, and local timezone are facts the build never has, and small scripts own exactly those. They hold the theme across navigations, track the heading being read, open overlays, expand a finished diagram, and wake a chart.
 
 Everything a reader actually needs is already in the static HTML. A diagram is an SVG before its expander connects, a chart is a figure before it hydrates, and an article is complete before any script loads. So a failed enhancement dims one small feature and never breaks the page, which is also what gives the no-JavaScript tests something real to check.
 
@@ -75,10 +73,10 @@ The vault follows the shape of the system rather than the `src/` folder tree. Fi
 
 | Section        | Decision it explains                                                                    |
 | -------------- | --------------------------------------------------------------------------------------- |
-| `platform/`    | The four repositories, what stays in `src/`, the workspace, and the deployment target.  |
+| `platform/`    | The three repositories, what stays in `src/`, the workspace, and the deploy target.     |
 | `authoring/`   | The path from an MDX candidate to policy, route, and rendered article, fences included. |
 | `bloomwright/` | The two extracted packages, why they exist, and how this site consumes them.            |
-| `rendering/`   | Build-time Mermaid and ECharts, the render Worker, caching, transforms, and fallbacks.  |
+| `rendering/`   | Build-time Mermaid and ECharts, the headless browser, caching, and transforms.          |
 | `interface/`   | The visual system, theming, progressive enhancement, and reading navigation.            |
 
 The sections meet through clear contracts, which pays off in maintenance. A wrong publication order points at the manifest, a missing route at path generation, a malformed diagram at the transform layer, and a broken overlay at a runtime script. The code still has leaks, but the intended ownership stays visible.
@@ -91,6 +89,6 @@ Experienced developers can start with `authoring/fences`, `rendering/render_serv
 
 Developers newer to Astro should start with `platform/index`, then `authoring/index` and `interface/index`. Each section introduces its terms before following them into code, so prior knowledge of content collections or static generation helps but is not required.
 
-Hiring teams can read `platform/index` and `bloomwright/index` together for the scope and judgment behind the build, with the render Worker as a useful third stop for how I document a dependency that runs outside this repository.
+Hiring teams can read `platform/index` and `bloomwright/index` together for the scope and judgment behind the build, with `rendering/why_a_worker` as a useful third stop for a decision I later reversed, and why.
 
 Whichever route you take, the contributor rule is the same. Keep the static output readable, keep policy out of page assembly, label operational claims, and add proof at the layer where a failure can happen. That is the engineering argument this site can defend today.

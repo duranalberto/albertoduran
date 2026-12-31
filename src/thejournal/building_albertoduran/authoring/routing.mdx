@@ -3,6 +3,7 @@ title: "Static paths and the article shell"
 description: "How a catch-all route turns published entries into a finite list of pages, and the shell of sidebars, dock, and overlays that surrounds every article."
 tags: ["astro", "content", "architecture"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 60
 ---
 
@@ -29,13 +30,15 @@ The important detail is that the list comes from `publishedEntries`, which the m
 
 ## A thin catch-all
 
-The route body is short. It renders the entry's MDX, looks the entry up in the manifest for its navigation context, and redirects to the 404 page if the lookup somehow fails. That guard is a safety net rather than a normal path, because a routed entry should always be in the manifest.
+The route body is short. It renders the entry's MDX, looks the entry up in the manifest for its navigation context, and throws if the lookup somehow fails. That guard is a safety net rather than a normal path, because the route and the manifest share one list of published entries, so a miss is a bug that should stop the build.
 
 ```js
 const { post } = Astro.props;
 const renderResult = await render(post);
 const entry = entryManifest[post.id];
-if (!entry) return Astro.redirect("/404");
+if (!entry) {
+  throw new Error(`[thejournal] No manifest entry for published post "${post.id}".`);
+}
 ```
 
 From there the route gathers what the shell needs. The vault context for the sidebar, the previous and next entries for pagination, and the headings filtered to depth two and three for the table of contents. All of that is prepared data the manifest produced. The route is an assembler.
@@ -44,12 +47,12 @@ From there the route gathers what the shell needs. The vault context for the sid
 
 ## The shell around the article
 
-The article renders inside a shell that adapts to viewport width, and its pieces each have a home. The center column carries the publication header, the rendered MDX inside an `Article` wrapper, and pagination at the foot. Two sidebars flank it on wide screens, a left one at 18rem holding the vault explorer and a right one at 16rem holding the on-this-page navigation.
+The article renders inside a shell that adapts to viewport width, and its pieces each have a home. The center column carries the publication header, the rendered MDX inside an `Article` wrapper, and pagination at the foot. Two foldable sidebars flank it on wide screens, the vault explorer on the left and the on-this-page navigation on the right. Folding one gives the article more room, and the choice is saved.
 
 ```mermaid
 flowchart LR
-    Left["📚 vault explorer<br/>18rem, wide only"] --- Main["📰 header + article + pagination"]
-    Main --- Right["🧭 on this page<br/>16rem, wide only"]
+    Left["📚 vault explorer<br/>wide only"] --- Main["📰 header + article + pagination"]
+    Main --- Right["🧭 on this page<br/>wide only"]
 
     classDef side fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
     classDef main fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen

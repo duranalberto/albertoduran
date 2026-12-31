@@ -3,6 +3,7 @@ title: "The runtime boundary, split across repos"
 description: "Every browser enhancement improves a baseline that already renders. The custom elements that do it now ship from two repositories, and why failures stay local."
 tags: ["runtime", "astro", "bloomwright"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 40
 ---
 
@@ -22,8 +23,8 @@ That is the whole discipline. A module is allowed to make something nicer, and i
 
 The custom elements that do the enhancing now ship from two places. The generic, reusable ones come from `bloomwright-ui/runtime/*`. The site-specific ones stay in the app.
 
-- From `bloomwright-ui/runtime/*` come the overlay panel, the echart shell, the mermaid diagram shell, and the video player shell. These enhance components the package also ships.
-- From the app come `on-this-page`, `atlas-schedule`, and the theme manager. These encode this site's own layout, data, and preferences.
+- From `bloomwright-ui/runtime/*` come the overlay panel, the echart shell, and the mermaid diagram shell. These enhance components the package also ships.
+- From the app come `on-this-page`, `journal-rails`, `open-details-target`, `project-media`, `video-player-shell`, and the theme manager. These encode this site's own layout, data, and preferences.
 
 ```mermaid
 flowchart TD
@@ -31,18 +32,20 @@ flowchart TD
         O["overlay-panel"]
         E["echart-shell"]
         M["mermaid-diagram-shell"]
-        V["video-player-shell"]
     end
     subgraph App["🌐 app runtime"]
         OTP["on-this-page"]
-        AS["atlas-schedule"]
+        JR["journal-rails"]
+        OD["open-details-target"]
+        PM["project-media"]
+        V["video-player-shell"]
         TM["theme_manager"]
     end
 
     classDef pkg fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
     classDef app fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
-    class O,E,M,V pkg
-    class OTP,AS,TM app
+    class O,E,M pkg
+    class OTP,JR,OD,PM,V,TM app
 ```
 
 The split follows the same rule as the rest of the extraction. Reusable enhancement is a package concern, and enhancement that only makes sense for this site stays local. `BaseLayout.astro` imports the package shells it needs, and the app registers its own.
@@ -59,14 +62,14 @@ The overlay panel is the one worth naming, because it does the most delicate wor
 
 ## The app's own elements
 
-Three elements stay in the app because they are about this site specifically. The theme manager owns the three theme deadlines the previous page described. The `on-this-page` element tracks the reader's position through an article, which the next page covers in detail. And `atlas-schedule` localizes the Atlas match time to the reader's timezone.
+These modules stay in the app because they are about this site specifically. The theme manager owns the three theme deadlines the previous page described. The `on-this-page` element tracks the reader's position through an article, which the next page covers in detail. `journal-rails` remembers which article sidebars a reader folded, and `open-details-target` opens a collapsed section when a link points into it. `project-media` switches between project screenshots, and `video-player-shell` drives the site's own video player.
 
-The Atlas widget is the cleanest small example of the whole baseline-plus-enhancement rule, which is why it earns its own page in this section rather than a paragraph here. The build renders the match time as a raw value, and `atlas-schedule` reformats it to the reader's local timezone in the browser. The full mechanism is documented in `build_time_data`. It stays named here so the app's runtime inventory is complete.
+The Atlas widget is the cleanest small example of the whole baseline-plus-enhancement rule. The build renders a readable match time, and the widget's script reformats it to the reader's local timezone in the browser. The full mechanism is documented in `build_time_data`. No page renders the widget at present, so it is not part of the running inventory.
 
 ---
 
 ## Why failures stay local
 
-The split across repositories does not change the most important property, which is that a failure is contained. Because every module enhances an independent baseline, a broken shell degrades one feature and touches nothing else. A failed diagram expander leaves a readable diagram. A failed overlay leaves content that is still in the page. A failed timezone localizer leaves a valid, if less local, time.
+The split across repositories does not change the most important property, which is that a failure is contained. Because every module enhances an independent baseline, a broken shell degrades one feature and touches nothing else. A failed diagram expander leaves a readable diagram. A failed overlay leaves content that is still in the page. A failed `journal-rails` script leaves sidebars that still fold.
 
 That containment is what makes the no-JavaScript tests meaningful, because there is a real baseline to test. It is also why splitting the runtime across two repositories was safe. The boundary between baseline and enhancement did not move when the modules did, so the guarantee it provides held through the extraction.

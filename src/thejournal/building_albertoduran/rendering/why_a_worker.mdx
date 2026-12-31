@@ -1,62 +1,73 @@
 ---
-title: "Why rendering lives outside the build"
-description: "The site deploys to Cloudflare, so why is there a second Cloudflare thing? The four-part answer, and the honest counterweights."
+title: "Why rendering moved into the build"
+description: "Diagrams used to be drawn by a separate Cloudflare Worker. Why that made sense, where it ran out of room, and what replaced it."
 tags: ["mermaid", "cloudflare", "architecture"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-29
 order: 30
 ---
 
-The first question anyone asks about this setup is fair. The site is a static build that deploys to Cloudflare, so why is there a separate Cloudflare Worker just to draw diagrams? It looks like one moving part too many. The answer is that every simpler option is worse, and the reasons are specific rather than architectural taste. Four constraints push diagram rendering out of the build and behind a network boundary, and each one rules out an alternative.
+Until December 2026, a separate Cloudflare Worker drew the diagrams on this site, and this page explained why it had to. The build draws them itself now. I kept the page at its old address because some of the original reasoning still holds, and the part that did not hold is worth writing down.
 
 ---
 
 ## Mermaid is a browser library
 
-Mermaid does not compute a diagram from text in the abstract. It measures rendered text to size a node and wrap a label, and those measurements need a real layout engine and real font metrics. There is no faithful path that skips the browser. A DOM shim gets geometry wrong, so labels overflow, nodes misalign, and the output looks broken in ways that are hard to predict.
+Mermaid does not compute a diagram from text in the abstract. It measures rendered text to size a node and wrap a label, and those measurements need a real layout engine and real font metrics. A DOM shim gets the geometry wrong, so labels overflow and nodes misalign in ways that are hard to predict.
 
-So rendering a Mermaid diagram means running a browser somewhere. That single fact is what makes this harder than rendering a chart, which is pure data a library can lay out with math alone.
-
----
-
-## The deploy target has no server
-
-The site is a static build on Cloudflare Workers Static Assets. There is nothing at request time to render into, because the whole point of the deployment is that pages are finished files by the time a reader arrives. If a diagram is going to be a browser render, that render has to happen earlier, at build time.
-
-Build time is a laptop or a GitHub Actions runner. Neither is a place a browser wants to live, which leads straight to the third constraint.
+So rendering a Mermaid diagram means running a browser somewhere. That makes it harder than rendering a chart, which is pure data a library can lay out with math alone. The site is static, so nothing runs when a reader arrives, and the browser has to do its work before the deploy.
 
 ---
 
-## Neither machine should carry Chromium
+## Why it started as a Worker
 
-The obvious move is to embed Puppeteer in the build and launch a local browser. It works, and it charges a heavy toll. Every install and every CI run pulls down a full browser, and worse, the SVG output starts to depend on whichever Chromium and whichever system fonts the building machine happens to have. Two developers building the same source would produce different diagrams, and a font missing on a CI runner would silently change every label.
+The site is built on a Cloudflare build machine, and that machine could not run a browser. It is an Ubuntu image that lacks several of the system libraries Chromium links against, and a build has no root access to install them.
 
-The Worker removes that variance. Cloudflare Browser Rendering gives one managed Chromium behind a binding, and the Worker vendors its own Mermaid and inlines its own Font Awesome fonts. So text metrics are identical no matter who triggers the build, and no build machine has to carry a browser at all.
+A Worker got around that. Cloudflare Browser Rendering gives a Worker a managed Chromium behind a binding, so the build could send its diagrams over HTTP and get SVG back. It also gave every machine the same output, because one browser with one set of fonts drew everything.
+
+---
+
+## Where the Worker ran out of room
+
+The Worker was fine for small changes. A build that touched two diagrams asked for two diagrams. What it could not do was redraw the whole site, and that is what a change to the renderer needs, because a new renderer version makes every saved diagram out of date. The site has 86 of them, each drawn in a light and a dark theme.
+
+On the free plan, most of those requests went over the Worker's CPU limit. Browser sessions that stayed open after a failed request then used up the daily allowance of ten browser minutes. The build moved on to mermaid.ink, a public service, and asked it for one diagram at a time. One build reached its 18 minute limit with 60 of the 86 diagrams drawn.
+
+A paid plan would have raised those limits. It would also have kept a second system running, with its own secret, for work that only happens during a build.
+
+---
+
+## What replaced it
+
+I went back to the first obstacle and found it was smaller than I had assumed. Installing Ubuntu packages needs root, but downloading and unpacking them does not. The build now downloads a headless Chromium, unpacks the missing libraries into a temporary folder, and points the browser at them.
 
 ```mermaid
 flowchart TD
-    Build["🏗️ build on any machine"] -->|HTTP| Worker["⚙️ one managed Chromium<br/>vendored fonts"]
-    Worker --> Same["✅ identical SVG for everyone"]
+    Build["🏗️ Cloudflare build machine<br/>no root access"] --> Unpack["📦 headless Chromium<br/>and unpacked libraries"]
+    Unpack --> Draw["✅ every diagram drawn<br/>inside the build"]
 
     classDef a fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
     classDef b fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
     classDef c fill:#FFE4B5,stroke:#333,stroke-width:2px,color:black
     class Build a
-    class Worker b
-    class Same c
+    class Unpack b
+    class Draw c
 ```
 
----
-
-## It isolates the failure domain
-
-The fourth constraint is about what happens when rendering breaks. An embedded browser that crashes takes the whole build down with it. An HTTP call that fails can degrade instead. When the Worker is unreachable, the app falls back to a public renderer, and when that fails too, it falls back to a placeholder SVG, and the build finishes either way.
-
-That graceful degradation is only possible because the renderer sits on the other side of a boundary. You cannot catch a segfault from a library you embedded, but you can catch a failed fetch. The `fallbacks` page traces that chain in full.
+In the first Cloudflare build that worked this way, the setup took about 13 seconds and drawing all 86 diagrams took about seven. The `render_service` page follows that process step by step.
 
 ---
 
-## The reuse argument, and the bill
+## Keeping the output consistent
 
-There is one more reason the boundary exists, and it is the deepest. Because rendering is an addressable service, `bloomwright-ui` ships no renderer of its own. It takes a render function from its caller. The Worker is one implementation of that port, and any future project can point at the same endpoint instead of solving diagram rendering again. The seam and the service justify each other.
+The Worker's best argument was that every machine got the same picture. The build keeps most of that by pinning what affects the measurements. The lockfile fixes the Mermaid version, and it fixes the Playwright version that decides which Chromium is downloaded. The site's text font, Inter, comes from an npm package and is embedded in the page that does the drawing, so it does not depend on what the machine has installed.
 
-None of this is free, and pretending otherwise would undercut the argument. A cold Chromium start costs a few seconds. The build now depends on a network service and a secret. And there is a per-render cost a local renderer would not have. All three are acceptable for one reason. This runs only at build time and is aggressively cached, so most builds render nothing, call nothing, and pay none of it. The cost lands on the rare build that actually changed a diagram, which is exactly the build that can afford to wait.
+Emoji are the exception. My Mac draws them with its own font and the build machine uses Noto Color Emoji, so a label with an emoji can measure slightly differently in the two places. The published diagrams always come from the build machine.
+
+---
+
+## What it costs
+
+A clean build now downloads a browser and a set of Ubuntu packages, so it depends on both download servers being up. The package names belong to Ubuntu 24.04, and a newer build image may need a new list. The `fallbacks` page covers what happens when a download fails.
+
+The swap also tested an older decision. `bloomwright-ui` ships no renderer of its own and takes a render function from its caller, so replacing a remote service with a local browser changed files in the app and none in the packages.

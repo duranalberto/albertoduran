@@ -3,6 +3,7 @@ title: "Themes, tokens, and three deadlines"
 description: "DaisyUI 5 OKLCH themes and semantic tokens, and the three separate moments a theme has to be correct, each owned by a different layer."
 tags: ["css", "daisyui", "runtime"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 30
 ---
 
@@ -53,7 +54,7 @@ That is why the theme manager reads both a stored value in `localStorage` and th
 
 ## On the reader's choice
 
-The second deadline is the interactive one. When a reader flips the theme toggle, the handler applies the new theme to the document root and stores it, so the choice survives a reload. It also suppresses transitions for that instant, so the switch is a clean change rather than every colored element animating at once.
+The second deadline is the interactive one. When a reader flips the theme toggle, the handler applies the new theme to the document root and stores it, so the choice survives a reload.
 
 This is the only deadline the reader triggers directly, and it is the simplest, because the page is already alive and the manager can respond immediately. Storing the choice is what connects this moment back to the first deadline on the next visit.
 

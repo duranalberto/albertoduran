@@ -3,6 +3,7 @@ title: "bloomwright-ui as a render core"
 description: "How a package that was meant to stay a dependency-free leaf deliberately reversed course and absorbed build-time rendering."
 tags: ["bloomwright", "mermaid", "echarts"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 30
 ---
 
@@ -42,7 +43,7 @@ The engine is also strict about what it will not do yet. A `png-file` render mod
 
 ## Addressing is part of the core
 
-The Mermaid side shows the same principle from a different angle. Owning the pipeline means owning how a diagram is addressed, because addressing is what makes caching correct. The core pins a `RENDERER_VERSION`, currently `v4.9`, and builds a cache key from the diagram code and that version. The emitted asset path follows from the key, landing at `/_app/mermaid/{stableId}-{cacheKey}.svg` with a `-dark` sibling for the dark theme.
+The Mermaid side shows the same principle from a different angle. Owning the pipeline means owning how a diagram is addressed, because addressing is what makes caching correct. The core pins a `RENDERER_VERSION`, currently `v4.11`, and builds a cache key from the diagram code, that version, and the theme palettes. A caller can add a version of its own, which this site does for its renderer. The emitted asset path follows from the key, landing at `/_app/mermaid/{stableId}-{cacheKey}.svg` with a `-dark` sibling for the dark theme.
 
 That scheme has a useful property. Change the renderer and the version changes, so every old cache key misses and every diagram re-renders, with no manual cache clearing. The `rendering/` section traces the full lifecycle. The point here is that versioning, keying, and asset naming are core concerns now, not something a consumer reinvents, because the package that displays a diagram is the package that decides how it is stored.
 
@@ -69,7 +70,7 @@ Moving that work into the package meant `bloomwright-mdx` no longer had to run i
 
 ## The invariant that replaced the leaf rule
 
-Dropping the leaf rule did not mean dropping discipline. A new invariant took its place, enforced by a `guard:leaf` check that runs in the package's own CI. The package may import rendering libraries, but it must never import the host application, must never import `bloomwright-mdx`, and must never read ambient environment variables.
+Dropping the leaf rule did not mean dropping discipline. A new invariant took its place, enforced by the package's `guard:leaf` script. The package may import rendering libraries, but it must never import the host application, must never import `bloomwright-mdx`, and must never read ambient environment variables.
 
 Each clause prevents a specific failure. Importing the host would invert the dependency graph. Importing `bloomwright-mdx` would create a cycle, since that package already depends on this one. And reading `process.env` would smuggle deployment configuration into a package that is supposed to be configured by its caller. The `seams` page shows how that last clause is honored in practice, because refusing to read the environment is what forces the render port to exist.
 
@@ -77,7 +78,7 @@ Each clause prevents a specific failure. Importing the host would invert the dep
 
 ## How this project uses it
 
-Two wiring points connect the app to the render core. The Astro config registers the integration with the app's own render function, theme palettes, source selection, and remote-cache flag.
+Two wiring points connect the app to the render core. The Astro config registers the integration with the app's own render function, theme palettes, source selection, and cache settings.
 
 ```js
 // astro.config.mjs
@@ -85,7 +86,9 @@ mermaidRenderer({
   render: mermaidRenderPipeline,
   themes: mermaidThemes,
   selectSources: collectPublishableDocuments,
-  remoteCache: readEnv("MERMAID_DISABLE_REMOTE_CACHE") !== "true",
+  remoteCache: false,
+  cacheVersion: "chromium-1",
+  batching: { interChunkDelayMs: 0 },
 })
 ```
 

@@ -3,6 +3,7 @@ title: "The publication compiler"
 description: "Writing an article is really compiling one. The path a candidate MDX file takes from schema, through policy and routing, to a rendered page."
 tags: ["mdx", "content", "astro"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 10
 ---
 
@@ -41,7 +42,7 @@ At the rendering stage, the route maps Markdown elements onto `bloomwright-ui` p
 
 The six pages walk the compiler in order.
 
-- `content_model` is the schema. The nine frontmatter fields, what they accept, and one field the page never displays.
+- `content_model` is the schema. The frontmatter fields, what they accept, and the update date the page never shows.
 - `manifest_policy` is the manifest. Drafts, vault invariants, image inheritance, ordering, pagination, and the read-time formula.
 - `fences` is the authoring API. Why an author writes a fence instead of importing a component, and when to do the opposite.
 - `mdx_pipeline` is the processor. Satteri, integration order, the component map, dual-theme highlighting, and how compression leaves code untouched.

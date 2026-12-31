@@ -1,12 +1,13 @@
 ---
 title: "Charts as static SVG, with optional life"
-description: "How an ECharts options object becomes a server-rendered SVG at build time, how it is cached and emitted, and the five ways it can wake up."
+description: "How an ECharts options object becomes a server-rendered SVG at build time, how it is keyed and emitted, and the five ways it can wake up."
 tags: ["echarts", "performance", "astro"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 70
 ---
 
-The ECharts path is the opposite of the Mermaid path in one important way. It needs no browser and no network. A chart is data, and ECharts can lay it out with math, so the whole render happens locally inside the Node build. That makes the engine simpler to reason about and lets it do something the Mermaid path cannot, which is to hand the reader a fully static figure that can optionally come alive if, and only if, interacting with it would help.
+The ECharts path is the opposite of the Mermaid path in one important way. It needs no browser. A chart is data, and ECharts can lay it out with math, so the whole render happens in plain Node. That makes the engine simpler to reason about and lets it do something the Mermaid path cannot, which is to hand the reader a fully static figure that can optionally come alive if, and only if, interacting with it would help.
 
 ---
 
@@ -32,9 +33,9 @@ Each preset is a function that turns the small definition into the full options 
 
 ---
 
-## Cached and emitted like any asset
+## Addressed and emitted like any asset
 
-A rendered chart is content-addressed. The engine hashes the inputs, including the ECharts version, into a key, and a chart with the same inputs produces the same key and the same file. Charts that opt into a file artifact are emitted under `_app/charts/{key}.svg` at the end of the build, and a chart that has not changed is not re-rendered.
+A rendered chart is content-addressed. The engine hashes the inputs, including the ECharts version, into a key, and two charts with the same inputs share one key and one file within a build. Charts that opt into a file artifact are emitted under `_app/charts/{key}.svg` at the end of the build.
 
 Render mode decides where the SVG lives. The default writes the figure inline into the HTML, which is simplest for a small chart. A large chart can choose the file mode instead, emitting a standalone asset and referencing it, which keeps heavy SVG out of the page markup. The choice is the author's, expressed in the fence, and it trades HTML weight against an extra request.
 

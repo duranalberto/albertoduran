@@ -3,6 +3,7 @@ title: "Drafts, vaults, order, and read time"
 description: "The manifest is where publication policy lives. Draft scoping, the invariants a vault must satisfy, image inheritance, ordering, and the read-time formula."
 tags: ["content", "astro", "architecture"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 30
 ---
 
@@ -20,9 +21,9 @@ That behavior is what makes the whole vault rewrite safe to stage. A half-writte
 
 ## A vault has invariants
 
-A vault is a folder with a root index and entries beneath it, and the manifest refuses to build one that breaks its rules. Two invariants are enforced hard enough to stop the build.
+A vault is a folder with a root index and entries beneath it, and the manifest refuses to build one that breaks its rules. Several invariants are enforced hard enough to stop the build.
 
-Every vault must have a root index. If a folder gathers entries but has no `index.mdx`, the manifest throws with a message telling the author to add one. And every vault root index must declare an image. A root without an image throws, because the vault's image is what its children inherit. These are not warnings that scroll past. They are build failures, which is the right severity for a rule that would otherwise produce a broken navigation tree or a missing social image.
+Every vault must have a root index. If a folder gathers entries but has no `index.mdx`, the manifest throws with a message telling the author to add one. And every vault root index must declare an image. A root without an image throws, because the vault's image is what its children inherit. These are not warnings that scroll past. They are build failures, which is the right severity for a rule that would otherwise produce a broken navigation tree or a missing social image. The rest of the tree is held to the same standard. A section folder needs its own index, a vault or section needs at least one entry besides its index, and a standalone publication must declare its own image.
 
 ```mermaid
 flowchart TD

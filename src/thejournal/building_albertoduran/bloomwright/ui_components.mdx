@@ -3,6 +3,7 @@ title: "bloomwright-ui as a component kit"
 description: "The four component families, the pure logic layer that keeps fences and components identical, and why icons ship as props."
 tags: ["bloomwright", "daisyui", "css"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 20
 ---
 
@@ -86,12 +87,12 @@ The contract is small and typed. The package defines an `Icon` shape and a `Ribb
 
 A kit is defined as much by what it refuses as by what it ships. `bloomwright-ui` leaves out two categories on purpose. It ships no brand components, so anything that reads as albertoduran specifically stays local. And it ships no icon data, for the reason above.
 
-The app keeps a short list of components that never moved. `StripBackground`, `VideoPlayer`, `ThemeToggle`, `AlbertoDuran`, and `SocialTire` live in `src/components/ui/`. Some are brand. `VideoPlayer` stays local because it drives HLS media the package version does not, which is a small honest divergence rather than a clean story. The rest of the display, primitive, and prose surface comes from the package.
+The app keeps a short list of components that never moved, `StripBackground`, `VideoPlayer`, `ThemeToggle`, `AlbertoDuran`, and `SocialTire` among them, in `src/components/ui/`. Some are brand. `VideoPlayer` stays local because it drives HLS media the package version does not, which is a small honest divergence rather than a clean story. The rest of the display, primitive, and prose surface comes from the package.
 
 ---
 
 ## How this project uses it
 
-The consumption is broad and easy to count from the import sites. `SectionHeader` appears in nine files, `SVGIcon` in eight, `Callout` in seven, `Button` and `Steps` in six each, with the mockups, `List`, `GlassPanel`, and `OverlayPanel` filling in the rest. The pattern is that page-level surfaces compose primitives while content surfaces reach for display components.
+The consumption is broad and easy to see from the import sites. `SVGIcon`, `Callout`, `Steps`, and `Button` turn up across many files, with `SectionHeader`, the mockups, `List`, `GlassPanel`, and `OverlayPanel` filling in the rest. The pattern is that page-level surfaces compose primitives while content surfaces reach for display components.
 
 The journal route is the densest single consumer. It maps `pre` to `CodeBlock`, both `h2` and `h3` to `HeadingAnchor`, and `table` to `ProseTable`, all imported from `bloomwright-ui/components/prose/*`. Project pages import display components directly to build their landing sections, and `ProjectVaultSection` renders a whole journal vault through `List` and `SectionHeader`. One kit, several very different surfaces, and the logic layer keeping every rendering of a given component honest.

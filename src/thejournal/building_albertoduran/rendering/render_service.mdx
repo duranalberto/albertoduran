@@ -1,75 +1,77 @@
 ---
-title: "The render service, end to end"
-description: "The full round trip from the build to the Cloudflare Worker and back, what happens inside while the build waits, and two live mismatches."
+title: "The render step, end to end"
+description: "How the build gets a browser running without root, draws every missing diagram on one page, and closes it before any article is built."
 tags: ["mermaid", "cloudflare", "architecture"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 40
 ---
 
-The render service is a readable, tested Cloudflare Worker of about 750 lines, and everything it does while a build waits can be traced. This page follows one build's round trip through it, names what happens inside the Worker between the request and the returned SVG, and ends on two real mismatches worth publishing rather than hiding.
+Diagrams on this site are drawn by a headless Chromium that the build starts, uses, and closes before it writes a single page. This page follows one build through that step.
 
 ---
 
-## One round trip
+## One trip through the build
 
-Follow a single diagram that missed the cache. The build calls the app's render pipeline, which posts a batch to the Worker, which launches a browser, renders each item for each theme, and returns SVG. The build then transforms and caches the result and moves on.
+The code lives in the app, under `src/mermaid/`. `chromium-setup.ts` makes sure there is a browser that can run on this machine. `browser-renderer.ts` opens it, draws, and hands the SVG back to `bloomwright-ui`, with the placeholders and completeness check it needs kept in `render-result.ts`.
 
 ```mermaid
 sequenceDiagram
     participant B as astro build
     participant R as mermaidRenderer()
-    participant P as render-pipeline.ts
-    participant W as Worker
+    participant P as browser-renderer.ts
+    participant S as chromium-setup.ts
     participant C as Chromium
 
     B->>R: build start
     R->>R: pre-scan, hash, cache lookup
     R->>P: render(misses, themes)
-    P->>W: POST batch + themes (Bearer)
-    W->>W: auth, then validate payload
-    W->>C: launch via BROWSER binding
-    loop each item, each theme
-        C->>C: render, then reset graph
+    P->>S: first batch only
+    S-->>P: browser path and environment
+    P->>C: launch, load Mermaid and Inter
+    loop each diagram, each theme
+        P->>C: reset the page, render
+        C-->>P: SVG
     end
-    W-->>P: SVG per id per theme
     P-->>R: RenderResult
     R->>R: transform, cache write
     R->>B: emit _app/mermaid, seed bridge
+    B->>P: close the browser
 ```
 
 ---
 
-## Before the call
+## Before the browser starts
 
-Two things happen on the app side before any request goes out. The pipeline narrows the diagram set through the app's publish filter, so drafts never leave the machine, and it keys each diagram so cache hits skip the network. The interesting consequence is that a typical rebuild sends nothing, because everything hit the cache. The Worker is idle far more often than it runs.
-
-When there are misses, the app posts one batched request carrying the diagram ids and code, the theme palettes, and a font family. It sends a Bearer token, sets a 90 second client timeout, and guards its own payload at 900 KiB, which sits just under the Worker's own limit. The `fallbacks` page covers what happens when this request does not come back.
+The pipeline narrows the diagrams through the app's publish filter, so a draft is never drawn, and then looks each one up in the disk cache. Only the misses reach the render function. On my machine a rebuild that changed no diagrams never starts a browser. A Cloudflare build starts with an empty diagram cache, so it draws all of them.
 
 ---
 
-## Inside the Worker, while the build waits
+## Getting Chromium to run
 
-The Worker does its work in a strict order, and the order is a defense. It authenticates first, validates the entire payload second, and only then spends a browser launch. Nothing expensive happens until everything cheap has passed.
+Playwright is already in the project for the browser tests, so the build uses it to download Chromium's headless shell, a smaller build of the browser with no window. On macOS that is all it needs.
 
-- **Authentication.** It reads a Bearer token, or a legacy `X-Auth-Token` header, and compares it to a configured `API_KEY`. If no key is configured it fails closed with a 500, unless an explicit `ALLOW_UNAUTHENTICATED` flag is set for local use. A missing secret never means an open door.
-- **Validation before Chromium.** It checks the whole payload against published limits. At most 950,000 bytes, 50 items, 10 themes, 200,000 characters per diagram, and a font family that is a short string of safe characters. A payload that breaks a limit is rejected before a browser ever starts, so a bad request costs almost nothing.
-- **One browser, sequential renders.** It launches a single Chromium through the `BROWSER` binding, loads a page carrying vendored Mermaid 11.4.1 and inlined Font Awesome 6.7.2, and renders every item for every theme on that one page. Between themes it resets only the graph host rather than reloading the several megabytes of Mermaid and Font Awesome assets, because reinjecting them per theme was what pushed batched requests past the render timeout.
-- **Timeouts and security.** Each render runs under a timeout, 15 seconds by default and 45 at most. The Mermaid security level defaults to `strict`. Both are the Worker's own settings, not the caller's.
+On Cloudflare's Ubuntu image the shell cannot start until its missing libraries are there. The setup does this in order.
 
-When it finishes, it closes the browser and returns. No Chromium survives a request.
+- **Ask what is missing.** It runs `ldd` on the browser and reads the libraries reported as not found. It also checks for a color emoji font, because without one emoji measure too narrow and labels clip.
+- **Download without installing.** `apt-get download` fetches the packages into a temporary folder and `dpkg-deb -x` unpacks them there. Neither command needs root.
+- **Point the browser at them.** `LD_LIBRARY_PATH` names the unpacked library folders, and a small fontconfig file adds the emoji font.
+- **Check again.** A second `ldd` run confirms that nothing is still missing before the browser launches.
 
----
-
-## What it delivers
-
-The Worker returns SVG grouped by diagram id and theme, and its failure model is the careful part. Failure is per theme, not per batch. A theme that fails to render comes back as a structured result carrying the error and a fallback SVG, under an HTTP 200, so one broken diagram cannot cost the build the 160 good ones around it. Every request and every render failure is logged with a request id, which is how a failing build can be traced without guesswork.
-
-Back on the app side, the returned SVG goes through the HAST transform, into the disk cache, out to the themed asset files, and into the build-context bridge the `MermaidDiagram` component reads during prerender. The `svg_transform` page picks up there.
+The temporary folder is deleted when the browser closes, so nothing is left on the machine.
 
 ---
 
-## Two mismatches worth naming
+## Drawing on one page
 
-Documenting the Worker honestly means admitting where the app does not use it fully. Two mismatches are visible in about twenty lines of the app's render pipeline, and both are real.
+One browser and one page serve the whole build. The page loads Mermaid 11.4.1 from the project's own dependencies, along with the regular, semibold, and bold weights of Inter. The fonts are loaded before the first diagram, because a font that arrives after Mermaid has measured a label is too late to help.
 
-The first is the endpoint. The Worker's preferred API is `POST /v2/render`, which returns the structured per-theme results described above. The app still posts the legacy batch shape to the Worker root, so it receives the flat legacy response instead of the richer structure it could use. The second is the security level. The app sends `securityLevel: "loose"` per theme, while the Worker's own default is `strict`. Both work, and saying so is more useful than describing a v2 contract the app does not yet call. Naming them here keeps the gap visible instead of letting it drift out of memory.
+Each diagram is then rendered once per theme, with the graph container reset in between. Two settings matter more than they look. Mermaid runs with `securityLevel: "strict"`, so a diagram cannot carry its own scripts or click handlers. And Chromium launches with `--font-render-hinting=none`, because font hinting on Linux rounds the width of each character and the labels end up narrower than the text a reader sees.
+
+---
+
+## Handing it back
+
+The render function returns SVG grouped by diagram and theme. From there `bloomwright-ui` runs the HAST transform, writes the disk cache, and emits the themed files, and the `svg_transform` page picks up at that point.
+
+A small integration registered right after the renderer closes the browser. Astro waits for each `astro:build:start` hook before running the next one, so by then every diagram has been tried, and Chromium is not using memory while the build writes pages and encodes images.

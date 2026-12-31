@@ -3,6 +3,7 @@ title: "What is left in src after extraction"
 description: "The app got smaller when the packages left. A tour of what remains in src, and one publication change traced through the boundaries that stayed."
 tags: ["architecture", "astro", "bloomwright"]
 pubDate: 2026-08-03
+updatePubDate: 2026-12-31
 order: 20
 ---
 
@@ -14,21 +15,21 @@ Extraction is easiest to understand by looking at the hole it left. When the ren
 
 Three folders tell the extraction story just by their contents. Each used to hold general-purpose machinery and now holds only the app's own pieces.
 
-- `src/integrations/` is gone. The DaisyUI, ECharts, and Mermaid integrations that used to live there were replaced by `bloomwright-mdx` and `bloomwright-ui`, and the last one, an HTML minifier, was removed once measurement showed it added little over Astro's own compression.
-- `src/runtime/elements/` holds four custom elements, `atlas-schedule`, `on-this-page`, `project-media`, and `video-player-shell`. The overlay, echart, and mermaid shells now ship from `bloomwright-ui/runtime/*`.
-- `src/components/ui/` holds seven small components, `StripBackground`, `VideoPlayer`, `ArrowLink`, `ThemeToggle`, `AlbertoDuran`, `OutlineActionButton`, and `SocialTire`. Everything generic became a package component.
+- `src/integrations/` no longer renders anything. The DaisyUI, ECharts, and Mermaid integrations that used to live there were replaced by `bloomwright-mdx` and `bloomwright-ui`, and an HTML minifier was removed once measurement showed it added little over Astro's own compression. What it holds now watches the build itself: a time limit, a record of unfinished work, and a check that fails the build when a diagram is missing.
+- `src/runtime/elements/` holds the app's own browser scripts, such as `on-this-page`, `project-media`, and `video-player-shell`. The overlay, echart, and mermaid shells now ship from `bloomwright-ui/runtime/*`.
+- `src/components/ui/` holds a few small components, such as `StripBackground`, `VideoPlayer`, `ArrowLink`, `ThemeToggle`, and `SocialTire`. Everything generic became a package component.
 
 What stayed did so for a reason. It is brand, it is app-specific data, or it is a seam the packages deliberately left open.
 
 ---
 
-## The two files that hold the seams
+## The two places that hold the seams
 
-Two files in `src/` matter more than their size suggests, because they are the plugs for the packages' sockets. The `bloomwright/seams` page covers them from the package side. From the app side, they are simply the code that survived the deletion of the old integrations.
+Two places in `src/` matter more than their size suggests, because they are the plugs for the packages' sockets. The `bloomwright/seams` page covers them from the package side. From the app side, they are simply the code that survived the deletion of the old integrations.
 
-`src/mermaid/render-pipeline.ts` is the injected render backend. It turns diagram text into themed SVG through the Worker, the public fallback, and a placeholder, and it exists because rendering to a specific service is site-specific. `src/content/processors/publishable.ts` is the app's content selection. It decides which sources are publishable, rendering all non-journal documents and only published journal entries, and it exists because the publish rule is this site's policy.
+`src/mermaid/` is the injected render backend. It turns diagram text into themed SVG in a headless Chromium, and it exists because getting a browser to run depends on the machine that builds this site. `src/content/processors/publishable.ts` is the app's content selection. It decides which sources are publishable, rendering all non-journal documents and only published journal entries, and it exists because the publish rule is this site's policy.
 
-Both used to live inside the local integrations. When those were deleted, these were pulled out to survive, which is the clearest sign the extraction found the right boundary.
+Both used to live inside the local integrations. When those were deleted, these were pulled out to survive, which is the clearest sign the extraction found the right boundary. The render backend has since been rewritten, and it still sits in the same place.
 
 ---
 
@@ -40,17 +41,21 @@ The rest of `src/` keeps its plain shape, one class of work per folder.
 src/
 ├─ assets/        # local images and fonts
 ├─ components/    # app components by feature area
-├─ content/       # manifest + content processors (publishable.ts)
+├─ content/       # schema, manifest + content processors (publishable.ts)
 ├─ data/          # site, profile, icon, and manifest data
+├─ integrations/  # build time limit and diagram check
 ├─ layouts/       # shared Astro document shells
-├─ mermaid/       # render-pipeline.ts (the injected backend)
+├─ mermaid/       # headless browser rendering (the injected backend)
 ├─ pages/         # file-based routes
 ├─ runtime/       # elements/, managers/ (theme), video/ (hls, catalog)
 ├─ styles/        # ordered CSS partials
-└─ thejournal/    # publication source
+├─ thejournal/    # publication source
+├─ types/         # shared types
+├─ utils/         # shared helpers
+└─ content.config.ts
 ```
 
-`src/pages/` owns routes. `src/thejournal/` owns publication source. `src/content/` owns processing. What used to be a fourth pillar, `src/integrations/` owning build-time behavior, is now a package concern, with the app keeping only the two seam files.
+`src/pages/` owns routes. `src/thejournal/` owns publication source. `src/content/` owns processing. What used to be a fourth pillar, `src/integrations/` owning build-time behavior, is now mostly a package concern, with the app keeping the two seams and a few checks on its own build.
 
 ---
 
@@ -71,6 +76,6 @@ flowchart LR
     class S,M,P,R b
 ```
 
-The file enters the content tree. The schema in `src/content.config.ts` validates its frontmatter. The manifest in `src/content/processors/` decides whether and where it publishes and computes its read time. `getStaticPaths()` turns it into a route, and the catch-all page renders it into the article shell. No component moves, no package changes, and no diagram renders unless the article carries one.
+The file enters the content tree. The schema in `src/content/journal_schema.ts` validates its frontmatter. The manifest in `src/content/processors/` decides whether and where it publishes and computes its read time. `getStaticPaths()` turns it into a route, and the catch-all page renders it into the article shell. No component moves, no package changes, and no diagram renders unless the article carries one.
 
 That is the payoff of keeping the boundaries visible. A wrong publication order is a manifest question, a missing route is a static-paths question, and a broken component is a package question. The `authoring/` section follows this same path in full detail, one boundary per page.
